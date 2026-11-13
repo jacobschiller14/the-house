@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="The House">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>The House — Session Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#f4f4f2; --panel:#ffffff; --panel2:#f4f4f2; --line:#ebebe7; --line2:#e2e2dd;
+  --text:#121212; --muted:#8b8b86; --faint:#c4c4bf; --accent:#121212; --onaccent:#fff;
+  --pos:#2e7d55; --neg:#b9473c; --posbg:rgba(46,125,85,.09); --negbg:rgba(185,71,60,.09); --warn:#8a6a1f;
+  --grid:rgba(0,0,0,.05); --line-c:#121212; --fill:rgba(18,18,18,.07); --shadow:0 1px 2px rgba(0,0,0,.03),0 8px 24px -12px rgba(0,0,0,.06);
+  --display:'Inter Tight',Inter,system-ui,sans-serif; --mono:var(--display);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0a0a0a; --panel:#141414; --panel2:#1c1c1c; --line:#1f1f1f; --line2:#2a2a2a;
+  --text:#ededed; --muted:#7c7c7c; --faint:#454545; --accent:#ededed; --onaccent:#0a0a0a;
+  --pos:#71c495; --neg:#e3806f; --posbg:rgba(113,196,149,.1); --negbg:rgba(227,128,111,.1); --warn:#c9a35a;
+  --grid:rgba(255,255,255,.05); --line-c:#ededed; --fill:rgba(237,237,237,.06); --shadow:none;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .muted{color:var(--muted)}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
+.hwrap{max-width:820px;margin:0 auto;padding:18px 20px 12px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-.02em}
+.chip-logo{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--text);position:relative;flex:none}
+.chip-logo::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--text)}
+.hnet{margin-left:auto;text-align:right}
+.hnet small{display:block;color:var(--muted);font-size:11px;letter-spacing:.02em}
+.hnet b{font-family:var(--display);font-size:20px;font-weight:600;letter-spacing:-.03em}
+nav{max-width:820px;margin:0 auto 6px;padding:0 20px;display:flex}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent)}
+nav a{padding:7px 16px;color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:500;border-radius:999px;white-space:nowrap;transition:color .15s,background .15s}
+nav a:hover{color:var(--text)}
+nav a.on{color:var(--text);background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+nav a .live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--pos);margin-left:7px;vertical-align:middle;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+main{max-width:820px;margin:0 auto;padding:14px 20px 80px}
+main.anim>*{animation:rise .35s ease both}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 18px;font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.03em}
+.card h3{margin:0 0 10px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.count{font-size:12px;font-weight:500;color:var(--muted);background:var(--panel2);border-radius:999px;padding:1px 8px}
+.eyebrow{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;font-weight:500}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--pos);box-shadow:0 0 0 4px var(--posbg);animation:pulse 1.6s infinite}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);font-weight:500}
+input,select{background:var(--panel2);border:1px solid transparent;border-radius:12px;padding:11px 13px;font-size:15px;outline:none;min-width:0;-webkit-appearance:none;appearance:none;transition:border-color .15s,background .15s}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 13px) 52%;background-size:4px 4px;background-repeat:no-repeat;padding-right:32px}
+input:focus,select:focus{border-color:var(--text);background:var(--panel)}
+input::placeholder{color:var(--faint)}
+input[type=datetime-local]{color-scheme:light dark}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:10px 18px;font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap;transition:all .15s}
+.btn:hover{border-color:var(--text)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.btn.primary:hover{opacity:.88}
+.btn.danger{color:var(--neg);border-color:transparent;background:var(--negbg)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--text)}
+.btn.danger.ghost{background:transparent;color:var(--muted)} .btn.danger.ghost:hover{color:var(--neg)}
+.btn.big{padding:14px 20px;font-size:15px;width:100%;margin-top:20px}
+.btn.sm{padding:5px 11px;font-size:12.5px;background:var(--panel2);border-color:transparent}
+.btn.sm:hover{border-color:var(--line2)}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.timer{font-family:var(--display);font-size:60px;font-weight:300;letter-spacing:-.04em;margin-top:4px;line-height:1.05}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:22px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sum div{background:var(--panel);padding:12px 14px}
+.sum small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.sum b{font-family:var(--display);font-size:20px;font-weight:600;letter-spacing:-.02em}
+.av{width:30px;height:30px;border-radius:50%;background:var(--panel2);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex:none;letter-spacing:.02em}
+.prow{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(150px,1.6fr) minmax(150px,1.6fr) 110px;gap:14px;align-items:end;padding:16px 0;border-top:1px solid var(--line)}
+.prow:first-of-type{border-top:0;padding-top:6px}
+.pname{font-weight:600;display:flex;align-items:center;gap:10px;align-self:center;min-width:0}
+.pname span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{background:none;border:0;color:var(--faint);cursor:pointer;font-size:16px;padding:0 4px;line-height:1;opacity:0;transition:opacity .15s}
+.prow:hover .x,.x:focus{opacity:1}
+@media (hover:none){.x{opacity:1}}
+.x:hover{color:var(--neg)}
+.pf{display:flex;flex-direction:column;gap:6px}
+.pf .lab{font-size:11.5px;color:var(--muted)}
+.pf .in{display:flex;gap:6px}
+.pf input{width:100%;font-family:var(--display);font-weight:500}
+.quick{display:flex;gap:4px;margin-top:2px}
+.pnet{text-align:right;align-self:center;font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:-.02em}
+.pnet small{display:block;font-family:Inter;font-weight:400;font-size:11.5px;color:var(--muted);letter-spacing:0}
+.inplay{font-family:Inter;font-weight:500;font-size:12px;color:var(--muted);background:var(--panel2);padding:4px 10px;border-radius:999px;letter-spacing:0}
+.add{display:grid;grid-template-columns:1fr 110px auto;gap:10px;align-items:end;margin-top:12px;padding-top:16px;border-top:1px solid var(--line)}
+.warn{color:var(--warn);font-size:13px;margin-top:12px}
+.err{color:var(--neg);font-size:13px;margin-top:10px}
+.err:empty{display:none}
+.banner{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:14px;padding:11px 14px;margin-bottom:12px;font-size:13px}
+.banner.bad{color:var(--neg);background:var(--negbg);border-color:transparent}
+.hint{color:var(--muted);font-size:13px;margin:14px 0 0;line-height:1.5}
+.chips{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent)}
+.chipb{border:0;background:none;padding:6px 13px;font-size:12.5px;font-weight:500;cursor:pointer;color:var(--muted);border-radius:999px}
+.chipb:hover{color:var(--text)}
+.chipb.on{color:var(--text);background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
+.kpi small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.kpi b{display:block;font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:-.03em;margin:8px 0 2px}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi.hero{grid-column:1/-1;padding:22px 22px 14px;position:relative;overflow:hidden}
+.kpi.hero b{font-size:56px;font-weight:300;letter-spacing:-.045em;margin:6px 0 4px}
+.spark{display:block;width:100%;height:64px;margin-top:10px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;font-family:var(--display);letter-spacing:-.01em}
+.tag.pos{background:var(--posbg)} .tag.neg{background:var(--negbg)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:500;padding:8px 12px 10px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-family:var(--display)}
+.ptd{display:flex;align-items:center;gap:10px;font-weight:500}
+.tw{overflow-x:auto}
+.hist{display:flex;align-items:center;gap:14px;padding:14px 10px;border-radius:14px;cursor:pointer;transition:background .15s}
+.hist+.hist{border-top:1px solid var(--line)}
+.hist:hover{background:var(--panel2)}
+.hist .d{width:46px;height:50px;flex:none;border-radius:12px;background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hist .d b{display:block;font-family:var(--display);font-size:19px;font-weight:600;line-height:1}
+.hist .d small{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.hist .m{flex:1;min-width:0}
+.hist .m div{font-weight:600}
+.hist .m small{color:var(--muted)}
+.chartbox{position:relative;height:280px}
+.chartbox.sm{height:180px}
+.empty{color:var(--muted);padding:36px 0;text-align:center}
+.endpanel{border-color:var(--line2)}
+.card:has(.combo){position:relative;z-index:3}
+.combo{position:relative}
+.combo input{width:100%}
+.drop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:6px;box-shadow:0 12px 32px -8px rgba(0,0,0,.18);max-height:320px;overflow-y:auto}
+.drop-h{font-size:11.5px;color:var(--muted);padding:6px 10px 4px}
+.opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer}
+.opt.on{background:var(--panel2)}
+.opt .nm{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt small{color:var(--muted);font-size:12px}
+.opt .av{width:26px;height:26px;font-size:10px}
+.av.plus{background:var(--text);color:var(--onaccent);font-size:15px}
+.plrow{display:flex;align-items:center;gap:12px;padding:12px 10px}
+.plrow+.plrow,.plrow+.err+.plrow{border-top:1px solid var(--line)}
+.plrow .m{flex:1;min-width:0}
+.plrow .m div{font-weight:600}
+.plrow .m small{color:var(--muted);font-size:12.5px}
+.addgame{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:12px}
+.homehero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.homehero b{font-family:var(--display);font-size:44px;font-weight:300;letter-spacing:-.045em;line-height:1}
+.mini{display:flex;gap:22px;margin-top:6px}
+.mini div small{display:block;font-size:11.5px;color:var(--muted)}
+.mini div span{font-family:var(--display);font-weight:600;font-size:15px}
+@media (max-width:680px){
+  .prow{grid-template-columns:1fr 1fr;align-items:start}
+  .pname{grid-column:1/-1}
+  .pnet{grid-column:1/-1;text-align:left;display:flex;gap:10px;align-items:baseline}
+  .timer{font-size:48px}
+  .sum{grid-template-columns:1fr 1fr}
+  .add{grid-template-columns:1fr 90px}
+  .add .btn{grid-column:1/-1}
+  .kpi.hero b{font-size:44px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .seg{display:flex;width:100%}
+  nav a{flex:1;text-align:center;padding:7px 4px;font-size:13px}
+  nav a .live-dot{margin-left:4px}
+  .kpi b{font-size:22px}
+  .card{padding:18px;border-radius:18px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand"><div class="chip-logo"></div>the house</div>
+    <div class="hnet"><small>all-time net</small><b id="hnet" class="mono">$0</b></div>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+
+<script>
+const DEFAULT_GAMES=['Blackjack',"Ultimate Texas Hold'em"];
+const gamesList=()=>(S.games&&Array.isArray(S.games.list)&&S.games.list.length)?S.games.list:DEFAULT_GAMES;
+function gameOptions(sel){
+  const L=gamesList().slice(); if(sel&&!L.includes(sel))L.push(sel);
+  return L.map(g=>`<option value="${esc(g)}" ${g===sel?'selected':''}>${esc(g)}</option>`).join('')+`<option value="__add">+ Add a game…</option>`;
+}
+function addGameRow(ctx){
+  if(S.addingGame!==ctx)return '';
+  return `<div class="addgame"><input id="ng-name" placeholder="Game name" autocomplete="off">
+    <button class="btn primary" data-act="game-save">Add</button><button class="btn ghost" data-act="game-cancel">Cancel</button></div>
+    <div id="ng-err" class="err"></div>`;
+}
+const VIEWS=[['session','Session'],['graphs','Graphs'],['stats','Stats'],['history','History'],['players','Players']];
+const S={players:{},sessions:{},mode:'loading',canWrite:true,view:'session',
+  range:'all',filter:'all',persp:'house',editing:null,ending:false,confirm:null,msg:null,note:null};
+let db=null, charts=[], deferRender=false;
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
+const money=(n,sign=true)=>{n=Math.round(n*100)/100;const a='$'+Math.abs(n).toLocaleString(undefined,{maximumFractionDigits:2});return n<0?'-'+a:(sign&&n>0?'+'+a:a)};
+const cls=n=>n>0?'pos':n<0?'neg':'';
+const toLocalInput=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+const fromLocalInput=v=>{const t=new Date(v).getTime();if(!isFinite(t))return null;return v===toLocalInput(Date.now())?Date.now():t};
+const dur=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h+'h '+String(m).padStart(2,'0')+'m'};
+const clock=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1e3);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map((x,i)=>i?String(x).padStart(2,'0'):x).join(':')};
+const dfmt=(ms,o)=>new Date(ms).toLocaleDateString(undefined,o||{month:'short',day:'numeric'});
+const tfmt=ms=>new Date(ms).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const clone=o=>JSON.parse(JSON.stringify(o));
+const av=name=>`<span class="av" aria-hidden="true">${esc(String(name||'').trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase()||'?')}</span>`;
+const tag=n=>`<span class="tag ${cls(n)}">${money(n)}</span>`;
+function spark(vals,h=64){
+  if(vals.length<2)return '';
+  const W=600,min=Math.min(0,...vals),max=Math.max(0,...vals),rg=max-min||1,p=4;
+  const xy=vals.map((v,i)=>[i/(vals.length-1)*W,p+(h-2*p)*(1-(v-min)/rg)]);
+  const d=xy.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
+  const z=(p+(h-2*p)*(1-(0-min)/rg)).toFixed(1), last=xy[xy.length-1];
+  return `<svg class="spark" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" aria-hidden="true">
+    <path d="${d} L${W} ${h} L0 ${h}Z" fill="var(--fill)"/>
+    <line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="var(--line2)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>
+    <path d="${d}" fill="none" stroke="var(--line-c)" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    <circle cx="${last[0]-3}" cy="${last[1]}" r="3" fill="var(--line-c)"/></svg>`;
+}
+const cumul=list=>{let r=0;return [0,...list.map(s=>r+=houseNet(s))]};
+
+const pNet=e=>(e.cashOut===null||e.cashOut===undefined||e.cashOut==='')?null:num(e.cashOut)-num(e.buyIn);
+const houseNet=s=>(s.entries||[]).reduce((a,e)=>{const n=pNet(e);return n===null?a:a-n},0);
+const openSession=()=>Object.values(S.sessions).find(s=>s.status==='open');
+const closedSessions=()=>Object.values(S.sessions).filter(s=>s.status==='closed'&&s.endedAt).sort((a,b)=>a.startedAt-b.startedAt);
+function inRange(list){
+  const now=Date.now(),r=S.range;
+  if(r==='all')return list;
+  const cut=r==='ytd'?new Date(new Date().getFullYear(),0,1).getTime():now-(r==='90'?90:30)*864e5;
+  return list.filter(s=>s.startedAt>=cut);
+}
+
+/* ---------- storage (claude db, or in-memory preview) ---------- */
+const pending={},timers={},chains={};
+function save(col,obj,delay=450){
+  const key=col+'/'+obj.id;
+  pending[key]={col,obj:clone(obj)};
+  clearTimeout(timers[key]);
+  timers[key]=setTimeout(()=>flush(key),delay);
+}
+function flush(key){
+  const p=pending[key]; if(!p)return;
+  if(!db){delete pending[key];persistLocal();return}
+  chains[key]=(chains[key]||Promise.resolve()).then(()=>db.collection(p.col).doc(p.obj.id).set(p.obj))
+    .then(()=>{if(pending[key]===p)delete pending[key]})
+    .catch(e=>{delete pending[key];fail(e)});
+}
+function remove(col,id){
+  const key=col+'/'+id; clearTimeout(timers[key]); delete pending[key];
+  if(col==='sessions')delete S.sessions[id]; else delete S.players[id];
+  if(db)(chains[key]||Promise.resolve()).then(()=>db.collection(col).doc(id).delete()).catch(fail);
+  else persistLocal();
+}
+
+const LS_KEY='thehouse.v1';
+function persistLocal(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,players:S.players,sessions:S.sessions,games:S.games||null}));S.localOK=true}
+  catch(e){S.localOK=false}
+}
+function loadLocal(){
+  try{const d=JSON.parse(localStorage.getItem(LS_KEY)||'null');
+    if(d){S.players=d.players||{};S.sessions=d.sessions||{};S.games=d.games||null}
+    localStorage.setItem(LS_KEY+'.probe','1');localStorage.removeItem(LS_KEY+'.probe');S.localOK=true}
+  catch(e){S.localOK=false}
+}
+/* backup */
+function backupObj(){return {app:'the-house',v:1,exportedAt:new Date().toISOString(),players:Object.values(S.players),sessions:Object.values(S.sessions),games:gamesList()}}
+function csvText(){
+  const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[['date','start','end','hours','game','location','status','player','buy_in','cash_out','player_net','house_net_from_player']];
+  Object.values(S.sessions).sort((a,b)=>a.startedAt-b.startedAt).forEach(s=>(s.entries||[]).forEach(e=>{const n=pNet(e);
+    rows.push([new Date(s.startedAt).toISOString().slice(0,10),new Date(s.startedAt).toISOString(),s.endedAt?new Date(s.endedAt).toISOString():'',s.endedAt?((s.endedAt-s.startedAt)/36e5).toFixed(2):'',s.game||'',s.location||'',s.status,pn(e),num(e.buyIn),e.cashOut??'',n??'',n===null?'':-n])}));
+  return rows.map(r=>r.map(q).join(',')).join('\n');
+}
+async function download(name,text,type){
+  if(window.claude){try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:name,data:text});return 'saved'}}catch(e){return e&&e.code==='declined'?'declined':'failed'}}
+  try{const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return 'saved'}catch(e){return 'failed'}
+}
+function importBackup(text){
+  let d;try{d=JSON.parse(text)}catch(e){return 'That file isn’t a backup from this app.'}
+  if(!d||d.app!=='the-house'||!Array.isArray(d.sessions)||!Array.isArray(d.players))return 'That file isn’t a backup from this app.';
+  let np=0,ns=0;
+  d.players.forEach(p=>{if(p&&p.id&&p.name){S.players[p.id]=p;save('players',p,0);np++}});
+  d.sessions.forEach(s=>{if(s&&s.id&&s.startedAt){S.sessions[s.id]=s;save('sessions',s,0);ns++}});
+  if(Array.isArray(d.games)&&d.games.length){const L=gamesList().slice();d.games.forEach(g=>{if(typeof g==='string'&&!L.some(x=>x.toLowerCase()===g.toLowerCase()))L.push(g)});S.games={id:'games',list:L};save('config',S.games,0)}
+  return `Imported ${ns} session${ns===1?'':'s'} and ${np} player${np===1?'':'s'}.`;
+}
+function fail(e){
+  if(e&&e.code==='invalid_argument'&&!S.writeChecked){S.canWrite=false}
+  S.msg=e&&e.code==='quota_exceeded'?'Storage is full — delete some old sessions.':'Couldn’t save: '+(e&&e.message||'unknown error');
+  render();
+}
+function applySnap(col,snap){
+  const target=col==='sessions'?S.sessions:S.players, next={};
+  snap.docs.forEach(d=>{const k=col+'/'+d.id;next[d.id]=pending[k]?target[d.id]:clone(d.data())});
+  Object.keys(pending).forEach(k=>{const [c,id]=k.split('/');if(c===col&&target[id])next[id]=target[id]});
+  if(col==='sessions')S.sessions=next; else S.players=next;
+}
+
+async function init(){
+  render();
+  const t=setTimeout(()=>{if(S.mode==='loading'){S.note='Still connecting to your saved data…';render()}},10000);
+  try{db=window.claude?await claude.use('db'):null}catch(e){db=null}
+  if(!db){clearTimeout(t);loadLocal();S.mode='local';render();return}
+  try{const u=await claude.use('user');if(u&&typeof u.can==='function'){const c=await u.can('data.write');if(c===false)S.canWrite=false;if(c!==null)S.writeChecked=true}}catch(e){}
+  const got={players:false,sessions:false};
+  const onErr=e=>{clearTimeout(t);S.mode='ready';S.msg='Data connection lost ('+(e&&e.code||'error')+'). Reload to reconnect.';render()};
+  db.doc('config/games').onSnapshot(d=>{if(!pending['config/games']){S.games=d.exists?clone(d.data()):null;softRender()}},()=>{});
+  ['players','sessions'].forEach(col=>{
+    db.collection(col).onSnapshot(snap=>{
+      applySnap(col,snap);
+      if(!snap.metadata.fromCache)got[col]=true;
+      if(got.players&&got.sessions){clearTimeout(t);S.note=null}
+      if(S.mode==='loading')S.mode='ready';
+      softRender();
+    },onErr);
+  });
+}
+function softRender(){
+  const a=document.activeElement;
+  if(a&&$('#app').contains(a)&&/INPUT|SELECT/.test(a.tagName)){deferRender=true;refreshNumbers();return}
+  render();
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(deferRender){const a=document.activeElement;if(!(a&&/INPUT|SELECT/.test(a.tagName))){deferRender=false;render()}}},0));
+
+/* ---------- views ---------- */
+function render(){
+  const v=(location.hash||'#session').slice(1);
+  S.view=VIEWS.some(x=>x[0]===v)?v:'session';
+  const open=openSession();
+  $('#nav').innerHTML='<div class="seg">'+VIEWS.map(([k,l])=>`<a href="#${k}" class="${S.view===k?'on':''}">${l}${k==='session'&&open?'<span class="live-dot"></span>':''}</a>`).join('')+'</div>';
+  const tot=closedSessions().reduce((a,s)=>a+houseNet(s),0);
+  const h=$('#hnet');h.textContent=money(tot);h.className='mono '+cls(tot);
+  charts.forEach(c=>c.destroy());charts=[];
+  let html='';
+  if(S.mode==='local'&&!S.localOK)html+=`<div class="banner bad">This browser won’t let the app save. Your sessions will be lost when you close the page.</div>`;
+  if(!S.canWrite)html+=`<div class="banner">View only: you can see the numbers but not change them.</div>`;
+  if(S.note)html+=`<div class="banner">${esc(S.note)}</div>`;
+  if(S.msg)html+=`<div class="banner bad">${esc(S.msg)} <button class="btn sm ghost" data-act="dismiss">Dismiss</button></div>`;
+  if(S.mode==='loading')html+=`<div class="empty">Loading your book…</div>`;
+  else html+=({session:viewSession,graphs:viewGraphs,stats:viewStats,history:viewHistory,players:viewPlayers}[S.view])();
+  $('#app').innerHTML=html;
+  $('#app').classList.toggle('anim',!!S.anim);S.anim=false;
+  if(!S.canWrite)$('#app').querySelectorAll('input,select,button[data-act]:not([data-act=range]):not([data-act=persp]):not([data-act=dismiss]):not([data-act=back]):not([data-act=open])').forEach(el=>el.disabled=true);
+  if(S.view==='graphs'&&S.mode!=='loading')drawCharts();
+  tick();
+}
+
+function viewSession(){
+  const s=openSession();
+  if(s)return editor(s,'live');
+  const all=closedSessions(), last=all.slice(-1)[0];
+  const tot=all.reduce((x,s)=>x+houseNet(s),0), hrs=all.reduce((x,s)=>x+(s.endedAt-s.startedAt)/36e5,0);
+  const hero=all.length?`<section class="card"><div class="homehero"><div><div class="eyebrow">House net · all time</div>
+      <b class="${cls(tot)}" style="display:block;margin-top:10px">${money(tot)}</b></div>
+      <div class="mini"><div><small>Sessions</small><span>${all.length}</span></div><div><small>Per hour</small><span class="${cls(tot)}">${hrs?money(tot/hrs):'—'}</span></div><div><small>Win rate</small><span>${Math.round(all.filter(s=>houseNet(s)>0).length/all.length*100)}%</span></div></div></div>
+      ${spark(cumul(all),72)}</section>`:'';
+  return hero+`<section class="card">
+    <h2>Start a session</h2>
+    <div class="grid">
+      <label>Location<input id="f-loc" placeholder="e.g. My place" value="${esc(S.draft?S.draft.loc:(last?.location||''))}"></label>
+      <label>Game<select id="f-game" data-gamesel="start">${gameOptions(S.draft?.game||(gamesList().includes(last?.game)?last.game:gamesList()[0]))}</select></label>
+      <label>Start time<input id="f-start" type="datetime-local" value="${S.draft?.start||toLocalInput(Date.now())}"></label>
+    </div>${addGameRow('start')}
+    <button class="btn primary big" data-act="start">Start session</button>
+    <p class="hint">Logging a night that already happened? Set the start time back, then set the end time when you close it.</p>
+  </section>
+  ${last?`<section class="card"><div class="eyebrow">Last session</div>
+    <div class="row between" style="margin-top:8px"><div><b>${dfmt(last.startedAt,{weekday:'short',month:'short',day:'numeric'})}</b> <span class="muted">· ${dur(last.endedAt-last.startedAt)} · ${(last.entries||[]).length} players</span></div>
+    ${tag(houseNet(last))}</div></section>`:''}`;
+}
+
+function editor(s,mode){
+  const live=mode==='live', E=s.entries||[];
+  const rows=E.map((e,i)=>`<div class="prow">
+      <div class="pname">${av(pn(e))}<span class="n">${esc(pn(e))}</span><button class="x" title="Remove" aria-label="Remove ${esc(pn(e))}" data-act="rm" data-i="${i}">×</button></div>
+      <div class="pf"><span class="lab">Buy-in</span><div class="in"><input inputmode="decimal" aria-label="Buy-in for ${esc(pn(e))}" data-f="buyIn" data-i="${i}" value="${esc(e.buyIn)}"></div>
+        <div class="quick">${[20,50,100].map(a=>`<button class="btn sm" data-act="rebuy" data-i="${i}" data-amt="${a}">+${a}</button>`).join('')}</div></div>
+      <div class="pf"><span class="lab">Cash-out</span><div class="in"><input inputmode="decimal" aria-label="Cash-out for ${esc(pn(e))}" data-f="cashOut" data-i="${i}" placeholder="still playing" value="${e.cashOut===null||e.cashOut===undefined?'':esc(e.cashOut)}"></div>
+        <div class="quick"><button class="btn sm" data-act="bust" data-i="${i}">Busted ($0)</button></div></div>
+      <div class="pnet" id="net-${i}"></div>
+    </div>`).join('');
+  const conf=(k,label,tap)=>S.confirm===k?`<button class="btn danger" data-act="${k}">${tap}</button>`:`<button class="btn danger ghost" data-act="ask" data-k="${k}">${label}</button>`;
+  return `<div data-sid="${s.id}">
+  ${live?'':`<button class="btn ghost sm" data-act="back" style="margin-bottom:12px">← All sessions</button>`}
+  <section class="card">
+    <div class="row between">
+      <div><div class="eyebrow">${live?'<span class="dot"></span> Live session':'Editing session'}</div>
+      <div class="timer mono" id="timer"></div></div>
+      <div class="muted" style="font-size:13px;text-align:right">${live?'Started '+tfmt(s.startedAt):dfmt(s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</div>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      <label>Location<input data-meta="location" value="${esc(s.location||'')}" placeholder="—"></label>
+      <label>Game<select data-meta="game" data-gamesel="${s.id}">${gameOptions(s.game)}</select></label>
+      <label>Start time<input type="datetime-local" data-meta="startedAt" value="${toLocalInput(s.startedAt)}"></label>
+      ${live?'':`<label>End time<input type="datetime-local" data-meta="endedAt" value="${toLocalInput(s.endedAt)}"></label>`}
+    </div>${addGameRow(s.id)}
+    <div class="sum">
+      <div><small>Total buy-ins</small><b id="sum-in"></b></div>
+      <div><small>Cashed out</small><b id="sum-out"></b></div>
+      <div><small>Still in play</small><b id="sum-play"></b></div>
+      <div><small>House net${live?' (settled)':''}</small><b id="sum-net"></b></div>
+    </div>
+  </section>
+  <section class="card">
+    <h3>Players <span class="count">${E.length}</span></h3>
+    ${E.length?rows:`<div class="muted" style="padding:6px 0 4px">No players yet. Add the first one below.</div>`}
+    <div class="add">
+      <div class="combo"><input id="add-name" placeholder="Player name" aria-label="Player name" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="pl-drop"><div id="pl-drop" class="drop" role="listbox" hidden></div></div>
+      <input id="add-amt" inputmode="decimal" value="${esc(s.lastBuyIn??100)}" title="Starting buy-in" aria-label="Starting buy-in" placeholder="Buy-in">
+      <button class="btn" data-act="add">Add player</button>
+    </div>
+    <div id="add-err" class="err"></div>
+  </section>
+  ${live?(S.ending?endPanel(s):`<section class="card"><div class="row between">
+      <button class="btn primary" data-act="end-start" style="flex:1;padding:14px">End session</button>
+      ${conf('discard','Discard','Tap again to discard')}</div></section>`)
+    :`<section class="card"><div class="row between"><span class="muted" style="font-size:13px">Changes save automatically.</span>${conf('del','Delete session','Tap again to delete')}</div></section>`}
+  </div>`;
+}
+function endPanel(s){
+  const missing=(s.entries||[]).filter(e=>pNet(e)===null).map(pn);
+  return `<section class="card endpanel"><h3>Close out the night</h3>
+    <div class="grid"><label>End time<input type="datetime-local" id="f-end" value="${toLocalInput(Date.now())}"></label></div>
+    ${missing.length?`<p class="warn">Enter a cash-out for: ${missing.map(esc).join(', ')}. Use “Busted ($0)” for anyone who lost it all.</p>`:''}
+    ${!(s.entries||[]).length?`<p class="warn">Add at least one player first.</p>`:''}
+    <p class="hint">Final house net: <b class="mono ${cls(houseNet(s))}">${money(houseNet(s))}</b></p>
+    <div class="row" style="margin-top:14px"><button class="btn primary" data-act="end" ${missing.length||!(s.entries||[]).length?'disabled':''} style="flex:1">Close session</button>
+    <button class="btn ghost" data-act="end-cancel">Keep playing</button></div></section>`;
+}
+function refreshNumbers(){
+  const root=$('[data-sid]'); if(!root)return;
+  const s=S.sessions[root.dataset.sid]; if(!s)return;
+  let tin=0,tout=0,play=0;
+  (s.entries||[]).forEach((e,i)=>{
+    const n=pNet(e); tin+=num(e.buyIn);
+    if(n===null)play+=num(e.buyIn); else tout+=num(e.cashOut);
+    const el=$('#net-'+i); if(el)el.innerHTML=n===null?`<span class="inplay">in play</span>`:`<span class="${cls(n)}">${money(n)}</span><small>house ${money(-n)}</small>`;
+  });
+  const set=(id,v,c)=>{const el=$(id);if(el){el.textContent=v;el.className=c||''}};
+  set('#sum-in',money(tin,false));set('#sum-out',money(tout,false));set('#sum-play',money(play,false));
+  const hn=houseNet(s);set('#sum-net',money(hn),cls(hn));
+}
+function tick(){
+  const root=$('[data-sid]'),el=$('#timer');
+  if(root&&el){const s=S.sessions[root.dataset.sid];if(s)el.textContent=clock((s.status==='open'?Date.now():s.endedAt)-s.startedAt)}
+  refreshNumbers();
+}
+setInterval(()=>{const el=$('#timer'),root=$('[data-sid]');if(el&&root){const s=S.sessions[root.dataset.sid];if(s&&s.status==='open')el.textContent=clock(Date.now()-s.startedAt)}},1000);
+
+function rangeChips(){
+  return `<div class="chips">${[['all','All time'],['ytd','This year'],['90','90 days'],['30','30 days']].map(([k,l])=>`<button class="chipb ${S.range===k?'on':''}" data-act="range" data-k="${k}">${l}</button>`).join('')}</div>`;
+}
+function playerOptions(){
+  const ps=Object.values(S.players).sort((a,b)=>a.name.localeCompare(b.name));
+  return `<option value="all">All players (house total)</option>`+ps.map(p=>`<option value="${p.id}" ${S.filter===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+}
+function series(){
+  const list=inRange(closedSessions());
+  if(S.filter==='all')return list.map(s=>({s,v:houseNet(s)}));
+  return list.map(s=>{const e=(s.entries||[]).find(x=>x.pid===S.filter);if(!e||pNet(e)===null)return null;const n=pNet(e);return {s,v:S.persp==='house'?-n:n}}).filter(Boolean);
+}
+function viewGraphs(){
+  const pts=series(), p=S.players[S.filter];
+  const total=pts.reduce((a,x)=>a+x.v,0);
+  const title=S.filter==='all'?'House net':(S.persp==='house'?`House net from ${esc(p?.name)}`:`${esc(p?.name)}’s net`);
+  return `<section class="card">
+    <div class="row between" style="margin-bottom:14px">${rangeChips()}
+      <select data-act="filter" aria-label="Player" style="min-width:200px">${playerOptions()}</select></div>
+    ${S.filter!=='all'?`<div class="chips" style="margin-bottom:12px"><button class="chipb ${S.persp==='house'?'on':''}" data-act="persp" data-k="house">House view</button><button class="chipb ${S.persp==='player'?'on':''}" data-act="persp" data-k="player">Player view</button></div>`:''}
+    <div class="row between" style="align-items:baseline"><div class="eyebrow">${title} · cumulative</div>
+      <b class="mono ${cls(total)}" style="font-size:24px">${money(total)}</b></div>
+    ${pts.length?`<div class="chartbox" style="margin-top:10px"><canvas id="c1"></canvas></div>`:`<div class="empty">No closed sessions ${S.filter==='all'?'':'with this player '}in this range yet.</div>`}
+  </section>
+  ${pts.length?`<section class="card"><div class="eyebrow" style="margin-bottom:10px">Net by session</div><div class="chartbox sm"><canvas id="c2"></canvas></div></section>`:''}`;
+}
+function drawCharts(){
+  if(!window.Chart)return;
+  const pts=series(); if(!pts.length)return;
+  let run=0; const cum=pts.map(x=>run+=x.v);
+  const labels=pts.map(x=>dfmt(x.s.startedAt));
+  const css=getComputedStyle(document.documentElement),V=k=>css.getPropertyValue(k).trim();Chart.defaults.color=V('--muted');Chart.defaults.borderColor=V('--grid');Chart.defaults.font.family='Inter';
+  const grid={color:V('--grid')},noBorder={display:false}, tick={callback:v=>money(v,false)};
+  const tip={callbacks:{title:i=>dfmt(pts[i[0].dataIndex].s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'}),label:c=>' '+money(c.parsed.y)}};
+  const ctx=$('#c1').getContext('2d');
+  charts.push(new Chart(ctx,{type:'line',data:{labels:['Start',...labels],datasets:[{data:[0,...cum],borderColor:V('--line-c'),backgroundColor:V('--fill'),fill:'origin',tension:.25,pointRadius:pts.length>40?0:2.5,pointBackgroundColor:V('--line-c'),pointHoverRadius:4,borderWidth:1.5}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>i[0].dataIndex?tip.callbacks.title([{dataIndex:i[0].dataIndex-1}]):'Start',label:c=>' '+money(c.parsed.y)}}},scales:{x:{grid:{display:false},border:noBorder},y:{grid,ticks:tick,border:noBorder}}}}));
+  charts.push(new Chart($('#c2'),{type:'bar',data:{labels,datasets:[{data:pts.map(x=>x.v),backgroundColor:pts.map(x=>x.v>=0?V('--pos'):V('--neg')),borderRadius:6,maxBarThickness:28}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tip},scales:{x:{grid:{display:false},border:noBorder},y:{grid,ticks:tick,border:noBorder}}}}));
+}
+function computeStats(list){
+  const nets=list.map(houseNet), n=list.length;
+  const hours=list.reduce((a,s)=>a+(s.endedAt-s.startedAt)/36e5,0);
+  const total=nets.reduce((a,b)=>a+b,0);
+  const drop=list.reduce((a,s)=>a+(s.entries||[]).reduce((b,e)=>b+num(e.buyIn),0),0);
+  const W=nets.filter(x=>x>0).length,L=nets.filter(x=>x<0).length,T=n-W-L;
+  let streak='—';
+  if(n){const last=Math.sign(nets[n-1]);let k=0;for(let i=n-1;i>=0&&Math.sign(nets[i])===last;i--)k++;streak=(last>0?'W':last<0?'L':'T')+k}
+  const bi=n?nets.indexOf(Math.max(...nets)):-1, wi=n?nets.indexOf(Math.min(...nets)):-1;
+  const seats=list.reduce((a,s)=>a+(s.entries||[]).length,0);
+  return {n,hours,total,drop,W,L,T,streak,best:bi>=0?{v:nets[bi],s:list[bi]}:null,worst:wi>=0?{v:nets[wi],s:list[wi]}:null,avgPlayers:n?seats/n:0};
+}
+function viewStats(){
+  const list=inRange(closedSessions()), st=computeStats(list);
+  if(!st.n)return `<section class="card"><div style="margin-bottom:10px">${rangeChips()}</div><div class="empty">No closed sessions in this range yet. Stats show up after your first session ends.</div></section>`;
+  const k=(label,val,sub,c='',hero='')=>`<div class="kpi ${hero}"><small>${label}</small><b class="${c}">${val}</b><span>${sub||'&nbsp;'}</span>${hero?spark(cumul(list)):''}</div>`;
+  const perHour=st.hours?st.total/st.hours:0, avg=st.total/st.n;
+  const players={};
+  list.forEach(s=>{const h=(s.endedAt-s.startedAt)/36e5;(s.entries||[]).forEach(e=>{const n=pNet(e);if(n===null)return;
+    const p=players[e.pid]||(players[e.pid]={name:S.players[e.pid]?.name||e.name,n:0,bi:0,net:0,hrs:0,w:0});
+    p.n++;p.bi+=num(e.buyIn);p.net+=n;p.hrs+=h;if(n>0)p.w++})});
+  const prow=Object.values(players).sort((a,b)=>a.net-b.net);
+  return `<div style="margin-bottom:14px">${rangeChips()}</div>
+  <div class="kpis">
+    ${k('House net',money(st.total),`${st.n} session${st.n>1?'s':''} · ${st.hours.toFixed(1)} hrs`,cls(st.total),'hero')}
+    ${k('Net per hour',money(perHour),'across all hours hosted',cls(perHour))}
+    ${k('Avg net per session',money(avg),'',cls(avg))}
+    ${k('Profitability',Math.round(st.W/st.n*100)+'%',`winning sessions · ${st.W}W ${st.L}L${st.T?' '+st.T+'T':''}`)}
+    ${k('Hold %',st.drop?(st.total/st.drop*100).toFixed(1)+'%':'—',`net ÷ ${money(st.drop,false)} total buy-ins`,cls(st.total))}
+    ${k('Best session',money(st.best.v),dfmt(st.best.s.startedAt,{month:'short',day:'numeric',year:'numeric'}),cls(st.best.v))}
+    ${k('Worst session',money(st.worst.v),dfmt(st.worst.s.startedAt,{month:'short',day:'numeric',year:'numeric'}),cls(st.worst.v))}
+    ${k('Avg session length',dur(st.hours/st.n*36e5),'')}
+    ${k('Avg players',st.avgPlayers.toFixed(1),'per session')}
+    ${k('Streak',st.streak,'current run of results',st.streak[0]==='W'?'pos':st.streak[0]==='L'?'neg':'')}
+  </div>
+  <section class="card" style="margin-top:12px"><h3>By player <span class="count">${prow.length}</span></h3><div class="tw"><table>
+    <thead><tr><th>Player</th><th class="n">Sessions</th><th class="n">Buy-ins</th><th class="n">Player net</th><th class="n">House from player</th><th class="n">House $/hr</th><th class="n">Player win %</th></tr></thead>
+    <tbody>${prow.map(p=>`<tr><td><div class="ptd">${av(p.name)}${esc(p.name)}</div></td><td class="n">${p.n}</td><td class="n">${money(p.bi,false)}</td><td class="n ${cls(p.net)}">${money(p.net)}</td><td class="n">${tag(-p.net)}</td><td class="n ${cls(-p.net)}">${p.hrs?money(-p.net/p.hrs):'—'}</td><td class="n">${Math.round(p.w/p.n*100)}%</td></tr>`).join('')}</tbody>
+  </table></div></section>`;
+}
+
+const pn=e=>S.players[e.pid]?.name||e.name;
+function playerStats(){
+  const m={};
+  closedSessions().forEach(s=>(s.entries||[]).forEach(e=>{const n=pNet(e);
+    const r=m[e.pid]||(m[e.pid]={n:0,net:0,last:0});r.n++;if(n!==null)r.net+=n;r.last=Math.max(r.last,s.startedAt)}));
+  Object.values(S.sessions).filter(s=>s.status==='open').forEach(s=>(s.entries||[]).forEach(e=>{const r=m[e.pid]||(m[e.pid]={n:0,net:0,last:0});r.open=true;r.last=Math.max(r.last,s.startedAt)}));
+  return m;
+}
+/* player picker dropdown */
+function dropItems(){
+  const inp=$('#add-name'),root=inp&&inp.closest('[data-sid]'); if(!inp||!root)return [];
+  const s=S.sessions[root.dataset.sid], here=new Set((s?.entries||[]).map(e=>e.pid));
+  const q=inp.value.trim().toLowerCase(), st=playerStats();
+  let L=Object.values(S.players).filter(p=>!here.has(p.id)&&(!q||p.name.toLowerCase().includes(q)));
+  L.sort((a,b)=>{const sa=q&&a.name.toLowerCase().startsWith(q),sb=q&&b.name.toLowerCase().startsWith(q);if(sa!==sb)return sa?-1:1;return (st[b.id]?.last||0)-(st[a.id]?.last||0)||a.name.localeCompare(b.name)});
+  const items=L.slice(0,8).map(p=>({p,sub:st[p.id]?.n?`${st[p.id].n} session${st[p.id].n>1?'s':''}`:''}));
+  const raw=inp.value.replace(/\s+/g,' ').trim();
+  if(raw&&!Object.values(S.players).some(p=>p.name.toLowerCase()===raw.toLowerCase()))items.push({create:raw});
+  return items;
+}
+function openDrop(){
+  const d=$('#pl-drop'),inp=$('#add-name'); if(!d||!inp)return;
+  const items=dropItems(); S.dropList=items;
+  if(!items.length){closeDrop();return}
+  if(S.dropIx>=items.length)S.dropIx=items.length-1;
+  d.innerHTML=(inp.value.trim()?'':`<div class="drop-h">Saved players</div>`)+items.map((it,i)=>it.create
+    ?`<div class="opt ${i===S.dropIx?'on':''}" role="option" data-pick="${i}"><span class="av plus">+</span><span class="nm">Add “${esc(it.create)}”</span><small>new player</small></div>`
+    :`<div class="opt ${i===S.dropIx?'on':''}" role="option" data-pick="${i}">${av(it.p.name)}<span class="nm">${esc(it.p.name)}</span><small>${it.sub}</small></div>`).join('');
+  d.hidden=false; inp.setAttribute('aria-expanded','true');
+}
+function closeDrop(){const d=$('#pl-drop');if(d){d.hidden=true;d.innerHTML=''}$('#add-name')?.setAttribute('aria-expanded','false');S.dropList=null}
+function pick(i){
+  const it=(S.dropList||[])[i],inp=$('#add-name'),btn=$('[data-act=add]'); if(!it||!inp||!btn)return;
+  inp.value=it.create||it.p.name; btn.dataset.pid=it.p?it.p.id:''; closeDrop(); btn.click(); btn.dataset.pid='';
+}
+function dropKey(ev){
+  const L=S.dropList; if(!L||!L.length){if(ev.key==='ArrowDown'){S.dropIx=0;openDrop();ev.preventDefault();return true}return false}
+  if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){S.dropIx=(S.dropIx+(ev.key==='ArrowDown'?1:-1)+L.length)%L.length;openDrop();ev.preventDefault();return true}
+  if(ev.key==='Enter'){ev.preventDefault();pick(S.dropIx||0);return true}
+  if(ev.key==='Escape'){closeDrop();return true}
+  return false;
+}
+document.addEventListener('focusin',ev=>{if(ev.target.id==='add-name'){S.dropIx=0;openDrop()}});
+document.addEventListener('focusout',ev=>{if(ev.target.id==='add-name')setTimeout(()=>{if(document.activeElement?.id!=='add-name')closeDrop()},120)});
+document.addEventListener('mousedown',ev=>{const o=ev.target.closest('[data-pick]');if(o){ev.preventDefault();pick(+o.dataset.pick)}});
+document.addEventListener('mousemove',ev=>{const o=ev.target.closest('[data-pick]');if(o&&+o.dataset.pick!==S.dropIx){S.dropIx=+o.dataset.pick;document.querySelectorAll('#pl-drop .opt').forEach((x,i)=>x.classList.toggle('on',i===S.dropIx))}});
+
+function viewPlayers(){
+  const st=playerStats(), ps=Object.values(S.players).sort((a,b)=>a.name.localeCompare(b.name));
+  const conf=id=>S.confirm==='p-del:'+id?`<button class="btn danger sm" data-act="p-del" data-id="${id}">Tap to delete</button>`:`<button class="x" style="opacity:1" title="Delete" aria-label="Delete" data-act="ask" data-k="p-del:${id}">×</button>`;
+  return `<section class="card"><h2>Players</h2>
+    <div class="addgame"><input id="np-name" placeholder="New player name" autocomplete="off" aria-label="New player name"><button class="btn primary" data-act="p-add">Add player</button></div>
+    <div id="np-err" class="err"></div>
+    <p class="hint">Saved players show up in the dropdown when you add someone to a session. Anyone you type in during a session is saved here automatically.</p>
+  </section>
+  <section class="card" style="padding:10px">${ps.length?ps.map(p=>{const r=st[p.id];
+    if(S.renaming===p.id)return `<div class="plrow">${av(p.name)}<div class="addgame" style="flex:1;margin:0"><input id="rn-name" value="${esc(p.name)}" aria-label="Rename"><button class="btn primary" data-act="p-rename">Save</button><button class="btn ghost" data-act="p-cancel">Cancel</button></div></div><div id="rn-err" class="err" style="padding:0 10px 8px"></div>`;
+    return `<div class="plrow">${av(p.name)}<div class="m"><div>${esc(p.name)}</div><small>${r?.n?`${r.n} session${r.n>1?'s':''} · last ${dfmt(r.last)}`:r?.open?'in the live session':'no sessions yet'}</small></div>
+      ${r?.n?`<span class="tag ${cls(-r.net)}" title="House net from this player">${money(-r.net)}</span>`:''}
+      <button class="btn sm" data-act="p-edit" data-id="${p.id}">Rename</button>
+      ${r?.n||r?.open?'':conf(p.id)}</div>`}).join(''):`<div class="empty">No players saved yet.</div>`}</section>
+  <section class="card"><h3>Backup</h3>
+    <p class="hint" style="margin:0 0 14px">${S.mode==='local'?'Your data is saved in this browser on this device only. Export a backup now and then, and use Import to move your data to another phone or computer.':'Download a copy of everything. A backup file can be imported into any copy of this app.'}</p>
+    <div class="row"><button class="btn primary" data-act="bk-json">Export backup</button><button class="btn" data-act="bk-csv">Export CSV</button>
+    <label class="btn" style="flex-direction:row;color:var(--text);font-size:14px;font-weight:500">Import backup<input type="file" id="bk-file" accept=".json,application/json" hidden></label></div>
+    <div id="bk-msg" class="hint">${esc(S.bkMsg||'')}</div></section>`;
+}
+function viewHistory(){
+  if(S.editing&&S.sessions[S.editing]&&S.sessions[S.editing].status==='closed')return editor(S.sessions[S.editing],'edit');
+  S.editing=null;
+  const list=closedSessions().reverse();
+  if(!list.length)return `<section class="card"><div class="empty">No finished sessions yet.</div></section>`;
+  return `<section class="card" style="padding:10px">${list.map(s=>{const n=houseNet(s);return `<div class="hist" data-act="open" data-id="${s.id}">
+    <div class="d"><b>${new Date(s.startedAt).getDate()}</b><small>${dfmt(s.startedAt,{month:'short'})}</small></div>
+    <div class="m"><div>${esc(s.game||'Session')}${s.location?` · <span class="muted" style="font-weight:500">${esc(s.location)}</span>`:''}</div>
+    <small>${tfmt(s.startedAt)}–${tfmt(s.endedAt)} · ${dur(s.endedAt-s.startedAt)} · ${(s.entries||[]).length} players</small></div>
+    <div class="v">${tag(n)}</div></div>`}).join('')}</section>`;
+}
+
+/* ---------- events ---------- */
+function setGame(ctx,g){
+  if(ctx==='start'){S.draft={...(S.draft||{loc:$('#f-loc')?.value||'',start:$('#f-start')?.value||''}),game:g};return}
+  const s=S.sessions[ctx];if(s){s.game=g;save('sessions',s,0)}
+}
+function curSession(el){const r=el.closest('[data-sid]');return r?S.sessions[r.dataset.sid]:null}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]'); if(!b||b.disabled)return;
+  const act=b.dataset.act, s=curSession(b), i=+b.dataset.i;
+  if(act!=='ask'&&act!=='discard'&&act!=='del'&&act!=='p-del')S.confirm=null;
+  switch(act){
+    case 'dismiss':S.msg=null;break;
+    case 'start':{
+      const st=fromLocalInput($('#f-start').value)||Date.now();
+      const ns={id:uid(),status:'open',startedAt:st,endedAt:null,location:$('#f-loc').value.trim(),game:$('#f-game').value==='__add'?gamesList()[0]:$('#f-game').value,entries:[],lastBuyIn:100,createdAt:Date.now()};
+      S.sessions[ns.id]=ns;save('sessions',ns,0);S.ending=false;S.draft=null;S.addingGame=null;break}
+    case 'add':{
+      const name=$('#add-name').value.trim(), amt=num($('#add-amt').value), err=$('#add-err');
+      if(!name){err.textContent='Enter a player name.';return}
+      let p=(b.dataset.pid&&S.players[b.dataset.pid])||Object.values(S.players).find(x=>x.name.toLowerCase()===name.toLowerCase());
+      if(p&&(s.entries||[]).some(e=>e.pid===p.id)){err.textContent=p.name+' is already in this session. Use the +buttons for rebuys.';return}
+      if(!p){p={id:uid(),name,createdAt:Date.now()};S.players[p.id]=p;save('players',p,0)}
+      s.entries=[...(s.entries||[]),{pid:p.id,name:p.name,buyIn:amt,cashOut:null}];s.lastBuyIn=amt;
+      save('sessions',s,0);render();setTimeout(()=>{const n=$('#add-name');n&&n.focus()},0);return}
+    case 'p-add':{
+      const inp=$('#np-name'),name=(inp?.value||'').replace(/\s+/g,' ').trim(),err=$('#np-err');
+      if(!name){err.textContent='Enter a name.';return}
+      if(Object.values(S.players).some(x=>x.name.toLowerCase()===name.toLowerCase())){err.textContent=name+' is already saved.';return}
+      const p={id:uid(),name,createdAt:Date.now()};S.players[p.id]=p;save('players',p,0);render();setTimeout(()=>$('#np-name')?.focus(),0);return}
+    case 'p-edit':S.renaming=b.dataset.id;render();setTimeout(()=>{const x=$('#rn-name');if(x){x.focus();x.select()}},0);return;
+    case 'p-rename':{
+      const p=S.players[S.renaming],name=($('#rn-name')?.value||'').replace(/\s+/g,' ').trim(),err=$('#rn-err');
+      if(!p){S.renaming=null;break}
+      if(!name){err.textContent='Enter a name.';return}
+      if(Object.values(S.players).some(x=>x.id!==p.id&&x.name.toLowerCase()===name.toLowerCase())){err.textContent='Another player already has that name.';return}
+      p.name=name;save('players',p,0);S.renaming=null;break}
+    case 'p-cancel':S.renaming=null;break;
+    case 'bk-json':case 'bk-csv':{const j=act==='bk-json',d=new Date().toISOString().slice(0,10);
+      download(j?`the-house-backup-${d}.json`:`the-house-${d}.csv`,j?JSON.stringify(backupObj(),null,1):csvText(),j?'application/json':'text/csv').then(r=>{
+        S.bkMsg=r==='saved'?(j?'Backup saved.':'CSV saved. It opens in Excel, Google Sheets or Numbers.'):r==='declined'?'Download cancelled.':'Couldn’t download here. Open the app in a normal browser tab and try again.';render()});return}
+    case 'p-del':remove('players',b.dataset.id);S.confirm=null;break;
+    case 'rebuy':s.entries[i].buyIn=num(s.entries[i].buyIn)+num(b.dataset.amt);save('sessions',s);break;
+    case 'bust':s.entries[i].cashOut=0;save('sessions',s);break;
+    case 'rm':s.entries.splice(i,1);save('sessions',s);break;
+    case 'game-save':{
+      const inp=$('#ng-name'),name=(inp?.value||'').replace(/\s+/g,' ').trim(),err=$('#ng-err');
+      if(!name){if(err)err.textContent='Enter a game name.';return}
+      let L=gamesList().slice(),hit=L.find(g=>g.toLowerCase()===name.toLowerCase());
+      if(!hit){L.push(name);hit=name;S.games={id:'games',list:L};save('config',S.games,0)}
+      setGame(S.addingGame,hit);S.addingGame=null;break}
+    case 'game-cancel':S.addingGame=null;break;
+    case 'end-start':S.ending=true;break;
+    case 'end-cancel':S.ending=false;break;
+    case 'end':{
+      const t=fromLocalInput($('#f-end').value)||Date.now();
+      if(t<=s.startedAt){S.msg='End time has to be after the start time.';break}
+      s.status='closed';s.endedAt=t;save('sessions',s,0);S.ending=false;location.hash='#stats';break}
+    case 'ask':S.confirm=b.dataset.k;break;
+    case 'discard':remove('sessions',s.id);S.ending=false;S.confirm=null;break;
+    case 'del':remove('sessions',s.id);S.editing=null;S.confirm=null;break;
+    case 'open':S.editing=b.dataset.id;window.scrollTo(0,0);break;
+    case 'back':S.editing=null;break;
+    case 'range':S.range=b.dataset.k;break;
+    case 'persp':S.persp=b.dataset.k;break;
+    default:return;
+  }
+  render();
+});
+document.addEventListener('change',ev=>{
+  const el=ev.target;
+  if(el.dataset.act==='filter'){S.filter=el.value;render();return}
+  if(el.id==='bk-file'&&el.files&&el.files[0]){const f=el.files[0];f.text().then(t=>{S.bkMsg=importBackup(t);render()});return}
+  if(el.dataset.gamesel){
+    const ctx=el.dataset.gamesel;
+    if(ctx==='start')S.draft={loc:$('#f-loc').value,start:$('#f-start').value,game:el.value==='__add'?(S.draft?.game||''):el.value};
+    if(el.value==='__add'){S.addingGame=ctx;render();setTimeout(()=>$('#ng-name')?.focus(),0);return}
+    if(ctx!=='start'){const s=S.sessions[ctx];if(s){s.game=el.value;save('sessions',s)}}
+    S.addingGame=null;return}
+  if(el.dataset.meta){
+    const s=curSession(el); if(!s)return; const k=el.dataset.meta;
+    if(k==='startedAt'||k==='endedAt'){const t=fromLocalInput(el.value);if(!t)return;
+      if((k==='startedAt'&&s.endedAt&&t>=s.endedAt)||(k==='endedAt'&&t<=s.startedAt)){S.msg='End time has to be after the start time.';render();return}
+      s[k]=t}
+    else s[k]=el.value;
+    save('sessions',s);tick();
+  }
+});
+document.addEventListener('input',ev=>{
+  const el=ev.target;
+  if(el.id==='add-name'||el.id==='add-amt'){const e=$('#add-err');if(e)e.textContent='';if(el.id==='add-name'){S.dropIx=0;openDrop()}return}
+  if(el.id==='np-name'||el.id==='rn-name'){const e=$(el.id==='np-name'?'#np-err':'#rn-err');if(e)e.textContent='';return}
+  if(el.dataset.f){
+    const s=curSession(el); if(!s)return; const e=s.entries[+el.dataset.i];
+    if(el.dataset.f==='cashOut')e.cashOut=el.value.trim()===''?null:num(el.value);
+    else e.buyIn=num(el.value);
+    save('sessions',s);refreshNumbers();
+  }
+  if(el.dataset.meta==='location'){const s=curSession(el);if(s){s.location=el.value;save('sessions',s)}}
+});
+document.addEventListener('keydown',ev=>{
+  if(ev.target.id==='add-name'&&dropKey(ev))return;
+  if(ev.key==='Enter'&&ev.target.id==='np-name'){ev.preventDefault();$('[data-act=p-add]')?.click();return}
+  if(ev.target.id==='rn-name'){if(ev.key==='Enter'){ev.preventDefault();$('[data-act=p-rename]')?.click()}else if(ev.key==='Escape'){$('[data-act=p-cancel]')?.click()}return}
+if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
+window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
+S.anim=true;init();
+</script>
+</body>
+</html>
