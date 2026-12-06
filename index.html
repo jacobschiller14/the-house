@@ -516,12 +516,13 @@ function computeStats(list){
   const hours=list.reduce((a,s)=>a+(s.endedAt-s.startedAt)/36e5,0);
   const total=nets.reduce((a,b)=>a+b,0);
   const drop=list.reduce((a,s)=>a+(s.entries||[]).reduce((b,e)=>b+num(e.buyIn),0),0);
+  const cashed=list.reduce((a,s)=>a+(s.entries||[]).reduce((b,e)=>b+(pNet(e)===null?0:num(e.cashOut)),0),0);
   const W=nets.filter(x=>x>0).length,L=nets.filter(x=>x<0).length,T=n-W-L;
   let streak='—';
   if(n){const last=Math.sign(nets[n-1]);let k=0;for(let i=n-1;i>=0&&Math.sign(nets[i])===last;i--)k++;streak=(last>0?'W':last<0?'L':'T')+k}
   const bi=n?nets.indexOf(Math.max(...nets)):-1, wi=n?nets.indexOf(Math.min(...nets)):-1;
   const seats=list.reduce((a,s)=>a+(s.entries||[]).length,0);
-  return {n,hours,total,drop,W,L,T,streak,best:bi>=0?{v:nets[bi],s:list[bi]}:null,worst:wi>=0?{v:nets[wi],s:list[wi]}:null,avgPlayers:n?seats/n:0};
+  return {n,hours,total,drop,cashed,W,L,T,streak,best:bi>=0?{v:nets[bi],s:list[bi]}:null,worst:wi>=0?{v:nets[wi],s:list[wi]}:null,avgPlayers:n?seats/n:0};
 }
 function viewStats(){
   const list=inRange(closedSessions()), st=computeStats(list);
@@ -539,6 +540,8 @@ function viewStats(){
     ${k('Net per hour',money(perHour),'across all hours hosted',cls(perHour))}
     ${k('Avg net per session',money(avg),'',cls(avg))}
     ${k('Profitability',Math.round(st.W/st.n*100)+'%',`winning sessions · ${st.W}W ${st.L}L${st.T?' '+st.T+'T':''}`)}
+    ${k('Total buy-ins',money(st.drop,false),`across ${st.n} session${st.n>1?'s':''}`)}
+    ${k('Total cash-outs',money(st.cashed,false),'paid back to players')}
     ${k('Hold %',st.drop?(st.total/st.drop*100).toFixed(1)+'%':'—',`net ÷ ${money(st.drop,false)} total buy-ins`,cls(st.total))}
     ${k('Best session',money(st.best.v),dfmt(st.best.s.startedAt,{month:'short',day:'numeric',year:'numeric'}),cls(st.best.v))}
     ${k('Worst session',money(st.worst.v),dfmt(st.worst.s.startedAt,{month:'short',day:'numeric',year:'numeric'}),cls(st.worst.v))}
