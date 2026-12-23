@@ -370,6 +370,7 @@ function render(){
   let html='';
   if(S.mode==='local'&&!S.localOK)html+=`<div class="banner bad">This browser won’t let the app save. Your sessions will be lost when you close the page.</div>`;
   if(!S.canWrite)html+=`<div class="banner">View only: you can see the numbers but not change them.</div>`;
+  if(S.update)html+=`<div class="banner">A new version of the app is ready. <button class="btn sm" data-act="update">Load it</button></div>`;
   if(S.note)html+=`<div class="banner">${esc(S.note)}</div>`;
   if(S.msg)html+=`<div class="banner bad">${esc(S.msg)} <button class="btn sm ghost" data-act="dismiss">Dismiss</button></div>`;
   if(S.mode==='loading')html+=`<div class="empty">Loading your book…</div>`;
@@ -686,6 +687,7 @@ document.addEventListener('click',ev=>{
   if(act!=='ask'&&act!=='discard'&&act!=='del'&&act!=='p-del')S.confirm=null;
   switch(act){
     case 'dismiss':S.msg=null;break;
+    case 'update':loadUpdate(S.update);return;
     case 'start':{
       const st=fromLocalInput($('#f-start').value)||Date.now();
       const ns={id:uid(),status:'open',startedAt:st,endedAt:null,location:$('#f-loc').value.trim(),game:$('#f-game').value==='__add'?gamesList()[0]:$('#f-game').value,entries:[],lastBuyIn:100,createdAt:Date.now()};
@@ -779,7 +781,22 @@ document.addEventListener('keydown',ev=>{
   if(ev.target.id==='rn-name'){if(ev.key==='Enter'){ev.preventDefault();$('[data-act=p-rename]')?.click()}else if(ev.key==='Escape'){$('[data-act=p-cancel]')?.click()}return}
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
-S.anim=true;init();
+/* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
+const BUILD='2026-12-24a';
+async function checkUpdate(){
+  if(window.claude||!/^https?:$/.test(location.protocol))return;
+  try{
+    const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}); if(!r.ok)return;
+    const m=(await r.text()).match(/const BUILD='([^']+)'/); if(!m||m[1]===BUILD)return;
+    try{if(sessionStorage.getItem('house.tried')===m[1])return;sessionStorage.setItem('house.tried',m[1])}catch(e){}
+    const a=document.activeElement;
+    if(a&&/INPUT|SELECT/.test(a.tagName)){S.update=m[1];render();return}
+    loadUpdate(m[1]);
+  }catch(e){}
+}
+function loadUpdate(v){Object.keys(pending).forEach(k=>{clearTimeout(timers[k]);flush(k)});location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+S.anim=true;init();checkUpdate();
 </script>
 </body>
 </html>
