@@ -581,13 +581,13 @@ function viewStats(){
     ${k('Net per hour',money(perHour),'across all hours hosted',cls(perHour))}
     ${k('Avg net per session',money(avg),'',cls(avg))}
     ${k('Profitability',Math.round(st.W/st.n*100)+'%',`winning sessions · ${st.W}W ${st.L}L${st.T?' '+st.T+'T':''}`)}
+    ${k('Streak',st.streak,'current run of results',st.streak[0]==='W'?'pos':st.streak[0]==='L'?'neg':'')}
     ${k('Total buy-ins',money(st.drop,false),`across ${st.n} session${st.n>1?'s':''}`)}
     ${k('Total cash-outs',money(st.cashed,false),'paid back to players')}
     ${k('Best session',money(st.best.v),dfmt(st.best.s.startedAt,{month:'short',day:'numeric',year:'numeric'}),cls(st.best.v))}
     ${k('Worst session',money(st.worst.v),dfmt(st.worst.s.startedAt,{month:'short',day:'numeric',year:'numeric'}),cls(st.worst.v))}
     ${k('Avg session length',dur(st.hours/st.n*36e5),'')}
     ${k('Avg players',st.avgPlayers.toFixed(1),'per session')}
-    ${k('Streak',st.streak,'current run of results',st.streak[0]==='W'?'pos':st.streak[0]==='L'?'neg':'')}
   </div>
   <section class="card" style="margin-top:12px"><h3>By player <span class="count">${prow.length}</span></h3><div class="tw"><table>
     <thead><tr><th>Player</th><th class="n">Sessions</th><th class="n">Buy-ins</th><th class="n">Player net</th><th class="n">House from player</th><th class="n">House $/hr</th><th class="n">Player win %</th></tr></thead>
