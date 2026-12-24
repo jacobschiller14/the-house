@@ -716,12 +716,12 @@ function renderSheet(){
     <div class="gf-head"><button class="gf-x" data-act="gf-cancel" aria-label="Close">×</button><b>Filter</b><button class="gf-reset" data-act="gf-dreset">Reset</button></div>
     <div class="gf-body">
       ${sec('Time','',chipset(GRANGES,d.range,'gf-range')+`<div class="gf-dates"><label>From<input type="date" data-act="gf-from" value="${d.range==='custom'?d.from:''}"></label><label>To<input type="date" data-act="gf-to" value="${d.range==='custom'?d.to:''}"></label></div>`)}
-      ${sec('Player',d.player!=='all'?1:'',ck(d.player==='all','Everyone (house total)','gf-player','all',`<span class="av">ALL</span>`)+o.players.map(p=>ck(d.player===p.id,p.name,'gf-player',p.id,av(p.name))).join('')
-        +(d.player!=='all'?`<div class="gf-sub">Show as</div>`+chipset([['house','House view'],['player','Their view']],d.persp,'gf-persp'):''))}
       ${o.games.length>1?sec('Game',d.games.length,o.games.map(g=>ck(d.games.includes(g),g,'gf-game',g)).join('')):''}
       ${o.locs.length>1?sec('Location',d.locs.length,o.locs.map(l=>ck(d.locs.includes(l),l,'gf-loc',l)).join('')):''}
       ${sec('Night of the week',d.days.length,[0,1,2,3,4,5,6].map(i=>ck(d.days.includes(i),DAYN[i].slice(0,-1),'gf-day',i)).join(''))}
       ${o.sizes.length>1?sec('Table size',d.sizes.length,o.sizes.map(z=>ck(d.sizes.includes(z),z+' player'+(z===1?'':'s'),'gf-size',z)).join('')):''}
+      ${sec('Player',d.player!=='all'?1:'',ck(d.player==='all','Everyone (house total)','gf-player','all',`<span class="av">ALL</span>`)+o.players.map(p=>ck(d.player===p.id,p.name,'gf-player',p.id,av(p.name))).join('')
+        +(d.player!=='all'?`<div class="gf-sub">Show as</div>`+chipset([['house','House view'],['player','Their view']],d.persp,'gf-persp'):''))}
     </div>
     <div class="gf-foot"><button class="gf-go" data-act="gf-apply" ${n?'':'disabled'}>${n?`Show ${n} of ${N} session${N===1?'':'s'}`:'No sessions match'}</button></div>
   </div>`;
@@ -1094,7 +1094,7 @@ document.addEventListener('keydown',ev=>{
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-25o';
+const BUILD='2026-12-25p';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
