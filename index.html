@@ -75,6 +75,7 @@ label.hbtn{flex-direction:row;margin:0}
 .pl-acts .btn{flex:1;justify-content:center;padding:10px}
 .pl-edit{display:flex;flex-direction:column;gap:8px}
 .pl-edit input{width:100%}
+.pl-dir{font-size:12px;color:var(--muted)}
 .pl-more{display:flex;justify-content:center;margin-top:8px}
 tr.idle td{color:var(--faint)}
 tr.idle .ptd{color:var(--muted)}
@@ -699,7 +700,8 @@ function playerList(prow,idle,unused){
   const k=PSORT.some(x=>x[0]===S.psort)?S.psort:'net';
   const hr=p=>p.hrs?-p.net/p.hrs:null, win=p=>p.n?p.w/p.n:null;
   const key={net:p=>-p.net,nights:p=>p.n,hr:p=>hr(p)??-1e9,win:p=>win(p)??-1};
-  const rows=[...prow].sort((a,b)=>key[k](b)-key[k](a)||a.name.localeCompare(b.name)).concat(idle.map(p=>({id:p.id,name:p.name,n:0,bi:0,net:0,hrs:0,w:0,idle:true})));
+  const dir=S.pdir==='asc'?-1:1;
+  const rows=[...prow].sort((a,b)=>dir*(key[k](b)-key[k](a))||a.name.localeCompare(b.name)).concat(idle.map(p=>({id:p.id,name:p.name,n:0,bi:0,net:0,hrs:0,w:0,idle:true})));
   const total=rows.length, LIM=5, shown=S.pall||total<=LIM+1?rows:rows.slice(0,LIM);
   const hrTxt=v=>v===null?'—':`${money(v)}/hr`;
   const sub=p=>{if(p.idle)return 'No nights yet';const nn=nights(p.n);
@@ -717,8 +719,8 @@ function playerList(prow,idle,unused){
     return `<div class="pl ${open?'open':''} ${p.idle?'idle':''}"><button class="pl-h" data-act="p-open" data-id="${p.id}" aria-expanded="${open}">${av(p.name)}<span class="pl-m"><span class="pl-n">${esc(p.name)}</span><span class="pl-s">${sub(p)}</span></span>
       ${p.idle?'':`<span class="pl-v"><b class="${cls(-p.net)}">${money(-p.net)}</b><small>to the house</small></span>`}${IC_CHEV}</button>${open?detail(p):''}</div>`};
   return `<section class="card" style="margin-top:12px">
-    <div class="row between" style="align-items:center"><h3 style="margin:0">By player <span class="count">${total}</span></h3></div>
-    <div class="pl-sort" role="group" aria-label="Sort players">${PSORT.map(([x,l])=>`<button class="${k===x?'on':''}" data-act="p-sort" data-k="${x}" aria-pressed="${k===x}">${l}</button>`).join('')}</div>
+    <div class="row between" style="align-items:center"><h3 style="margin:0">By player <span class="count">${total}</span></h3><span class="pl-dir">${({net:['Biggest gain first','Biggest loss first'],nights:['Most nights first','Fewest nights first'],hr:['Highest $/hr first','Lowest $/hr first'],win:['Highest win % first','Lowest win % first']})[k][dir===1?0:1]}</span></div>
+    <div class="pl-sort" role="group" aria-label="Sort players">${PSORT.map(([x,l])=>`<button class="${k===x?'on':''}" data-act="p-sort" data-k="${x}" aria-pressed="${k===x}">${l}${k===x?(dir===1?' ↓':' ↑'):''}</button>`).join('')}</div>
     <div class="pl-list">${shown.map(row).join('')}</div>
     ${total>shown.length?`<div class="pl-more"><button class="linkbtn" data-act="p-all">Show all ${total} players</button></div>`:S.pall&&total>LIM+1?`<div class="pl-more"><button class="btn ghost sm" data-act="p-all">Show fewer</button></div>`:''}
   </section>`;
@@ -854,7 +856,7 @@ document.addEventListener('click',ev=>{
   switch(act){
     case 'exp-menu':S.expMenu=!S.expMenu;break;
     case 'p-open':{const id=b.dataset.id;if(S.renaming&&S.renaming!==id){S.renaming=null;S.rnDraft=null}S.popen=S.popen===id&&!S.renaming?null:id;if(S.renaming===id){S.renaming=null;S.rnDraft=null;S.popen=null}break}
-    case 'p-sort':S.psort=b.dataset.k;break;
+    case 'p-sort':{const x=b.dataset.k,cur=PSORT.some(y=>y[0]===S.psort)?S.psort:'net';if(x===cur)S.pdir=S.pdir==='asc'?'desc':'asc';else{S.psort=x;S.pdir=x==='net'?'asc':'desc'}break}
     case 'p-all':S.pall=!S.pall;break;
     case 'p-graph':S.filter=b.dataset.id;S.persp='house';S.popen=null;location.hash='#graphs';return;
     case 'bk-dismiss':S.bkMsg=null;break;
@@ -967,7 +969,7 @@ document.addEventListener('keydown',ev=>{
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-25h';
+const BUILD='2026-12-25i';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
