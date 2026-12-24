@@ -439,10 +439,12 @@ function viewSession(){
     <div class="pills" role="radiogroup" aria-label="Game">${L.map(x=>`<button role="radio" aria-checked="${x===g}" class="pill ${x===g?'on':''}" data-act="pick-game" data-g="${esc(x)}">${esc(x)}</button>`).join('')}<button class="pill pill-add" data-act="add-game-start">+ Game</button></div>
     ${addGameRow('start')}
     ${S.past?`<section class="card" style="margin:0"><div class="grid">
-      <label>Start time<input id="f-start" type="datetime-local" value="${S.draft?.start||toLocalInput(Date.now()-3*36e5)}"></label>
-      <label>Location<input id="f-loc" placeholder="e.g. My place" value="${esc(S.draft?.loc??(last?.location||''))}"></label></div>
-      <p class="hint">You'll set the end time when you close the session.</p></section>`:''}
-    <div class="st-go"><button class="go" data-act="start" data-g="${esc(g)}">${play}<span class="go-t">${S.past?'Log session':'Start session'}</span><span class="go-s">${S.past?'from the start time above':'starts the clock now'}</span></button></div>
+      <label>Start time<input id="f-start" type="datetime-local" value="${S.draft?.start||toLocalInput(Date.now()-4*36e5)}"></label>
+      <label>End time<input id="f-end" type="datetime-local" value="${S.draft?.end||toLocalInput(Date.now()-36e5)}"></label>
+      <label style="grid-column:1/-1">Location<input id="f-loc" placeholder="e.g. My place" value="${esc(S.draft?.loc??(last?.location||''))}"></label></div>
+      <div id="past-err" class="err"></div>
+      <p class="hint">No clock runs. You'll add players and their buy-ins and cash-outs on the next screen.</p></section>`:''}
+    <div class="st-go"><button class="go" data-act="start" data-g="${esc(g)}">${play}<span class="go-t">${S.past?'Log session':'Start session'}</span><span class="go-s">${S.past?'add players next':'starts the clock now'}</span></button></div>
     ${last?`<section class="card st-last"><div class="m"><div class="eyebrow">Last session · ${dfmt(last.startedAt)}</div>
       <div class="st-l2">${esc(last.game||'Session')} · ${dur(last.endedAt-last.startedAt)} · ${(last.entries||[]).length} player${(last.entries||[]).length===1?'':'s'}</div></div>${tag(houseNet(last))}</section>`:''}
     <button class="linkbtn" data-act="toggle-past">${S.past?'Start now instead':'Log a past night instead'}</button>
@@ -721,12 +723,12 @@ function viewHistory(){
   return `<section class="card" style="padding:10px">${list.map(s=>{const n=houseNet(s);return `<div class="hist" data-act="open" data-id="${s.id}">
     <div class="d"><b>${new Date(s.startedAt).getDate()}</b><small>${dfmt(s.startedAt,{month:'short'})}</small></div>
     <div class="m"><div>${esc(s.game||'Session')}${s.location?` · <span class="muted" style="font-weight:500">${esc(s.location)}</span>`:''}</div>
-    <small>${tfmt(s.startedAt)}–${tfmt(s.endedAt)} · ${dur(s.endedAt-s.startedAt)} · ${(s.entries||[]).length} players</small></div>
+    <small>${tfmt(s.startedAt)}–${tfmt(s.endedAt)} · ${dur(s.endedAt-s.startedAt)} · ${(s.entries||[]).length} player${(s.entries||[]).length===1?'':'s'}</small></div>
     <div class="v">${tag(n)}</div></div>`}).join('')}</section>`;
 }
 
 /* ---------- events ---------- */
-function keepDraft(){const d={...(S.draft||{})};const st=$('#f-start'),lo=$('#f-loc');if(st)d.start=st.value;if(lo)d.loc=lo.value;S.draft=d}
+function keepDraft(){const d={...(S.draft||{})};const st=$('#f-start'),en=$('#f-end'),lo=$('#f-loc');if(st)d.start=st.value;if(en)d.end=en.value;if(lo)d.loc=lo.value;S.draft=d}
 function setGame(ctx,g){
   if(ctx==='start'){keepDraft();S.draft={...(S.draft||{}),game:g};return}
   const s=S.sessions[ctx];if(s){s.game=g;save('sessions',s,0)}
@@ -746,8 +748,15 @@ document.addEventListener('click',ev=>{
     case 'update':loadUpdate(S.update);return;
     case 'start':{
       const last=closedSessions().slice(-1)[0];
-      const st=S.past?(fromLocalInput($('#f-start')?.value||'')||Date.now()):Date.now();
-      const loc=S.past?($('#f-loc')?.value||'').trim():(S.draft?.loc??(last?.location||''));
+      if(S.past){
+        const st=fromLocalInput($('#f-start')?.value||''),en=fromLocalInput($('#f-end')?.value||''),err=$('#past-err');
+        if(!st||!en){err.textContent='Enter a start and end time.';return}
+        if(en<=st){err.textContent='The end time has to be after the start time.';return}
+        if(en>Date.now()+6e4){err.textContent='The end time can’t be in the future. Use Start session for a game that’s still going.';return}
+        const ps={id:uid(),status:'closed',startedAt:st,endedAt:en,location:($('#f-loc')?.value||'').trim(),game:b.dataset.g||gamesList()[0],entries:[],lastBuyIn:100,createdAt:Date.now()};
+        S.sessions[ps.id]=ps;save('sessions',ps,0);S.draft=null;S.addingGame=null;S.past=false;S.editing=ps.id;location.hash='#history';window.scrollTo(0,0);break}
+      const st=Date.now();
+      const loc=S.draft?.loc??(last?.location||'');
       const ns={id:uid(),status:'open',startedAt:st,endedAt:null,location:loc,game:b.dataset.g||gamesList()[0],entries:[],lastBuyIn:100,createdAt:Date.now()};
       S.sessions[ns.id]=ns;save('sessions',ns,0);S.ending=false;S.draft=null;S.addingGame=null;S.past=false;break}
     case 'pick-game':keepDraft();S.draft={...(S.draft||{}),game:b.dataset.g};S.addingGame=null;break;
@@ -843,7 +852,7 @@ document.addEventListener('keydown',ev=>{
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-25b';
+const BUILD='2026-12-25c';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
