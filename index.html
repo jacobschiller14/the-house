@@ -681,11 +681,11 @@ function recentForm(){
     :Math.abs(diff)<tol?{t:'About average',c:'',d:'Recent nights are in line with your usual'}
     :diff>0?{t:'Running hot',c:'pos',d:`${money(diff)} per session above your average`}
     :{t:'Running cold',c:'neg',d:`${money(diff)} per session below your average`};
-  const row=(label,r,a,fmt,c)=>`<div class="fr"><span>${label}</span><b class="${c?cls(r):''}">${fmt(r)}</b><span>All time ${fmt(a)}</span></div>`;
+  const row=(label,r,a,fmt,c)=>`<div class="fr"><span>${label}</span><b class="${c?cls(r):''}">${fmt(r)}</b></div>`;
   const pct=x=>Math.round(x*100)+'%';
   return `<div class="kpi form">
     <div class="row between" style="align-items:flex-start"><div><small>Recent form · last ${last.length} session${last.length>1?'s':''} vs all time</small>
-      <b class="${v.c}" style="font-size:26px">${v.t}</b><span>${v.d}</span></div>
+      <b class="${v.c}" style="font-size:26px">${v.t}</b></div>
       <div class="dots" aria-label="Last ${last.length} results, oldest to newest">${last.map(s=>{const n=houseNet(s);return `<div class="dot ${n>0?'w':n<0?'l':'t'}" title="${dfmt(s.startedAt)}: ${money(n)}"><i>${n>0?'W':n<0?'L':'T'}</i><small>${dfmt(s.startedAt)}</small></div>`}).join('')}</div></div>
     <div class="frs">
       ${row('Total net',R.total,A.total,money,true)}
@@ -969,7 +969,7 @@ document.addEventListener('keydown',ev=>{
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-25k';
+const BUILD='2026-12-25l';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
