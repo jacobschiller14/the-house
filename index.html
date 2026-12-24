@@ -487,7 +487,7 @@ function render(){
   S.view=VIEWS.some(x=>x[0]===v)?v:'session';
   const open=openSession();
   renderHeader();
-  $('#nav').innerHTML='<div class="seg">'+VIEWS.map(([k,l])=>`<a href="#${k}" class="${S.view===k?'on':''}">${l}${k==='session'&&open?'<span class="live-dot"></span>':''}</a>`).join('')+'</div>';
+  $('#nav').innerHTML='<div class="seg">'+VIEWS.map(([k,l])=>`<a href="#${k}" class="${S.view===k?'on':''}">${k==='session'?(open?'Live':'Home'):l}${k==='session'&&open?'<span class="live-dot"></span>':''}</a>`).join('')+'</div>';
   const tot=closedSessions().reduce((a,s)=>a+houseNet(s),0);
   const h=$('#hnet');if(h){h.textContent=money(tot);h.className='mono '+cls(tot)}
   charts.forEach(c=>c.destroy());charts=[];
@@ -1099,7 +1099,7 @@ document.addEventListener('keydown',ev=>{
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-25q';
+const BUILD='2026-12-25r';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
