@@ -169,6 +169,8 @@ td.n,th.n{text-align:right;font-family:var(--display)}
 .hist .m small{color:var(--muted)}
 .chartbox{position:relative;height:280px}
 .chartbox.sm{height:180px}
+.g2sel{width:auto;min-width:0;font-weight:600;padding-right:34px}
+.g2note{font-size:12px;font-weight:600;color:var(--accent);white-space:nowrap}
 .empty{color:var(--muted);padding:36px 0;text-align:center}
 .endpanel{border-color:var(--line2)}
 .card:has(.combo){position:relative;z-index:3}
@@ -257,7 +259,7 @@ function addGameRow(ctx){
 }
 const VIEWS=[['session','Session'],['graphs','Graphs'],['stats','Stats'],['history','History']];
 const S={players:{},sessions:{},mode:'loading',canWrite:true,view:'session',
-  range:'all',filter:'all',persp:'house',editing:null,ending:false,confirm:null,msg:null,note:null};
+  range:'all',filter:'all',persp:'house',g2:(()=>{try{return localStorage.getItem('lonestar.g2')||'session'}catch(e){return 'session'}})(),editing:null,ending:false,confirm:null,msg:null,note:null};
 let db=null, charts=[], deferRender=false;
 
 /* ---------- helpers ---------- */
@@ -541,6 +543,51 @@ function series(){
   if(S.filter==='all')return list.map(s=>({s,v:houseNet(s)}));
   return list.map(s=>{const e=(s.entries||[]).find(x=>x.pid===S.filter);if(!e||pNet(e)===null)return null;const n=pNet(e);return {s,v:S.persp==='house'?-n:n}}).filter(Boolean);
 }
+const G2=[['session','Net by session'],['flow','Buy-ins vs cash-outs'],['weekday','By night of the week'],['month','By month']];
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DAYN=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'];
+const nights=n=>n+' night'+(n===1?'':'s');
+function g2Data(pts){
+  const k=G2.some(x=>x[0]===S.g2)?S.g2:'session'; S.g2=k;
+  const hrs=s=>(s.endedAt-s.startedAt)/36e5, out={labels:[],values:[],titles:[],tips:[],h:180,note:'',foot:'',horizontal:false};
+  const agg=(keyOf)=>{const m=new Map();pts.forEach(x=>{const key=keyOf(x.s);const r=m.get(key)||{v:0,n:0,h:0};r.v+=x.v;r.n++;r.h+=hrs(x.s);m.set(key,r)});return m};
+  const best=(arr,name)=>{if(arr.length<2)return '';const b=arr.reduce((a,c)=>c.v>a.v?c:a);return b.v>0?`${name(b)} pay best`:''};
+  if(k==='session'){
+    out.labels=pts.map(x=>dfmt(x.s.startedAt));out.values=pts.map(x=>x.v);
+    out.titles=pts.map(x=>dfmt(x.s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'}));out.tips=pts.map(x=>money(x.v));
+  }else if(k==='player'){
+    const m={};inRange(closedSessions()).forEach(s=>(s.entries||[]).forEach(e=>{const n=pNet(e);if(n===null)return;const r=m[e.pid]||(m[e.pid]={name:pn(e),v:0,n:0});r.v-=n;r.n++}));
+    const rows=Object.values(m).sort((a,b)=>b.v-a.v);
+    out.horizontal=true;out.h=Math.max(120,rows.length*34+40);
+    out.labels=rows.map(r=>r.name);out.values=rows.map(r=>r.v);out.titles=rows.map(r=>r.name);out.tips=rows.map(r=>`${money(r.v)} to the house · ${nights(r.n)}`);
+    out.foot='Green: paid the house. Red: took money from the house.'+(S.filter!=='all'?' Shows everyone, not just the player picked above.':'');
+    if(rows.length&&rows[0].v>0)out.note=`Top: ${esc(rows[0].name)}`;
+  }else if(k==='game'){
+    const m=agg(s=>s.game||'Other'), rows=[...m].map(([g,r])=>({g,...r})).sort((a,b)=>b.v-a.v);
+    out.labels=rows.map(r=>r.g==="Ultimate Texas Hold'em"?'UTH':r.g);out.values=rows.map(r=>r.v);out.titles=rows.map(r=>r.g);
+    out.tips=rows.map(r=>`${money(r.v)} · ${nights(r.n)}${r.h?` · ${money(r.v/r.h)}/hr`:''}`);
+    if(rows.length>1&&rows[0].v>0)out.note=`${esc(out.labels[0])} pays best`;
+  }else if(k==='weekday'){
+    const m=agg(s=>new Date(s.startedAt).getDay()), rows=[0,1,2,3,4,5,6].map(d=>({d,...(m.get(d)||{v:0,n:0,h:0})}));
+    out.labels=DAYS;out.values=rows.map(r=>r.v);out.titles=rows.map(r=>DAYN[r.d]);out.tips=rows.map(r=>r.n?`${money(r.v)} · ${nights(r.n)} · ${money(r.v/r.n)} avg`:'No nights yet');
+    out.note=best(rows.filter(r=>r.n),r=>DAYN[r.d]);
+  }else if(k==='flow'){
+    out.flow=true;out.h=220;out.labels=pts.map(x=>dfmt(x.s.startedAt));
+    out.bi=pts.map(x=>(x.s.entries||[]).reduce((a,e)=>a+num(e.buyIn),0));out.co=pts.map(x=>(x.s.entries||[]).reduce((a,e)=>a+(pNet(e)===null?0:num(e.cashOut)),0));
+    out.values=out.bi;out.titles=pts.map(x=>dfmt(x.s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'}));
+    out.tips=pts.map((x,i)=>`In ${money(out.bi[i],false)} · out ${money(out.co[i],false)} · net ${money(out.bi[i]-out.co[i])}`);
+    const tb=out.bi.reduce((a,b)=>a+b,0),tc=out.co.reduce((a,b)=>a+b,0);
+    if(S.filter==='all'&&tb)out.note=`Kept ${Math.round((1-tc/tb)*100)}% of buy-ins`;
+    if(S.filter!=='all')out.foot='Shows the whole table on nights this player played.';
+  }else{
+    const m=agg(s=>{const d=new Date(s.startedAt);return d.getFullYear()*100+d.getMonth()}), keys=[...m.keys()].sort((a,b)=>a-b);
+    const yrs=new Set(keys.map(x=>Math.floor(x/100))).size>1;
+    const lab=x=>new Date(Math.floor(x/100),x%100,1).toLocaleDateString(undefined,yrs?{month:'short',year:'2-digit'}:{month:'short'});
+    out.labels=keys.map(lab);out.values=keys.map(x=>m.get(x).v);out.titles=keys.map(x=>new Date(Math.floor(x/100),x%100,1).toLocaleDateString(undefined,{month:'long',year:'numeric'}));
+    out.tips=keys.map(x=>`${money(m.get(x).v)} · ${nights(m.get(x).n)}`);
+    if(keys.length){const avg=out.values.reduce((a,b)=>a+b,0)/keys.length;out.note=`Avg ${money(Math.round(avg))}/mo`}
+  }
+  return out;
+}
 function viewGraphs(){
   const pts=series(), p=S.players[S.filter];
   const total=pts.reduce((a,x)=>a+x.v,0);
@@ -553,7 +600,11 @@ function viewGraphs(){
       <b class="mono ${cls(total)}" style="font-size:24px">${money(total)}</b></div>
     ${pts.length?`<div class="chartbox" style="margin-top:10px"><canvas id="c1"></canvas></div>`:`<div class="empty">No closed sessions ${S.filter==='all'?'':'with this player '}in this range yet.</div>`}
   </section>
-  ${pts.length?`<section class="card"><div class="eyebrow" style="margin-bottom:10px">Net by session</div><div class="chartbox sm"><canvas id="c2"></canvas></div></section>`:''}`;
+  ${pts.length?(()=>{const g=g2Data(pts);return `<section class="card"><div class="row between" style="margin-bottom:12px;align-items:center;gap:10px">
+      <select data-act="g2" aria-label="Chart" class="g2sel">${G2.map(([k,l])=>`<option value="${k}" ${S.g2===k?'selected':''}>${l}</option>`).join('')}</select>
+      ${g.note?`<span class="g2note">${g.note}</span>`:''}</div>
+    ${g.labels.length?`<div class="chartbox sm" style="height:${g.h}px"><canvas id="c2"></canvas></div>`:`<div class="empty">Nothing to show yet.</div>`}
+    ${g.foot?`<p class="hint" style="margin:10px 0 0">${g.foot}</p>`:''}</section>`})():''}`;
 }
 function drawCharts(){
   if(!window.Chart)return;
@@ -566,8 +617,13 @@ function drawCharts(){
   const ctx=$('#c1').getContext('2d');
   charts.push(new Chart(ctx,{type:'line',data:{labels:['Start',...labels],datasets:[{data:[0,...cum],borderColor:V('--line-c'),backgroundColor:V('--fill'),fill:'origin',tension:.25,pointRadius:pts.length>40?0:2.5,pointBackgroundColor:V('--line-c'),pointHoverRadius:4,borderWidth:1.5}]},
     options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>i[0].dataIndex?tip.callbacks.title([{dataIndex:i[0].dataIndex-1}]):'Start',label:c=>' '+money(c.parsed.y)}}},scales:{x:{grid:{display:false},border:noBorder},y:{grid,ticks:tick,border:noBorder}}}}));
-  charts.push(new Chart($('#c2'),{type:'bar',data:{labels,datasets:[{data:pts.map(x=>x.v),backgroundColor:pts.map(x=>x.v>=0?V('--pos'):V('--neg')),borderRadius:6,maxBarThickness:28}]},
-    options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tip},scales:{x:{grid:{display:false},border:noBorder},y:{grid,ticks:tick,border:noBorder}}}}));
+  const g=g2Data(pts), c2=$('#c2'); if(!c2||!g.labels.length)return;
+  if(g.flow){charts.push(new Chart(c2,{type:'bar',data:{labels:g.labels,datasets:[{label:'Buy-ins',data:g.bi,backgroundColor:V('--line2'),borderRadius:5,maxBarThickness:14},{label:'Cash-outs',data:g.co,backgroundColor:V('--accent'),borderRadius:5,maxBarThickness:14}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,boxHeight:10,useBorderRadius:true,borderRadius:3}},tooltip:{callbacks:{title:i=>g.titles[i[0].dataIndex],label:c=>' '+g.tips[c.dataIndex]}}},scales:{x:{grid:{display:false},border:noBorder},y:{grid,ticks:tick,border:noBorder}}}}));return}
+  const hz=g.horizontal, vAxis={grid,ticks:tick,border:noBorder}, cAxis={grid:{display:false},border:noBorder,ticks:hz?{color:V('--text'),font:{size:13,weight:'500'}}:{}};
+  charts.push(new Chart(c2,{type:'bar',data:{labels:g.labels,datasets:[{data:g.values,backgroundColor:g.values.map(v=>v>=0?V('--pos'):V('--neg')),borderRadius:6,maxBarThickness:hz?22:(S.g2==='session'?28:44)}]},
+    options:{indexAxis:hz?'y':'x',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>g.titles[i[0].dataIndex],label:c=>' '+g.tips[c.dataIndex]}}},
+      scales:hz?{x:vAxis,y:cAxis}:{x:cAxis,y:vAxis}}}));
 }
 function computeStats(list){
   const nets=list.map(houseNet), n=list.length;
@@ -817,6 +873,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('change',ev=>{
   const el=ev.target;
   if(el.dataset.act==='filter'){S.filter=el.value;render();return}
+  if(el.dataset.act==='g2'){S.g2=el.value;try{localStorage.setItem('lonestar.g2',el.value)}catch(e){}render();return}
   if(el.id==='bk-file'&&el.files&&el.files[0]){const f=el.files[0];f.text().then(t=>{S.bkMsg=importBackup(t);render()});return}
   if(el.dataset.gamesel){
     const ctx=el.dataset.gamesel;
@@ -852,7 +909,7 @@ document.addEventListener('keydown',ev=>{
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-25e';
+const BUILD='2026-12-25g';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
