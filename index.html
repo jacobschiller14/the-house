@@ -728,7 +728,7 @@ function playerList(prow,idle,unused){
 function viewStats(){
   const list=inRange(closedSessions()), st=computeStats(list);
   if(!st.n)return `<section class="card"><div style="margin-bottom:10px">${rangeChips()}</div><div class="empty">No closed sessions in this range yet. Stats show up after your first session ends.</div></section>`;
-  const k=(label,val,sub,c='',hero='')=>`<div class="kpi ${hero}"><small>${label}</small><b class="${c}">${val}</b><span>${sub||'&nbsp;'}</span>${hero?spark(cumul(list)):''}</div>`;
+  const k=(label,val,sub,c='',hero='')=>`<div class="kpi ${hero}"><small>${label}</small><b class="${c}">${val}</b>${sub?`<span>${sub}</span>`:''}${hero?spark(cumul(list)):''}</div>`;
   const perHour=st.hours?st.total/st.hours:0, avg=st.total/st.n;
   const players={};
   list.forEach(s=>{const h=(s.endedAt-s.startedAt)/36e5;(s.entries||[]).forEach(e=>{const n=pNet(e);if(n===null)return;
@@ -746,16 +746,16 @@ function viewStats(){
   <div class="kpis">
     ${k('House net',money(st.total),`${st.n} session${st.n>1?'s':''} · ${st.hours.toFixed(1)} hrs`,cls(st.total),'hero')}
     ${recentForm()}
-    ${k('Net per hour',money(perHour),'across all hours hosted',cls(perHour))}
+    ${k('Net per hour',money(perHour),'',cls(perHour))}
     ${k('Avg net per session',money(avg),'',cls(avg))}
     ${k('Profitability',Math.round(st.W/st.n*100)+'%','')}
     ${k('Streak',st.streak,'',st.streak[0]==='W'?'pos':st.streak[0]==='L'?'neg':'')}
-    ${k('Total buy-ins',money(st.drop,false),`across ${st.n} session${st.n>1?'s':''}`)}
-    ${k('Total cash-outs',money(st.cashed,false),'paid back to players')}
-    ${k('Best session',money(st.best.v),dfmt(st.best.s.startedAt,{month:'short',day:'numeric',year:'numeric'}),cls(st.best.v))}
-    ${k('Worst session',money(st.worst.v),dfmt(st.worst.s.startedAt,{month:'short',day:'numeric',year:'numeric'}),cls(st.worst.v))}
+    ${k('Total buy-ins',money(st.drop,false),'')}
+    ${k('Total cash-outs',money(st.cashed,false),'')}
+    ${k('Best session',money(st.best.v),'',cls(st.best.v))}
+    ${k('Worst session',money(st.worst.v),'',cls(st.worst.v))}
     ${k('Avg session length',dur(st.hours/st.n*36e5),'')}
-    ${k('Avg players',st.avgPlayers.toFixed(1),'per session')}
+    ${k('Avg players',st.avgPlayers.toFixed(1),'')}
   </div>
   ${playerList(prow,idle,unused)}`;
 }
@@ -969,7 +969,7 @@ document.addEventListener('keydown',ev=>{
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-25j';
+const BUILD='2026-12-25k';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
