@@ -748,8 +748,8 @@ function viewStats(){
     ${recentForm()}
     ${k('Net per hour',money(perHour),'across all hours hosted',cls(perHour))}
     ${k('Avg net per session',money(avg),'',cls(avg))}
-    ${k('Profitability',Math.round(st.W/st.n*100)+'%',`winning sessions · ${st.W}W ${st.L}L${st.T?' '+st.T+'T':''}`)}
-    ${k('Streak',st.streak,'current run of results',st.streak[0]==='W'?'pos':st.streak[0]==='L'?'neg':'')}
+    ${k('Profitability',Math.round(st.W/st.n*100)+'%','')}
+    ${k('Streak',st.streak,'',st.streak[0]==='W'?'pos':st.streak[0]==='L'?'neg':'')}
     ${k('Total buy-ins',money(st.drop,false),`across ${st.n} session${st.n>1?'s':''}`)}
     ${k('Total cash-outs',money(st.cashed,false),'paid back to players')}
     ${k('Best session',money(st.best.v),dfmt(st.best.s.startedAt,{month:'short',day:'numeric',year:'numeric'}),cls(st.best.v))}
@@ -969,7 +969,7 @@ document.addEventListener('keydown',ev=>{
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-25i';
+const BUILD='2026-12-25j';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
