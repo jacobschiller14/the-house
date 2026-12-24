@@ -155,6 +155,49 @@ input[type=datetime-local]{color-scheme:light dark}
 .banner.bad{color:var(--neg);background:var(--negbg);border-color:transparent}
 .hint{color:var(--muted);font-size:13px;margin:14px 0 0;line-height:1.5}
 .chips{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent)}
+.gf-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.gf-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:999px;padding:9px 14px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;flex:none;min-height:40px}
+.gf-btn svg{width:15px;height:15px}
+.gf-btn.on{border-color:var(--accent);background:var(--panel2)}
+.gf-n{background:var(--accent);color:var(--onaccent);border-radius:999px;font-size:11px;font-weight:700;padding:1px 7px;margin-left:2px}
+.gf-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.gf-chip{display:inline-flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--line2);color:var(--text);border-radius:999px;padding:6px 9px 6px 12px;font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;max-width:100%}
+.gf-chip span{color:var(--muted);font-size:15px;line-height:1}
+body.sheet-open{overflow:hidden}
+.gf-scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50}
+.gf-scrim.anim{animation:gfFade .18s ease}
+.gf-sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:88vh;display:flex;flex-direction:column;background:var(--panel2);border-radius:26px 26px 0 0;z-index:51;box-shadow:0 -20px 50px rgba(0,0,0,.5)}
+.gf-sheet.anim{animation:gfUp .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes gfUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes gfFade{from{opacity:0}to{opacity:1}}
+.gf-grab{width:40px;height:5px;border-radius:9px;background:var(--line2);margin:10px auto 4px}
+.gf-head{display:flex;align-items:center;justify-content:space-between;padding:4px 14px 8px}
+.gf-head b{font-size:18px;font-weight:600}
+.gf-x,.gf-reset{background:none;border:0;color:var(--muted);font-family:inherit;cursor:pointer;min-width:44px;min-height:40px}
+.gf-x{font-size:26px;line-height:1;text-align:left}
+.gf-reset{font-size:14px;text-align:right}
+.gf-body{overflow-y:auto;padding:0 20px 10px;-webkit-overflow-scrolling:touch}
+.gf-sec{padding:14px 0 6px;border-top:1px solid var(--line2)}
+.gf-sec:first-child{border-top:0}
+.gf-h{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.gf-sub{font-size:12px;color:var(--muted);margin:12px 0 8px}
+.gf-pills{display:flex;gap:6px;flex-wrap:wrap}
+.gf-pills button{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:999px;padding:8px 13px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}
+.gf-pills button.on{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.gf-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.gf-dates label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.gf-dates input{width:100%;min-width:0}
+.gf-opt{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);color:var(--text);font-family:inherit;font-size:14px;text-align:left;padding:9px 2px;cursor:pointer;min-height:46px}
+.gf-opt:first-of-type{border-top:0}
+.gf-opt .av{width:28px;height:28px;font-size:10px;background:var(--bg)}
+.gf-opt.on .av{background:var(--accent);color:var(--onaccent)}
+.gf-l{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gf-opt.on .gf-l{font-weight:600}
+.gf-box{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--onaccent);flex:none}
+.gf-opt.on .gf-box{background:var(--accent);border-color:var(--accent)}
+.gf-foot{padding:10px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line2)}
+.gf-go{width:100%;border:0;background:var(--accent);color:var(--onaccent);border-radius:999px;padding:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.gf-go:disabled{opacity:.45;cursor:default}
 .chipb{border:0;background:none;padding:6px 13px;font-size:12.5px;font-weight:500;cursor:pointer;color:var(--muted);border-radius:999px}
 .chipb:hover{color:var(--text)}
 .chipb.on{color:var(--text);background:var(--line2);box-shadow:0 1px 3px rgba(0,0,0,.25)}
@@ -287,7 +330,7 @@ function addGameRow(ctx){
 }
 const VIEWS=[['session','Session'],['graphs','Graphs'],['stats','Stats'],['history','History']];
 const S={players:{},sessions:{},mode:'loading',canWrite:true,view:'session',
-  range:'all',filter:'all',persp:'house',g2:(()=>{try{return localStorage.getItem('lonestar.g2')||'session'}catch(e){return 'session'}})(),editing:null,ending:false,confirm:null,msg:null,note:null};
+  range:'all',filter:'all',persp:'house',gf:GF0(),fd:null,g2:(()=>{try{return localStorage.getItem('lonestar.g2')||'session'}catch(e){return 'session'}})(),editing:null,ending:false,confirm:null,msg:null,note:null};
 let db=null, charts=[], deferRender=false;
 
 /* ---------- helpers ---------- */
@@ -453,6 +496,7 @@ function render(){
   if(S.mode==='loading')html+=`<div class="empty">Loading your book…</div>`;
   else html+=({session:viewSession,graphs:viewGraphs,stats:viewStats,history:viewHistory}[S.view])();
   $('#app').innerHTML=html;
+  renderSheet();
   $('#app').classList.toggle('anim',!!S.anim);S.anim=false;
   if(!S.canWrite)$('#app').querySelectorAll('input,select,button[data-act]:not([data-act=range]):not([data-act=persp]):not([data-act=dismiss]):not([data-act=back]):not([data-act=open])').forEach(el=>el.disabled=true);
   if(S.view==='graphs'&&S.mode!=='loading')drawCharts();
@@ -566,7 +610,45 @@ function playerOptions(){
   const ps=Object.values(S.players).sort((a,b)=>a.name.localeCompare(b.name));
   return `<option value="all">All players (house total)</option>`+ps.map(p=>`<option value="${p.id}" ${S.filter===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
 }
+function GF0(){return {range:'all',from:'',to:'',games:[],locs:[],days:[],sizes:[],player:'all',persp:'house'}}
+const GRANGES=[['all','All time'],['ytd','This year'],['1y','1 year'],['6m','6 months'],['3m','3 months'],['1m','1 month']];
+function gfRange(f){
+  const now=Date.now(),day=864e5;
+  if(f.range==='custom'){const a=f.from?new Date(f.from+'T00:00').getTime():-Infinity,b=f.to?new Date(f.to+'T23:59:59').getTime():Infinity;return [a,b]}
+  const cut={ytd:new Date(new Date().getFullYear(),0,1).getTime(),'1y':now-365*day,'6m':now-182*day,'3m':now-91*day,'1m':now-30*day}[f.range];
+  return [cut??-Infinity,Infinity];
+}
+function gfList(f){
+  const [a,b]=gfRange(f);
+  return closedSessions().filter(s=>s.startedAt>=a&&s.startedAt<=b
+    &&(!f.games.length||f.games.includes(s.game||''))
+    &&(!f.locs.length||f.locs.includes((s.location||'').trim()))
+    &&(!f.days.length||f.days.includes(new Date(s.startedAt).getDay()))
+    &&(!f.sizes.length||f.sizes.includes((s.entries||[]).length))
+    &&(f.player==='all'||(s.entries||[]).some(e=>e.pid===f.player&&pNet(e)!==null)));
+}
+function gfOptions(){
+  const all=closedSessions(), uniq=a=>[...new Set(a)];
+  const pl={};all.forEach(s=>(s.entries||[]).forEach(e=>{if(!pl[e.pid])pl[e.pid]=pn(e)}));
+  return {games:uniq(all.map(s=>s.game||'')).filter(Boolean).sort(),locs:uniq(all.map(s=>(s.location||'').trim())).filter(Boolean).sort((a,b)=>a.localeCompare(b)),
+    sizes:uniq(all.map(s=>(s.entries||[]).length)).filter(n=>n>0).sort((a,b)=>a-b),players:Object.entries(pl).map(([id,name])=>({id,name:S.players[id]?.name||name})).sort((a,b)=>a.name.localeCompare(b.name))};
+}
+function gfChips(f){
+  const out=[], nm=id=>S.players[id]?.name||'Player';
+  if(f.range!=='all')out.push(['range',f.range==='custom'?`${f.from?dfmt(new Date(f.from+'T12:00').getTime()):'Start'} – ${f.to?dfmt(new Date(f.to+'T12:00').getTime()):'Now'}`:GRANGES.find(x=>x[0]===f.range)[1]]);
+  if(f.player!=='all')out.push(['player',nm(f.player)+(f.persp==='player'?' · their view':'')]);
+  if(f.games.length)out.push(['games',f.games.map(g=>g==="Ultimate Texas Hold'em"?'UTH':g).join(', ')]);
+  if(f.locs.length)out.push(['locs',f.locs.join(', ')]);
+  if(f.days.length)out.push(['days',f.days.slice().sort().map(d=>DAYS[d]).join(', ')]);
+  if(f.sizes.length)out.push(['sizes',f.sizes.slice().sort((a,b)=>a-b).join(', ')+' players']);
+  return out;
+}
 function series(){
+  const f=S.gf, list=gfList(f);
+  if(f.player==='all')return list.map(s=>({s,v:houseNet(s)}));
+  return list.map(s=>{const e=(s.entries||[]).find(x=>x.pid===f.player);if(!e||pNet(e)===null)return null;const n=pNet(e);return {s,v:f.persp==='house'?-n:n}}).filter(Boolean);
+}
+function seriesOld(){
   const list=inRange(closedSessions());
   if(S.filter==='all')return list.map(s=>({s,v:houseNet(s)}));
   return list.map(s=>{const e=(s.entries||[]).find(x=>x.pid===S.filter);if(!e||pNet(e)===null)return null;const n=pNet(e);return {s,v:S.persp==='house'?-n:n}}).filter(Boolean);
@@ -604,8 +686,8 @@ function g2Data(pts){
     out.values=out.bi;out.titles=pts.map(x=>dfmt(x.s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'}));
     out.tips=pts.map((x,i)=>`In ${money(out.bi[i],false)} · out ${money(out.co[i],false)} · net ${money(out.bi[i]-out.co[i])}`);
     const tb=out.bi.reduce((a,b)=>a+b,0),tc=out.co.reduce((a,b)=>a+b,0);
-    if(S.filter==='all'&&tb)out.note=`Kept ${Math.round((1-tc/tb)*100)}% of buy-ins`;
-    if(S.filter!=='all')out.foot='Shows the whole table on nights this player played.';
+    if(S.gf.player==='all'&&tb)out.note=`Kept ${Math.round((1-tc/tb)*100)}% of buy-ins`;
+    if(S.gf.player!=='all')out.foot='Shows the whole table on nights this player played.';
   }else{
     const m=agg(s=>{const d=new Date(s.startedAt);return d.getFullYear()*100+d.getMonth()}), keys=[...m.keys()].sort((a,b)=>a-b);
     const yrs=new Set(keys.map(x=>Math.floor(x/100))).size>1;
@@ -616,17 +698,46 @@ function g2Data(pts){
   }
   return out;
 }
+function renderSheet(){
+  let root=$('#gf-root');
+  if(!root){root=document.createElement('div');root.id='gf-root';document.body.appendChild(root)}
+  const d=S.fd;
+  if(d&&S.view!=='graphs')S.fd=null;
+  if(!S.fd||S.view!=='graphs'){root.innerHTML='';document.body.classList.remove('sheet-open');return}
+  const body=root.querySelector('.gf-body'), st=body?body.scrollTop:0;
+  const o=gfOptions(), n=gfList(d).length, N=closedSessions().length;
+  const ck=(on,label,act,val,extra='')=>`<button class="gf-opt ${on?'on':''}" data-act="${act}" data-v="${esc(String(val))}" role="checkbox" aria-checked="${on}">${extra}<span class="gf-l">${esc(label)}</span><span class="gf-box" aria-hidden="true">${on?'✓':''}</span></button>`;
+  const sec=(t,count,inner)=>`<div class="gf-sec"><div class="gf-h">${t}${count?`<span class="gf-n">${count}</span>`:''}</div>${inner}</div>`;
+  const chipset=(items,on,act)=>`<div class="gf-pills">${items.map(([k,l])=>`<button class="${on===k?'on':''}" data-act="${act}" data-v="${k}" aria-pressed="${on===k}">${l}</button>`).join('')}</div>`;
+  const an=S.fdAnim?' anim':'';S.fdAnim=false;
+  root.innerHTML=`<div class="gf-scrim${an}" data-act="gf-cancel"></div>
+  <div class="gf-sheet${an}" role="dialog" aria-modal="true" aria-label="Filter">
+    <div class="gf-grab"></div>
+    <div class="gf-head"><button class="gf-x" data-act="gf-cancel" aria-label="Close">×</button><b>Filter</b><button class="gf-reset" data-act="gf-dreset">Reset</button></div>
+    <div class="gf-body">
+      ${sec('Time','',chipset(GRANGES,d.range,'gf-range')+`<div class="gf-dates"><label>From<input type="date" data-act="gf-from" value="${d.range==='custom'?d.from:''}"></label><label>To<input type="date" data-act="gf-to" value="${d.range==='custom'?d.to:''}"></label></div>`)}
+      ${sec('Player',d.player!=='all'?1:'',ck(d.player==='all','Everyone (house total)','gf-player','all',`<span class="av">ALL</span>`)+o.players.map(p=>ck(d.player===p.id,p.name,'gf-player',p.id,av(p.name))).join('')
+        +(d.player!=='all'?`<div class="gf-sub">Show as</div>`+chipset([['house','House view'],['player','Their view']],d.persp,'gf-persp'):''))}
+      ${o.games.length>1?sec('Game',d.games.length,o.games.map(g=>ck(d.games.includes(g),g,'gf-game',g)).join('')):''}
+      ${o.locs.length>1?sec('Location',d.locs.length,o.locs.map(l=>ck(d.locs.includes(l),l,'gf-loc',l)).join('')):''}
+      ${sec('Night of the week',d.days.length,[0,1,2,3,4,5,6].map(i=>ck(d.days.includes(i),DAYN[i].slice(0,-1),'gf-day',i)).join(''))}
+      ${o.sizes.length>1?sec('Table size',d.sizes.length,o.sizes.map(z=>ck(d.sizes.includes(z),z+' player'+(z===1?'':'s'),'gf-size',z)).join('')):''}
+    </div>
+    <div class="gf-foot"><button class="gf-go" data-act="gf-apply" ${n?'':'disabled'}>${n?`Show ${n} of ${N} session${N===1?'':'s'}`:'No sessions match'}</button></div>
+  </div>`;
+  document.body.classList.add('sheet-open');
+  const nb=root.querySelector('.gf-body'); if(nb)nb.scrollTop=st;
+}
 function viewGraphs(){
-  const pts=series(), p=S.players[S.filter];
-  const total=pts.reduce((a,x)=>a+x.v,0);
-  const title=S.filter==='all'?'House net':(S.persp==='house'?`House net from ${esc(p?.name)}`:`${esc(p?.name)}’s net`);
+  const f=S.gf, pts=series(), p=S.players[f.player];
+  const total=pts.reduce((a,x)=>a+x.v,0), chips=gfChips(f);
+  const title=f.player==='all'?'House net':(f.persp==='house'?`House net from ${esc(p?.name)}`:`${esc(p?.name)}’s net`);
   return `<section class="card">
-    <div class="row between" style="margin-bottom:14px">${rangeChips()}
-      <select data-act="filter" aria-label="Player" style="min-width:200px">${playerOptions()}</select></div>
-    ${S.filter!=='all'?`<div class="chips" style="margin-bottom:12px"><button class="chipb ${S.persp==='house'?'on':''}" data-act="persp" data-k="house">House view</button><button class="chipb ${S.persp==='player'?'on':''}" data-act="persp" data-k="player">Player view</button></div>`:''}
-    <div class="row between" style="align-items:baseline"><div class="eyebrow">${title} · cumulative</div>
-      <b class="mono ${cls(total)}" style="font-size:24px">${money(total)}</b></div>
-    ${pts.length?`<div class="chartbox" style="margin-top:10px"><canvas id="c1"></canvas></div>`:`<div class="empty">No closed sessions ${S.filter==='all'?'':'with this player '}in this range yet.</div>`}
+    <div class="gf-top"><div style="min-width:0"><div class="eyebrow">${title} · cumulative</div>
+      <b class="mono ${cls(total)}" style="font-size:34px;letter-spacing:-.03em;display:block;margin-top:4px">${money(total)}</b></div>
+      <button class="gf-btn ${chips.length?'on':''}" data-act="gf-open" aria-label="Filter${chips.length?`, ${chips.length} on`:''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter${chips.length?`<span class="gf-n">${chips.length}</span>`:''}</button></div>
+    ${chips.length?`<div class="gf-chips">${chips.map(([k,l])=>`<button class="gf-chip" data-act="gf-clear" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
+    ${pts.length?`<div class="chartbox" style="margin-top:10px"><canvas id="c1"></canvas></div>`:`<div class="empty">No sessions match ${chips.length?'these filters':'yet'}.${chips.length?' <button class="btn sm ghost" data-act="gf-reset">Clear filters</button>':''}</div>`}
   </section>
   ${pts.length?(()=>{const g=g2Data(pts);return `<section class="card"><div class="row between" style="margin-bottom:12px;align-items:center;gap:10px">
       <select data-act="g2" aria-label="Chart" class="g2sel">${G2.map(([k,l])=>`<option value="${k}" ${S.g2===k?'selected':''}>${l}</option>`).join('')}</select>
@@ -855,10 +966,23 @@ document.addEventListener('click',ev=>{
   if(act!=='exp-menu')S.expMenu=false;
   switch(act){
     case 'exp-menu':S.expMenu=!S.expMenu;break;
+    case 'gf-open':S.fd=JSON.parse(JSON.stringify(S.gf));S.fdAnim=true;renderSheet();return;
+    case 'gf-cancel':S.fd=null;renderSheet();return;
+    case 'gf-apply':S.gf=S.fd;S.fd=null;break;
+    case 'gf-dreset':S.fd=GF0();renderSheet();return;
+    case 'gf-reset':S.gf=GF0();break;
+    case 'gf-range':S.fd.range=b.dataset.v;S.fd.from='';S.fd.to='';renderSheet();return;
+    case 'gf-player':S.fd.player=b.dataset.v;if(b.dataset.v==='all')S.fd.persp='house';renderSheet();return;
+    case 'gf-persp':S.fd.persp=b.dataset.v;renderSheet();return;
+    case 'gf-game':case 'gf-loc':case 'gf-day':case 'gf-size':{
+      const key={'gf-game':'games','gf-loc':'locs','gf-day':'days','gf-size':'sizes'}[act], v=(act==='gf-day'||act==='gf-size')?+b.dataset.v:b.dataset.v, arr=S.fd[key];
+      S.fd[key]=arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];renderSheet();return}
+    case 'gf-clear':{const k=b.dataset.k,f=S.gf;
+      if(k==='range'){f.range='all';f.from='';f.to=''}else if(k==='player'){f.player='all';f.persp='house'}else f[k]=[];break}
     case 'p-open':{const id=b.dataset.id;if(S.renaming&&S.renaming!==id){S.renaming=null;S.rnDraft=null}S.popen=S.popen===id&&!S.renaming?null:id;if(S.renaming===id){S.renaming=null;S.rnDraft=null;S.popen=null}break}
     case 'p-sort':{const x=b.dataset.k,cur=PSORT.some(y=>y[0]===S.psort)?S.psort:'net';if(x===cur)S.pdir=S.pdir==='asc'?'desc':'asc';else{S.psort=x;S.pdir=x==='net'?'asc':'desc'}break}
     case 'p-all':S.pall=!S.pall;break;
-    case 'p-graph':S.filter=b.dataset.id;S.persp='house';S.popen=null;location.hash='#graphs';return;
+    case 'p-graph':S.gf={...GF0(),player:b.dataset.id};S.popen=null;location.hash='#graphs';return;
     case 'bk-dismiss':S.bkMsg=null;break;
     case 'dismiss':S.msg=null;break;
     case 'update':loadUpdate(S.update);return;
@@ -933,6 +1057,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('change',ev=>{
   const el=ev.target;
   if(el.dataset.act==='filter'){S.filter=el.value;render();return}
+  if((el.dataset.act==='gf-from'||el.dataset.act==='gf-to')&&S.fd){S.fd[el.dataset.act==='gf-from'?'from':'to']=el.value;S.fd.range=(S.fd.from||S.fd.to)?'custom':'all';renderSheet();return}
   if(el.dataset.act==='g2'){S.g2=el.value;try{localStorage.setItem('lonestar.g2',el.value)}catch(e){}render();return}
   if(el.id==='bk-file'&&el.files&&el.files[0]){const f=el.files[0];f.text().then(t=>{S.bkMsg=importBackup(t);render()});return}
   if(el.dataset.gamesel){
@@ -969,7 +1094,7 @@ document.addEventListener('keydown',ev=>{
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-25n';
+const BUILD='2026-12-25o';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
