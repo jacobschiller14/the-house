@@ -171,6 +171,22 @@ td.n,th.n{text-align:right;font-family:var(--display)}
 .plrow .m{flex:1;min-width:0}
 .plrow .m div{font-weight:600}
 .plrow .m small{color:var(--muted);font-size:12.5px}
+.start{display:flex;flex-direction:column;gap:20px;min-height:calc(100dvh - 170px);padding-top:12px}
+.st-title{font-family:var(--display);font-size:52px;font-weight:300;letter-spacing:-.045em;line-height:1;margin:6px 0 0}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:11px 18px;font-size:14px;font-weight:500;min-height:44px;cursor:pointer}
+.pill.on{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.pill.pill-add{border-style:dashed;background:transparent;color:var(--muted)}
+.st-go{flex:1;display:flex;align-items:center;justify-content:center;padding:28px 0}
+.go{width:220px;height:220px;border-radius:50%;border:0;background:var(--accent);color:var(--onaccent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 0 0 14px var(--panel2),0 0 0 15px var(--line2);cursor:pointer;transition:transform .12s}
+.go:active{transform:scale(.97)}
+.go-t{font-family:var(--display);font-size:24px;font-weight:500;letter-spacing:-.02em}
+.go-s{font-size:12px;opacity:.6}
+.st-last{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:14px 16px}
+.st-last .m{min-width:0}
+.st-l2{font-size:14px;font-weight:500;margin-top:2px;line-height:1.35}
+.linkbtn{align-self:center;background:none;border:0;color:var(--muted);font-size:13px;cursor:pointer;padding:10px 14px;min-height:44px}
+.linkbtn:hover{color:var(--text)}
 .addgame{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:12px}
 .homehero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
 .homehero b{font-family:var(--display);font-size:44px;font-weight:300;letter-spacing:-.045em;line-height:1}
@@ -385,25 +401,23 @@ function render(){
 function viewSession(){
   const s=openSession();
   if(s)return editor(s,'live');
-  const all=closedSessions(), last=all.slice(-1)[0];
-  const tot=all.reduce((x,s)=>x+houseNet(s),0), hrs=all.reduce((x,s)=>x+(s.endedAt-s.startedAt)/36e5,0);
-  const hero=all.length?`<section class="card"><div class="homehero"><div><div class="eyebrow">House net · all time</div>
-      <b class="${cls(tot)}" style="display:block;margin-top:10px">${money(tot)}</b></div>
-      <div class="mini"><div><small>Sessions</small><span>${all.length}</span></div><div><small>Per hour</small><span class="${cls(tot)}">${hrs?money(tot/hrs):'—'}</span></div><div><small>Win rate</small><span>${Math.round(all.filter(s=>houseNet(s)>0).length/all.length*100)}%</span></div></div></div>
-      </section>`:'';
-  return hero+`<section class="card">
-    <h2>Start a session</h2>
-    <div class="grid">
-      <label>Location<input id="f-loc" placeholder="e.g. My place" value="${esc(S.draft?S.draft.loc:(last?.location||''))}"></label>
-      <label>Game<select id="f-game" data-gamesel="start">${gameOptions(S.draft?.game||(gamesList().includes(last?.game)?last.game:gamesList()[0]))}</select></label>
-      <label>Start time<input id="f-start" type="datetime-local" value="${S.draft?.start||toLocalInput(Date.now())}"></label>
-    </div>${addGameRow('start')}
-    <button class="btn primary big" data-act="start">Start session</button>
-    <p class="hint">Logging a night that already happened? Set the start time back, then set the end time when you close it.</p>
-  </section>
-  ${last?`<section class="card"><div class="eyebrow">Last session</div>
-    <div class="row between" style="margin-top:8px"><div><b>${dfmt(last.startedAt,{weekday:'short',month:'short',day:'numeric'})}</b> <span class="muted">· ${dur(last.endedAt-last.startedAt)} · ${(last.entries||[]).length} players</span></div>
-    ${tag(houseNet(last))}</div></section>`:''}`;
+  const all=closedSessions(), last=all.slice(-1)[0], L=gamesList();
+  const g=(S.draft?.game&&L.includes(S.draft.game))?S.draft.game:(L.includes(last?.game)?last.game:L[0]);
+  const today=new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+  const play='<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg>';
+  return `<div class="start">
+    <div><div class="eyebrow">${today}</div><h1 class="st-title">Tonight’s game</h1></div>
+    <div class="pills" role="radiogroup" aria-label="Game">${L.map(x=>`<button role="radio" aria-checked="${x===g}" class="pill ${x===g?'on':''}" data-act="pick-game" data-g="${esc(x)}">${esc(x)}</button>`).join('')}<button class="pill pill-add" data-act="add-game-start">+ Game</button></div>
+    ${addGameRow('start')}
+    ${S.past?`<section class="card" style="margin:0"><div class="grid">
+      <label>Start time<input id="f-start" type="datetime-local" value="${S.draft?.start||toLocalInput(Date.now()-3*36e5)}"></label>
+      <label>Location<input id="f-loc" placeholder="e.g. My place" value="${esc(S.draft?.loc??(last?.location||''))}"></label></div>
+      <p class="hint">You'll set the end time when you close the session.</p></section>`:''}
+    <div class="st-go"><button class="go" data-act="start" data-g="${esc(g)}">${play}<span class="go-t">${S.past?'Log session':'Start session'}</span><span class="go-s">${S.past?'from the start time above':'starts the clock now'}</span></button></div>
+    ${last?`<section class="card st-last"><div class="m"><div class="eyebrow">Last session · ${dfmt(last.startedAt)}</div>
+      <div class="st-l2">${esc(last.game||'Session')} · ${dur(last.endedAt-last.startedAt)} · ${(last.entries||[]).length} players</div></div>${tag(houseNet(last))}</section>`:''}
+    <button class="linkbtn" data-act="toggle-past">${S.past?'Start now instead':'Log a past night instead'}</button>
+  </div>`;
 }
 
 function editor(s,mode){
@@ -676,8 +690,9 @@ function viewHistory(){
 }
 
 /* ---------- events ---------- */
+function keepDraft(){const d={...(S.draft||{})};const st=$('#f-start'),lo=$('#f-loc');if(st)d.start=st.value;if(lo)d.loc=lo.value;S.draft=d}
 function setGame(ctx,g){
-  if(ctx==='start'){S.draft={...(S.draft||{loc:$('#f-loc')?.value||'',start:$('#f-start')?.value||''}),game:g};return}
+  if(ctx==='start'){keepDraft();S.draft={...(S.draft||{}),game:g};return}
   const s=S.sessions[ctx];if(s){s.game=g;save('sessions',s,0)}
 }
 function curSession(el){const r=el.closest('[data-sid]');return r?S.sessions[r.dataset.sid]:null}
@@ -689,9 +704,14 @@ document.addEventListener('click',ev=>{
     case 'dismiss':S.msg=null;break;
     case 'update':loadUpdate(S.update);return;
     case 'start':{
-      const st=fromLocalInput($('#f-start').value)||Date.now();
-      const ns={id:uid(),status:'open',startedAt:st,endedAt:null,location:$('#f-loc').value.trim(),game:$('#f-game').value==='__add'?gamesList()[0]:$('#f-game').value,entries:[],lastBuyIn:100,createdAt:Date.now()};
-      S.sessions[ns.id]=ns;save('sessions',ns,0);S.ending=false;S.draft=null;S.addingGame=null;break}
+      const last=closedSessions().slice(-1)[0];
+      const st=S.past?(fromLocalInput($('#f-start')?.value||'')||Date.now()):Date.now();
+      const loc=S.past?($('#f-loc')?.value||'').trim():(S.draft?.loc??(last?.location||''));
+      const ns={id:uid(),status:'open',startedAt:st,endedAt:null,location:loc,game:b.dataset.g||gamesList()[0],entries:[],lastBuyIn:100,createdAt:Date.now()};
+      S.sessions[ns.id]=ns;save('sessions',ns,0);S.ending=false;S.draft=null;S.addingGame=null;S.past=false;break}
+    case 'pick-game':keepDraft();S.draft={...(S.draft||{}),game:b.dataset.g};S.addingGame=null;break;
+    case 'add-game-start':keepDraft();S.addingGame='start';render();setTimeout(()=>$('#ng-name')?.focus(),0);return;
+    case 'toggle-past':keepDraft();S.past=!S.past;break;
     case 'add':{
       const name=$('#add-name').value.trim(), amt=num($('#add-amt').value), err=$('#add-err');
       if(!name){err.textContent='Enter a player name.';return}
@@ -782,7 +802,7 @@ document.addEventListener('keydown',ev=>{
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-24a';
+const BUILD='2026-12-24b';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
