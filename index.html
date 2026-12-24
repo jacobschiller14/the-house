@@ -48,7 +48,34 @@ label.hbtn{flex-direction:row;margin:0}
 .pen:hover{color:var(--text);background:var(--line2)}
 .pen svg{width:14px;height:14px}
 .rn{display:flex;flex-direction:column;gap:8px}
-.rnb{display:flex;gap:6px;padding-left:40px}
+.rnb{display:flex;gap:6px;flex-wrap:wrap}
+.pl-sort{display:flex;gap:6px;margin:12px 0 6px;flex-wrap:wrap}
+.pl-sort button{border:0;background:var(--bg);color:var(--muted);border-radius:999px;padding:7px 13px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;min-height:32px}
+.pl-sort button.on{background:var(--accent);color:var(--onaccent)}
+.pl{border-top:1px solid var(--line)}
+.pl:first-child{border-top:0}
+.pl.open{background:rgba(240,163,95,.045);margin:0 -18px;padding:0 18px;border-radius:0}
+.pl-h{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:inherit;font-family:inherit;text-align:left;padding:11px 0;cursor:pointer;min-height:56px}
+.pl-h .av{width:34px;height:34px;font-size:11px}
+.pl-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pl-n{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-v{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+.pl-v b{font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:-.01em}
+.pl-v small{font-size:10.5px;color:var(--faint)}
+.pl .chev{width:15px;height:15px;color:var(--faint);flex:none;transition:transform .15s}
+.pl.open .chev{transform:rotate(180deg)}
+.pl.idle .pl-n{color:var(--muted)}
+.pl-det{padding:0 0 14px}
+.pl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pl-c{background:var(--bg);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.pl-c small{font-size:11px;color:var(--muted)}
+.pl-c b{font-family:var(--display);font-size:16px;font-weight:600}
+.pl-acts{display:flex;gap:8px;margin-top:10px}
+.pl-acts .btn{flex:1;justify-content:center;padding:10px}
+.pl-edit{display:flex;flex-direction:column;gap:8px}
+.pl-edit input{width:100%}
+.pl-more{display:flex;justify-content:center;margin-top:8px}
 tr.idle td{color:var(--faint)}
 tr.idle .ptd{color:var(--muted)}
 tr.idle input{color:var(--text)}
@@ -666,6 +693,36 @@ function recentForm(){
       ${row('Win rate',rWin,aWin,pct,false)}
     </div></div>`;
 }
+const PSORT=[['net','Net'],['nights','Nights'],['hr','$/hr'],['win','Win %']];
+const IC_CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function playerList(prow,idle,unused){
+  const k=PSORT.some(x=>x[0]===S.psort)?S.psort:'net';
+  const hr=p=>p.hrs?-p.net/p.hrs:null, win=p=>p.n?p.w/p.n:null;
+  const key={net:p=>-p.net,nights:p=>p.n,hr:p=>hr(p)??-1e9,win:p=>win(p)??-1};
+  const rows=[...prow].sort((a,b)=>key[k](b)-key[k](a)||a.name.localeCompare(b.name)).concat(idle.map(p=>({id:p.id,name:p.name,n:0,bi:0,net:0,hrs:0,w:0,idle:true})));
+  const total=rows.length, LIM=5, shown=S.pall||total<=LIM+1?rows:rows.slice(0,LIM);
+  const hrTxt=v=>v===null?'—':`${money(v)}/hr`;
+  const sub=p=>{if(p.idle)return 'No nights yet';const nn=nights(p.n);
+    if(k==='hr')return `${hrTxt(hr(p))} · ${nn}`;if(k==='win')return `${Math.round(win(p)*100)}% wins · ${nn}`;return nn};
+  const cell=(l,v,c='')=>`<div class="pl-c"><small>${l}</small><b class="${c}">${v}</b></div>`;
+  const editBlock=p=>{
+    const del=!unused(p.id)?'':S.confirm==='p-del:'+p.id?`<button class="btn sm danger" data-act="p-del" data-id="${p.id}">Tap again to delete</button>`:`<button class="btn sm danger" data-act="ask" data-k="p-del:${p.id}">Delete</button>`;
+    return `<div class="pl-edit"><input id="rn-name" value="${esc(S.rnDraft??p.name)}" aria-label="New name for ${esc(p.name)}" autocomplete="off"><div class="rnb"><button class="btn sm save" data-act="p-rename">Save</button><button class="btn sm ghost" data-act="p-cancel">Cancel</button>${del}</div><div id="rn-err" class="err"></div></div>`};
+  const detail=p=>{
+    const canEdit=S.players[p.id]&&S.canWrite;
+    if(S.renaming===p.id&&S.players[p.id])return `<div class="pl-det">${editBlock(p)}</div>`;
+    const grid=p.idle?'':`<div class="pl-grid">${cell('Buy-ins',money(p.bi,false))}${cell('Their net',money(p.net),cls(p.net))}${cell('House $/hr',hrTxt(hr(p)),cls(hr(p)||0))}${cell('Their win %',Math.round(win(p)*100)+'%')}</div>`;
+    return `<div class="pl-det">${grid}<div class="pl-acts">${canEdit?`<button class="btn" data-act="p-edit" data-id="${p.id}">Edit name</button>`:''}${p.idle?'':`<button class="btn" data-act="p-graph" data-id="${p.id}">See their graph</button>`}</div></div>`};
+  const row=p=>{const open=S.popen===p.id||S.renaming===p.id;
+    return `<div class="pl ${open?'open':''} ${p.idle?'idle':''}"><button class="pl-h" data-act="p-open" data-id="${p.id}" aria-expanded="${open}">${av(p.name)}<span class="pl-m"><span class="pl-n">${esc(p.name)}</span><span class="pl-s">${sub(p)}</span></span>
+      ${p.idle?'':`<span class="pl-v"><b class="${cls(-p.net)}">${money(-p.net)}</b><small>to the house</small></span>`}${IC_CHEV}</button>${open?detail(p):''}</div>`};
+  return `<section class="card" style="margin-top:12px">
+    <div class="row between" style="align-items:center"><h3 style="margin:0">By player <span class="count">${total}</span></h3></div>
+    <div class="pl-sort" role="group" aria-label="Sort players">${PSORT.map(([x,l])=>`<button class="${k===x?'on':''}" data-act="p-sort" data-k="${x}" aria-pressed="${k===x}">${l}</button>`).join('')}</div>
+    <div class="pl-list">${shown.map(row).join('')}</div>
+    ${total>shown.length?`<div class="pl-more"><button class="linkbtn" data-act="p-all">Show all ${total} players</button></div>`:S.pall&&total>LIM+1?`<div class="pl-more"><button class="btn ghost sm" data-act="p-all">Show fewer</button></div>`:''}
+  </section>`;
+}
 function viewStats(){
   const list=inRange(closedSessions()), st=computeStats(list);
   if(!st.n)return `<section class="card"><div style="margin-bottom:10px">${rangeChips()}</div><div class="empty">No closed sessions in this range yet. Stats show up after your first session ends.</div></section>`;
@@ -698,10 +755,7 @@ function viewStats(){
     ${k('Avg session length',dur(st.hours/st.n*36e5),'')}
     ${k('Avg players',st.avgPlayers.toFixed(1),'per session')}
   </div>
-  <section class="card" style="margin-top:12px"><h3>By player <span class="count">${prow.length+idle.length}</span></h3><div class="tw"><table>
-    <thead><tr><th>Player</th><th class="n">Sessions</th><th class="n">Buy-ins</th><th class="n">Player net</th><th class="n">House from player</th><th class="n">House $/hr</th><th class="n">Player win %</th></tr></thead>
-    <tbody>${prow.map(p=>`<tr><td>${nameCell(p)}</td><td class="n">${p.n}</td><td class="n">${money(p.bi,false)}</td><td class="n ${cls(p.net)}">${money(p.net)}</td><td class="n">${tag(-p.net)}</td><td class="n ${cls(-p.net)}">${p.hrs?money(-p.net/p.hrs):'—'}</td><td class="n">${Math.round(p.w/p.n*100)}%</td></tr>`).join('')}${idle.map(p=>`<tr class="idle"><td>${nameCell(p)}</td><td class="n">0</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>`).join('')}</tbody>
-  </table></div></section>`;
+  ${playerList(prow,idle,unused)}`;
 }
 
 const pn=e=>S.players[e.pid]?.name||e.name;
@@ -799,6 +853,10 @@ document.addEventListener('click',ev=>{
   if(act!=='exp-menu')S.expMenu=false;
   switch(act){
     case 'exp-menu':S.expMenu=!S.expMenu;break;
+    case 'p-open':{const id=b.dataset.id;if(S.renaming&&S.renaming!==id){S.renaming=null;S.rnDraft=null}S.popen=S.popen===id&&!S.renaming?null:id;if(S.renaming===id){S.renaming=null;S.rnDraft=null;S.popen=null}break}
+    case 'p-sort':S.psort=b.dataset.k;break;
+    case 'p-all':S.pall=!S.pall;break;
+    case 'p-graph':S.filter=b.dataset.id;S.persp='house';S.popen=null;location.hash='#graphs';return;
     case 'bk-dismiss':S.bkMsg=null;break;
     case 'dismiss':S.msg=null;break;
     case 'update':loadUpdate(S.update);return;
@@ -842,7 +900,7 @@ document.addEventListener('click',ev=>{
     case 'bk-json':case 'bk-csv':{const j=act==='bk-json',d=new Date().toISOString().slice(0,10);
       download(j?`lonestar-backup-${d}.json`:`lonestar-${d}.csv`,j?JSON.stringify(backupObj(),null,1):csvText(),j?'application/json':'text/csv').then(r=>{
         S.bkMsg=r==='saved'?(j?'Backup saved.':'CSV saved. It opens in Excel, Google Sheets or Numbers.'):r==='declined'?'Download cancelled.':'Couldn’t download here. Open the app in a normal browser tab and try again.';render()});return}
-    case 'p-del':remove('players',b.dataset.id);S.confirm=null;S.renaming=null;S.rnDraft=null;break;
+    case 'p-del':remove('players',b.dataset.id);S.confirm=null;S.renaming=null;S.rnDraft=null;S.popen=null;break;
     case 'rebuy':s.entries[i].buyIn=num(s.entries[i].buyIn)+num(b.dataset.amt);save('sessions',s);break;
     case 'bust':s.entries[i].cashOut=0;save('sessions',s);break;
     case 'rm':s.entries.splice(i,1);save('sessions',s);break;
@@ -909,7 +967,7 @@ document.addEventListener('keydown',ev=>{
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-25g';
+const BUILD='2026-12-25h';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
