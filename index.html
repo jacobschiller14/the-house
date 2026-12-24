@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#0c1212">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="lonestar">
+<meta name="apple-mobile-web-app-title" content="Lonestar">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>lonestar</title>
+<title>Lonestar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
@@ -210,7 +210,7 @@ td.n,th.n{text-align:right;font-family:var(--display)}
 <body>
 <header>
   <div class="hwrap">
-    <div class="brand"><svg class="logo" aria-hidden="true" width="22" height="22" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="33" fill="none" stroke="var(--accent)" stroke-width="8" stroke-dasharray="8.3 12.4"/><path d="M50 32.8L54.3 44.9L67.1 45.2L56.9 53.1L60.6 65.4L50 58.1L39.4 65.4L43.1 53.1L32.9 45.2L45.7 44.9Z" fill="var(--accent)"/></svg>lonestar</div>
+    <div class="brand"><svg class="logo" aria-hidden="true" width="22" height="22" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="33" fill="none" stroke="var(--accent)" stroke-width="8" stroke-dasharray="8.3 12.4"/><path d="M50 32.8L54.3 44.9L67.1 45.2L56.9 53.1L60.6 65.4L50 58.1L39.4 65.4L43.1 53.1L32.9 45.2L45.7 44.9Z" fill="var(--accent)"/></svg>Lonestar</div>
   </div>
   <nav id="nav"></nav>
 </header>
@@ -796,7 +796,7 @@ document.addEventListener('keydown',ev=>{
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-24d';
+const BUILD='2026-12-24e';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

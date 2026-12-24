@@ -1,6 +1,6 @@
 {
-  "name": "lonestar",
-  "short_name": "lonestar",
+  "name": "Lonestar",
+  "short_name": "Lonestar",
   "description": "Track sessions, player nets and house profit for your home game.",
   "start_url": "./",
   "scope": "./",
