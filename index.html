@@ -185,8 +185,13 @@ body.sheet-open{overflow:hidden}
 .gf-pills button{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:999px;padding:8px 13px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}
 .gf-pills button.on{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
 .gf-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.gf-dates label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
-.gf-dates input{width:100%;min-width:0}
+.gf-date{position:relative;display:flex;flex-direction:column;gap:5px;background:var(--bg);border:1px solid var(--line2);border-radius:14px;padding:9px 12px;cursor:pointer}
+.gf-date small{font-size:11px;color:var(--muted)}
+.gf-dv{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted)}
+.gf-dv svg{width:17px;height:17px;color:var(--accent);flex:none}
+.gf-date.set{border-color:var(--accent)}
+.gf-date.set .gf-dv{color:var(--text)}
+.gf-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
 .gf-opt{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);color:var(--text);font-family:inherit;font-size:14px;text-align:left;padding:9px 2px;cursor:pointer;min-height:46px}
 .gf-opt:first-of-type{border-top:0}
 .gf-opt .av{width:28px;height:28px;font-size:10px;background:var(--bg)}
@@ -715,7 +720,7 @@ function renderSheet(){
     <div class="gf-grab"></div>
     <div class="gf-head"><button class="gf-x" data-act="gf-cancel" aria-label="Close">×</button><b>Filter</b><button class="gf-reset" data-act="gf-dreset">Reset</button></div>
     <div class="gf-body">
-      ${sec('Time','',chipset(GRANGES,d.range,'gf-range')+`<div class="gf-dates"><label>From<input type="date" data-act="gf-from" value="${d.range==='custom'?d.from:''}"></label><label>To<input type="date" data-act="gf-to" value="${d.range==='custom'?d.to:''}"></label></div>`)}
+      ${sec('Time','',chipset(GRANGES,d.range,'gf-range')+`<div class="gf-dates">${[['from','From'],['to','To']].map(([k,l])=>{const v=d.range==='custom'?d[k]:'';return `<label class="gf-date ${v?'set':''}"><small>${l}</small><span class="gf-dv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>${v?dfmt(new Date(v+'T12:00').getTime(),{month:'short',day:'numeric',year:'numeric'}):(k==='from'?'Any date':'Today')}</span><input type="date" data-act="gf-${k}" value="${v}" aria-label="${l} date"></label>`}).join('')}</div>`)}
       ${o.games.length>1?sec('Game',d.games.length,o.games.map(g=>ck(d.games.includes(g),g,'gf-game',g)).join('')):''}
       ${o.locs.length>1?sec('Location',d.locs.length,o.locs.map(l=>ck(d.locs.includes(l),l,'gf-loc',l)).join('')):''}
       ${sec('Night of the week',d.days.length,[0,1,2,3,4,5,6].map(i=>ck(d.days.includes(i),DAYN[i].slice(0,-1),'gf-day',i)).join(''))}
@@ -1094,7 +1099,7 @@ document.addEventListener('keydown',ev=>{
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-25p';
+const BUILD='2026-12-25q';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
