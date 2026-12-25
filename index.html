@@ -47,6 +47,12 @@ main{position:relative;z-index:1}
 #sky .shoot{position:absolute;width:130px;height:1.5px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,0));transform:rotate(-24deg);transform-origin:left center;opacity:0;animation:shoot 1.4s ease-out forwards}
 @keyframes shoot{0%{opacity:0;translate:0 0}12%{opacity:1}100%{opacity:0;translate:-300px 135px}}
 @media (prefers-reduced-motion:reduce){#sky *,.go::before,.go::after{animation:none!important}}
+#sky.still *{animation-play-state:paused!important}
+.hmenu .htog{display:flex;align-items:center;gap:10px;width:100%}
+.tgl{margin-left:auto;width:38px;height:22px;border-radius:999px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line2);position:relative;flex:none;transition:background .15s}
+.tgl::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.tgl.on{background:var(--accent)}
+.tgl.on::after{transform:translateX(16px)}
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
 .hwrap{max-width:820px;margin:0 auto;padding:18px 20px 12px;display:flex;align-items:center;gap:16px}
 .hact{margin-left:auto;display:flex;gap:6px;position:relative}
@@ -60,6 +66,7 @@ label.hbtn{flex-direction:row;margin:0}
 .hmenu .hmi:hover{background:var(--line2)}
 .hmenu button,.hmenu .hmi{display:flex;flex-direction:row;margin:0;gap:10px;align-items:flex-start}
 .hmenu svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--accent)}
+.hsep{height:1px;background:var(--line2);margin:4px 6px}
 .hmenu button{background:none;border:0;color:var(--text);text-align:left;padding:10px 12px;border-radius:9px;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer}
 .hmenu button:hover{background:var(--line2)}
 .hmenu small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}
@@ -374,7 +381,7 @@ function addGameRow(ctx){
 }
 const VIEWS=[['session','Session'],['graphs','Graphs'],['stats','Stats'],['history','History']];
 const S={players:{},sessions:{},mode:'loading',canWrite:true,view:'session',
-  range:'all',filter:'all',persp:'house',gf:GF0(),hf:GF0(),hq:'',fd:null,ft:'gf',g2:(()=>{try{return localStorage.getItem('lonestar.g2')||'session'}catch(e){return 'session'}})(),editing:null,ending:false,confirm:null,msg:null,note:null};
+  range:'all',filter:'all',persp:'house',skyMove:(()=>{try{return localStorage.getItem('lonestar.sky')!=='0'}catch(e){return true}})(),gf:GF0(),hf:GF0(),hq:'',fd:null,ft:'gf',g2:(()=>{try{return localStorage.getItem('lonestar.g2')||'session'}catch(e){return 'session'}})(),editing:null,ending:false,confirm:null,msg:null,note:null};
 let db=null, charts=[], deferRender=false;
 
 /* ---------- helpers ---------- */
@@ -537,10 +544,10 @@ function space(on){
       <div class="lay" style="height:${2*H}px;--h:${H}px;animation-duration:120s"><b class="dots" style="box-shadow:${field(34,.8,[.35,.85])}"></b></div>`;
     document.body.prepend(skyEl);
   }
-  if(skyEl)skyEl.classList.toggle('on',!!on);
-  document.body.classList.toggle('sky-on',!!on);
+  if(skyEl){skyEl.classList.toggle('on',!!on);skyEl.classList.toggle('still',!S.skyMove)}
+  document.body.classList.toggle('sky-on',!!on&&S.view==='session'&&!openSession());
   clearTimeout(shootT);shootT=null;
-  if(on&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(on&&S.skyMove&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     const next=()=>{shootT=setTimeout(()=>{if(skyEl&&skyEl.classList.contains('on')&&!document.hidden){
         const s=document.createElement('em');s.className='shoot';s.style.left=(45+Math.random()*50)+'%';s.style.top=(3+Math.random()*30)+'%';
         skyEl.appendChild(s);setTimeout(()=>s.remove(),1600)}next()},12000+Math.random()*16000)};
@@ -550,7 +557,7 @@ function space(on){
 function renderHeader(){
   const el=$('#hact');if(!el)return;
   el.innerHTML=`<button class="hbtn hdots" data-act="exp-menu" aria-label="Backup and export" aria-expanded="${S.expMenu?'true':'false'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`+
-    (S.expMenu?`<div class="hmenu" role="menu"><button role="menuitem" data-act="bk-json">${IC_UP}<span>Back up<small>Save a backup file to restore later</small></span></button><button role="menuitem" data-act="bk-csv">${IC_UP}<span>Export spreadsheet<small>CSV for Excel, Sheets or Numbers</small></span></button>${S.canWrite?`<label role="menuitem" class="hmi">${IC_DN}<span>Import backup<small>Load a backup file</small></span><input type="file" id="bk-file" accept=".json,application/json" hidden></label>`:''}</div>`:'');
+    (S.expMenu?`<div class="hmenu" role="menu"><button role="menuitem" data-act="bk-json">${IC_UP}<span>Back up<small>Save a backup file to restore later</small></span></button><button role="menuitem" data-act="bk-csv">${IC_UP}<span>Export spreadsheet<small>CSV for Excel, Sheets or Numbers</small></span></button>${S.canWrite?`<label role="menuitem" class="hmi">${IC_DN}<span>Import backup<small>Load a backup file</small></span><input type="file" id="bk-file" accept=".json,application/json" hidden></label>`:''}<div class="hsep"></div><button role="menuitemcheckbox" aria-checked="${S.skyMove}" data-act="sky-move" class="htog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Moving background<small>${S.skyMove?'Stars drift and twinkle':'Frozen, saves a little battery'}</small></span><span class="tgl ${S.skyMove?'on':''}" aria-hidden="true"></span></button></div>`:'');
 }
 function render(){
   const v=(location.hash||'#session').slice(1);
@@ -572,7 +579,7 @@ function render(){
   else html+=({session:viewSession,graphs:viewGraphs,stats:viewStats,history:viewHistory}[S.view])();
   $('#app').innerHTML=html;
   renderSheet();
-  space(S.view==='session'&&!open&&S.mode!=='loading');
+  space(S.mode!=='loading');
   $('#app').classList.toggle('anim',!!S.anim);S.anim=false;
   if(!S.canWrite)$('#app').querySelectorAll('input,select,button[data-act]:not([data-act=range]):not([data-act=persp]):not([data-act=dismiss]):not([data-act=back]):not([data-act=open])').forEach(el=>el.disabled=true);
   if(S.view==='graphs'&&S.mode!=='loading')drawCharts();
@@ -1065,9 +1072,10 @@ document.addEventListener('click',ev=>{
   if(!b||b.disabled)return;
   const act=b.dataset.act, s=curSession(b), i=+b.dataset.i;
   if(act!=='ask'&&act!=='discard'&&act!=='del'&&act!=='p-del')S.confirm=null;
-  if(act!=='exp-menu')S.expMenu=false;
+  if(act!=='exp-menu'&&act!=='sky-move')S.expMenu=false;
   switch(act){
     case 'exp-menu':S.expMenu=!S.expMenu;break;
+    case 'sky-move':S.skyMove=!S.skyMove;try{localStorage.setItem('lonestar.sky',S.skyMove?'1':'0')}catch(e){}S.expMenu=true;break;
     case 'meta-open':S.metaOpen=true;break;
     case 'meta-close':S.metaOpen=false;break;
     case 'gf-open':S.ft=b.dataset.t||'gf';S.fd=JSON.parse(JSON.stringify(S[S.ft]));S.fdAnim=true;renderSheet();return;
@@ -1199,7 +1207,7 @@ document.addEventListener('keydown',ev=>{
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-26d';
+const BUILD='2026-12-26e';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
