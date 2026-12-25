@@ -36,7 +36,13 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86
 .hbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:999px;padding:7px 12px;font-family:inherit;font-size:13px;font-weight:500;line-height:1;cursor:pointer;min-height:34px}
 label.hbtn{flex-direction:row;margin:0}
 .hbtn svg{width:15px;height:15px;flex:none}
-.hmenu{position:absolute;right:0;top:calc(100% + 8px);background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:6px;display:flex;flex-direction:column;min-width:190px;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:10}
+.hmenu{position:absolute;right:0;top:calc(100% + 8px);background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:6px;display:flex;flex-direction:column;min-width:240px;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:10}
+.hdots{width:38px;padding:0;justify-content:center}
+.hdots svg{width:18px;height:18px}
+.hmenu .hmi{display:flex;cursor:pointer;border-radius:9px;padding:10px 12px;font-size:14px;font-weight:500;color:var(--text)}
+.hmenu .hmi:hover{background:var(--line2)}
+.hmenu button,.hmenu .hmi{display:flex;flex-direction:row;margin:0;gap:10px;align-items:flex-start}
+.hmenu svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--accent)}
 .hmenu button{background:none;border:0;color:var(--text);text-align:left;padding:10px 12px;border-radius:9px;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer}
 .hmenu button:hover{background:var(--line2)}
 .hmenu small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}
@@ -144,7 +150,13 @@ input[type=datetime-local]{color-scheme:light dark}
 .pf .in{display:flex;gap:6px}
 .pf input{width:100%;font-family:var(--display);font-weight:500}
 .quick{display:flex;gap:4px;margin-top:2px}
-.pnet{text-align:right;align-self:center;font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:-.02em}
+.pnet{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:-.01em;flex:none}
+.pnet small{font-family:Inter,sans-serif;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0}
+.pnet .inplay{font-family:Inter,sans-serif;font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);border-radius:999px;padding:3px 9px}
+.add.top{margin-top:8px;padding-top:0;border-top:0;margin-bottom:4px}
+.metaline{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--muted);font-family:inherit;font-size:13px;text-align:left;cursor:pointer}
+.metaline span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.metaline b{color:var(--accent);font-weight:600;flex:none}
 .pnet small{display:block;font-family:Inter;font-weight:400;font-size:11.5px;color:var(--muted);letter-spacing:0}
 .inplay{font-family:Inter;font-weight:500;font-size:12px;color:var(--muted);background:var(--panel2);padding:4px 10px;border-radius:999px;letter-spacing:0}
 .add{display:grid;grid-template-columns:1fr 110px auto;gap:10px;align-items:end;margin-top:12px;padding-top:16px;border-top:1px solid var(--line)}
@@ -155,6 +167,15 @@ input[type=datetime-local]{color-scheme:light dark}
 .banner.bad{color:var(--neg);background:var(--negbg);border-color:transparent}
 .hint{color:var(--muted);font-size:13px;margin:14px 0 0;line-height:1.5}
 .chips{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent)}
+.hbar{display:flex;gap:10px;align-items:center;padding:10px}
+.hsearch{flex:1;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-width:0}
+.hsearch svg{width:16px;height:16px;color:var(--muted);flex:none}
+.hsearch input{border:0;background:none;padding:11px 0;width:100%;min-width:0;outline:none;box-shadow:none}
+.hbar .gf-btn{padding:9px 12px}
+.hcount{font-size:13px;color:var(--muted);margin:0 4px 10px}
+#app.sl{animation:slL .22s ease}#app.sr{animation:slR .22s ease}
+@keyframes slL{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes slR{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}
 .gf-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .gf-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:999px;padding:9px 14px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;flex:none;min-height:40px}
 .gf-btn svg{width:15px;height:15px}
@@ -295,7 +316,7 @@ td.n,th.n{text-align:right;font-family:var(--display)}
 @media (max-width:680px){
   .prow{grid-template-columns:1fr 1fr;align-items:start}
   .pname{grid-column:1/-1}
-  .pnet{grid-column:1/-1;text-align:left;display:flex;gap:10px;align-items:baseline}
+  
   .timer{font-size:48px}
   .sum{grid-template-columns:1fr 1fr}
   .add{grid-template-columns:1fr 90px}
@@ -337,7 +358,7 @@ function addGameRow(ctx){
 }
 const VIEWS=[['session','Session'],['graphs','Graphs'],['stats','Stats'],['history','History']];
 const S={players:{},sessions:{},mode:'loading',canWrite:true,view:'session',
-  range:'all',filter:'all',persp:'house',gf:GF0(),fd:null,g2:(()=>{try{return localStorage.getItem('lonestar.g2')||'session'}catch(e){return 'session'}})(),editing:null,ending:false,confirm:null,msg:null,note:null};
+  range:'all',filter:'all',persp:'house',gf:GF0(),hf:GF0(),hq:'',fd:null,ft:'gf',g2:(()=>{try{return localStorage.getItem('lonestar.g2')||'session'}catch(e){return 'session'}})(),editing:null,ending:false,confirm:null,msg:null,note:null};
 let db=null, charts=[], deferRender=false;
 
 /* ---------- helpers ---------- */
@@ -480,9 +501,8 @@ const IC_DN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const IC_PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 function renderHeader(){
   const el=$('#hact');if(!el)return;
-  el.innerHTML=`<button class="hbtn" data-act="exp-menu" aria-expanded="${S.expMenu?'true':'false'}">${IC_UP}Export</button>`+
-    (S.canWrite?`<label class="hbtn">${IC_DN}Import<input type="file" id="bk-file" accept=".json,application/json" hidden></label>`:'')+
-    (S.expMenu?`<div class="hmenu" role="menu"><button role="menuitem" data-act="bk-json">Backup file<small>To restore or move to another phone</small></button><button role="menuitem" data-act="bk-csv">Spreadsheet (CSV)<small>Opens in Excel, Sheets or Numbers</small></button></div>`:'');
+  el.innerHTML=`<button class="hbtn hdots" data-act="exp-menu" aria-label="Backup and export" aria-expanded="${S.expMenu?'true':'false'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`+
+    (S.expMenu?`<div class="hmenu" role="menu"><button role="menuitem" data-act="bk-json">${IC_UP}<span>Back up<small>Save a backup file to restore later</small></span></button><button role="menuitem" data-act="bk-csv">${IC_UP}<span>Export spreadsheet<small>CSV for Excel, Sheets or Numbers</small></span></button>${S.canWrite?`<label role="menuitem" class="hmi">${IC_DN}<span>Import backup<small>Load a backup file</small></span><input type="file" id="bk-file" accept=".json,application/json" hidden></label>`:''}</div>`:'');
 }
 function render(){
   const v=(location.hash||'#session').slice(1);
@@ -505,6 +525,7 @@ function render(){
   $('#app').innerHTML=html;
   renderSheet();
   $('#app').classList.toggle('anim',!!S.anim);S.anim=false;
+  $('#app').classList.remove('sl','sr');if(S.slide){void $('#app').offsetWidth;$('#app').classList.add(S.slide==='l'?'sl':'sr');S.slide=null}
   if(!S.canWrite)$('#app').querySelectorAll('input,select,button[data-act]:not([data-act=range]):not([data-act=persp]):not([data-act=dismiss]):not([data-act=back]):not([data-act=open])').forEach(el=>el.disabled=true);
   if(S.view==='graphs'&&S.mode!=='loading')drawCharts();
   tick();
@@ -535,12 +556,11 @@ function viewSession(){
 function editor(s,mode){
   const live=mode==='live', E=s.entries||[];
   const rows=E.map((e,i)=>`<div class="prow">
-      <div class="pname">${av(pn(e))}<span class="n">${esc(pn(e))}</span><button class="x" title="Remove" aria-label="Remove ${esc(pn(e))}" data-act="rm" data-i="${i}">×</button></div>
+      <div class="pname">${av(pn(e))}<span class="n">${esc(pn(e))}</span><span class="pnet" id="net-${i}"></span><button class="x" title="Remove" aria-label="Remove ${esc(pn(e))}" data-act="rm" data-i="${i}">×</button></div>
       <div class="pf"><span class="lab">Buy-in</span><div class="in"><input inputmode="decimal" aria-label="Buy-in for ${esc(pn(e))}" data-f="buyIn" data-i="${i}" value="${esc(e.buyIn)}"></div>
         <div class="quick">${[20,50,100].map(a=>`<button class="btn sm" data-act="rebuy" data-i="${i}" data-amt="${a}">+${a}</button>`).join('')}</div></div>
       <div class="pf"><span class="lab">Cash-out</span><div class="in"><input inputmode="decimal" aria-label="Cash-out for ${esc(pn(e))}" data-f="cashOut" data-i="${i}" placeholder="still playing" value="${e.cashOut===null||e.cashOut===undefined?'':esc(e.cashOut)}"></div>
         <div class="quick"><button class="btn sm" data-act="bust" data-i="${i}">Busted ($0)</button></div></div>
-      <div class="pnet" id="net-${i}"></div>
     </div>`).join('');
   const conf=(k,label,tap)=>S.confirm===k?`<button class="btn danger" data-act="${k}">${tap}</button>`:`<button class="btn danger ghost" data-act="ask" data-k="${k}">${label}</button>`;
   return `<div data-sid="${s.id}">
@@ -551,12 +571,13 @@ function editor(s,mode){
       <div class="timer mono" id="timer"></div></div>
       <div class="muted" style="font-size:13px;text-align:right">${live?'Started '+tfmt(s.startedAt):dfmt(s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</div>
     </div>
-    <div class="grid" style="margin-top:14px">
+    ${live&&!S.metaOpen?`<button class="metaline" data-act="meta-open" aria-label="Edit game, location and start time"><span>${esc(s.game||'No game')}${s.location?' · '+esc(s.location):''} · started ${tfmt(s.startedAt)}</span><b>Edit</b></button>`:''}
+    <div class="grid" style="margin-top:14px${live&&!S.metaOpen?';display:none':''}">
       <label>Location<input data-meta="location" value="${esc(s.location||'')}" placeholder="—"></label>
       <label>Game<select data-meta="game" data-gamesel="${s.id}">${gameOptions(s.game)}</select></label>
       <label>Start time<input type="datetime-local" data-meta="startedAt" value="${toLocalInput(s.startedAt)}"></label>
       ${live?'':`<label>End time<input type="datetime-local" data-meta="endedAt" value="${toLocalInput(s.endedAt)}"></label>`}
-    </div>${addGameRow(s.id)}
+    </div>${live&&S.metaOpen?`<div style="margin-top:10px"><button class="btn sm ghost" data-act="meta-close">Done</button></div>`:''}${addGameRow(s.id)}
     <div class="sum">
       <div><small>Total buy-ins</small><b id="sum-in"></b></div>
       <div><small>Cashed out</small><b id="sum-out"></b></div>
@@ -566,13 +587,13 @@ function editor(s,mode){
   </section>
   <section class="card">
     <h3>Players <span class="count">${E.length}</span></h3>
-    ${E.length?rows:`<div class="muted" style="padding:6px 0 4px">No players yet. Add the first one below.</div>`}
-    <div class="add">
+    <div class="add top">
       <div class="combo"><input id="add-name" placeholder="Player name" aria-label="Player name" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="pl-drop"><div id="pl-drop" class="drop" role="listbox" hidden></div></div>
       <input id="add-amt" inputmode="decimal" value="${esc(s.lastBuyIn??100)}" title="Starting buy-in" aria-label="Starting buy-in" placeholder="Buy-in">
       <button class="btn" data-act="add">Add player</button>
     </div>
     <div id="add-err" class="err"></div>
+    ${E.length?rows:`<div class="muted" style="padding:10px 0 4px">No players yet. Add the first one above.</div>`}
   </section>
   ${live?(S.ending?endPanel(s):`<section class="card"><div class="row between">
       <button class="btn primary" data-act="end-start" style="flex:1;padding:14px">End session</button>
@@ -597,7 +618,7 @@ function refreshNumbers(){
   (s.entries||[]).forEach((e,i)=>{
     const n=pNet(e); tin+=num(e.buyIn);
     if(n===null)play+=num(e.buyIn); else tout+=num(e.cashOut);
-    const el=$('#net-'+i); if(el)el.innerHTML=n===null?`<span class="inplay">in play</span>`:`<span class="${cls(n)}">${money(n)}</span><small>house ${money(-n)}</small>`;
+    const el=$('#net-'+i); if(el)el.innerHTML=n===null?`<span class="inplay">In for ${money(num(e.buyIn),false)}</span>`:`<b class="${cls(-n)}">${money(-n)}</b><small>${n>0?'won':n<0?'lost':'even'}${n?' '+money(Math.abs(n),false):''}</small>`;
   });
   const set=(id,v,c)=>{const el=$(id);if(el){el.textContent=v;el.className=c||''}};
   set('#sum-in',money(tin,false));set('#sum-out',money(tout,false));set('#sum-play',money(play,false));
@@ -640,10 +661,10 @@ function gfOptions(){
   return {games:uniq(all.map(s=>s.game||'')).filter(Boolean).sort(),locs:uniq(all.map(s=>(s.location||'').trim())).filter(Boolean).sort((a,b)=>a.localeCompare(b)),
     sizes:uniq(all.map(s=>(s.entries||[]).length)).filter(n=>n>0).sort((a,b)=>a-b),players:Object.entries(pl).map(([id,name])=>({id,name:S.players[id]?.name||name})).sort((a,b)=>a.name.localeCompare(b.name))};
 }
-function gfChips(f){
+function gfChips(f,noPersp){
   const out=[], nm=id=>S.players[id]?.name||'Player';
   if(f.range!=='all')out.push(['range',f.range==='custom'?`${f.from?dfmt(new Date(f.from+'T12:00').getTime()):'Start'} – ${f.to?dfmt(new Date(f.to+'T12:00').getTime()):'Now'}`:GRANGES.find(x=>x[0]===f.range)[1]]);
-  if(f.player!=='all')out.push(['player',nm(f.player)+(f.persp==='player'?' · their view':'')]);
+  if(f.player!=='all')out.push(['player',nm(f.player)+(!noPersp&&f.persp==='player'?' · their view':'')]);
   if(f.games.length)out.push(['games',f.games.map(g=>g==="Ultimate Texas Hold'em"?'UTH':g).join(', ')]);
   if(f.locs.length)out.push(['locs',f.locs.join(', ')]);
   if(f.days.length)out.push(['days',f.days.slice().sort().map(d=>DAYS[d]).join(', ')]);
@@ -709,8 +730,9 @@ function renderSheet(){
   let root=$('#gf-root');
   if(!root){root=document.createElement('div');root.id='gf-root';document.body.appendChild(root)}
   const d=S.fd;
-  if(d&&S.view!=='graphs')S.fd=null;
-  if(!S.fd||S.view!=='graphs'){root.innerHTML='';document.body.classList.remove('sheet-open');return}
+  const okView=(S.ft||'gf')==='hf'?'history':'graphs';
+  if(d&&S.view!==okView)S.fd=null;
+  if(!S.fd||S.view!==okView){root.innerHTML='';document.body.classList.remove('sheet-open');return}
   const body=root.querySelector('.gf-body'), st=body?body.scrollTop:0;
   const o=gfOptions(), n=gfList(d).length, N=closedSessions().length;
   const ck=(on,label,act,val,extra='')=>`<button class="gf-opt ${on?'on':''}" data-act="${act}" data-v="${esc(String(val))}" role="checkbox" aria-checked="${on}">${extra}<span class="gf-l">${esc(label)}</span><span class="gf-box" aria-hidden="true">${on?'✓':''}</span></button>`;
@@ -728,7 +750,7 @@ function renderSheet(){
       ${sec('Night of the week',d.days.length,[0,1,2,3,4,5,6].map(i=>ck(d.days.includes(i),DAYN[i].slice(0,-1),'gf-day',i)).join(''))}
       ${o.sizes.length>1?sec('Table size',d.sizes.length,o.sizes.map(z=>ck(d.sizes.includes(z),z+' player'+(z===1?'':'s'),'gf-size',z)).join('')):''}
       ${sec('Player',d.player!=='all'?1:'',ck(d.player==='all','Everyone (house total)','gf-player','all',`<span class="av">ALL</span>`)+o.players.map(p=>ck(d.player===p.id,p.name,'gf-player',p.id,av(p.name))).join('')
-        +(d.player!=='all'?`<div class="gf-sub">Show as</div>`+chipset([['house','House view'],['player','Their view']],d.persp,'gf-persp'):''))}
+        +(d.player!=='all'&&(S.ft||'gf')==='gf'?`<div class="gf-sub">Show as</div>`+chipset([['house','House view'],['player','Their view']],d.persp,'gf-persp'):''))}
     </div>
     <div class="gf-foot"><button class="gf-go" data-act="gf-apply" ${n?'':'disabled'}>${n?`Show ${n} of ${N} session${N===1?'':'s'}`:'No sessions match'}</button></div>
   </div>`;
@@ -963,9 +985,19 @@ function viewPlayers(){
 function viewHistory(){
   if(S.editing&&S.sessions[S.editing]&&S.sessions[S.editing].status==='closed')return editor(S.sessions[S.editing],'edit');
   S.editing=null;
-  const list=closedSessions().reverse();
-  if(!list.length)return `<section class="card"><div class="empty">No finished sessions yet.</div></section>`;
-  return `<section class="card" style="padding:10px">${list.map(s=>{const n=houseNet(s);return `<div class="hist" data-act="open" data-id="${s.id}">
+  if(!closedSessions().length)return `<section class="card"><div class="empty">No finished sessions yet.</div></section>`;
+  const chips=gfChips(S.hf,true);
+  return `<section class="card hbar"><div class="hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="h-q" type="search" placeholder="Search sessions" value="${esc(S.hq||'')}" aria-label="Search sessions" autocomplete="off"></div>
+    <button class="gf-btn ${chips.length?'on':''}" data-act="gf-open" data-t="hf" aria-label="Filter${chips.length?`, ${chips.length} on`:''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${chips.length?`<span class="gf-n">${chips.length}</span>`:''}</button></section>
+    ${chips.length?`<div class="gf-chips" style="margin:-4px 0 12px">${chips.map(([k,l])=>`<button class="gf-chip" data-act="gf-clear" data-t="hf" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
+    <div id="hist-list">${histList()}</div>`;
+}
+function histList(){
+  const q=(S.hq||'').trim().toLowerCase();
+  const list=gfList(S.hf).reverse().filter(s=>!q||[s.game,s.location,dfmt(s.startedAt,{month:'long',day:'numeric',year:'numeric'}),...(s.entries||[]).map(e=>S.players[e.pid]?.name||pn(e))].join(' ').toLowerCase().includes(q));
+  if(!list.length)return `<section class="card"><div class="empty">No sessions match.</div></section>`;
+  const tot=list.reduce((a,s)=>a+houseNet(s),0);
+  return `${q||gfChips(S.hf,true).length?`<div class="hcount">${list.length} session${list.length===1?'':'s'} · <b class="${cls(tot)}">${money(tot)}</b></div>`:''}<section class="card" style="padding:10px">${list.map(s=>{const n=houseNet(s);return `<div class="hist" data-act="open" data-id="${s.id}">
     <div class="d"><b>${new Date(s.startedAt).getDate()}</b><small>${dfmt(s.startedAt,{month:'short'})}</small></div>
     <div class="m"><div>${esc(s.game||'Session')}${s.location?` · <span class="muted" style="font-weight:500">${esc(s.location)}</span>`:''}</div>
     <small>${tfmt(s.startedAt)}–${tfmt(s.endedAt)} · ${dur(s.endedAt-s.startedAt)} · ${(s.entries||[]).length} player${(s.entries||[]).length===1?'':'s'}</small></div>
@@ -988,9 +1020,11 @@ document.addEventListener('click',ev=>{
   if(act!=='exp-menu')S.expMenu=false;
   switch(act){
     case 'exp-menu':S.expMenu=!S.expMenu;break;
-    case 'gf-open':S.fd=JSON.parse(JSON.stringify(S.gf));S.fdAnim=true;renderSheet();return;
+    case 'meta-open':S.metaOpen=true;break;
+    case 'meta-close':S.metaOpen=false;break;
+    case 'gf-open':S.ft=b.dataset.t||'gf';S.fd=JSON.parse(JSON.stringify(S[S.ft]));S.fdAnim=true;renderSheet();return;
     case 'gf-cancel':S.fd=null;renderSheet();return;
-    case 'gf-apply':S.gf=S.fd;S.fd=null;break;
+    case 'gf-apply':S[S.ft||'gf']=S.fd;S.fd=null;break;
     case 'gf-dreset':S.fd=GF0();renderSheet();return;
     case 'gf-reset':S.gf=GF0();break;
     case 'gf-range':S.fd.range=b.dataset.v;S.fd.from='';S.fd.to='';renderSheet();return;
@@ -999,7 +1033,7 @@ document.addEventListener('click',ev=>{
     case 'gf-game':case 'gf-loc':case 'gf-day':case 'gf-size':{
       const key={'gf-game':'games','gf-loc':'locs','gf-day':'days','gf-size':'sizes'}[act], v=(act==='gf-day'||act==='gf-size')?+b.dataset.v:b.dataset.v, arr=S.fd[key];
       S.fd[key]=arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];renderSheet();return}
-    case 'gf-clear':{const k=b.dataset.k,f=S.gf;
+    case 'gf-clear':{const k=b.dataset.k,f=S[b.dataset.t||'gf'];
       if(k==='range'){f.range='all';f.from='';f.to=''}else if(k==='player'){f.player='all';f.persp='house'}else f[k]=[];break}
     case 'p-open':{const id=b.dataset.id;if(S.renaming&&S.renaming!==id){S.renaming=null;S.rnDraft=null}S.popen=S.popen===id&&!S.renaming?null:id;if(S.renaming===id){S.renaming=null;S.rnDraft=null;S.popen=null}break}
     case 'p-sort':{const x=b.dataset.k,cur=PSORT.some(y=>y[0]===S.psort)?S.psort:'net';if(x===cur)S.pdir=S.pdir==='asc'?'desc':'asc';else{S.psort=x;S.pdir=x==='net'?'asc':'desc'}break}
@@ -1081,7 +1115,7 @@ document.addEventListener('change',ev=>{
   if(el.dataset.act==='filter'){S.filter=el.value;render();return}
   if((el.dataset.act==='gf-from'||el.dataset.act==='gf-to')&&S.fd){S.fd[el.dataset.act==='gf-from'?'from':'to']=el.value;S.fd.range=(S.fd.from||S.fd.to)?'custom':'all';renderSheet();return}
   if(el.dataset.act==='g2'){S.g2=el.value;try{localStorage.setItem('lonestar.g2',el.value)}catch(e){}render();return}
-  if(el.id==='bk-file'&&el.files&&el.files[0]){const f=el.files[0];f.text().then(t=>{S.bkMsg=importBackup(t);render()});return}
+  if(el.id==='bk-file'&&el.files&&el.files[0]){const f=el.files[0];S.expMenu=false;f.text().then(t=>{S.bkMsg=importBackup(t);render()});return}
   if(el.dataset.gamesel){
     const ctx=el.dataset.gamesel;
     if(ctx==='start')S.draft={loc:$('#f-loc').value,start:$('#f-start').value,game:el.value==='__add'?(S.draft?.game||''):el.value};
@@ -1100,6 +1134,7 @@ document.addEventListener('change',ev=>{
 document.addEventListener('input',ev=>{
   const el=ev.target;
   if(el.id==='add-name'||el.id==='add-amt'){const e=$('#add-err');if(e)e.textContent='';if(el.id==='add-name'){S.dropIx=0;openDrop()}return}
+  if(el.id==='h-q'){S.hq=el.value;const l=$('#hist-list');if(l)l.innerHTML=histList();return}
   if(el.id==='np-name'||el.id==='rn-name'){const e=$(el.id==='np-name'?'#np-err':'#rn-err');if(e)e.textContent='';return}
   if(el.dataset.f){
     const s=curSession(el); if(!s)return; const e=s.entries[+el.dataset.i];
@@ -1114,9 +1149,17 @@ document.addEventListener('keydown',ev=>{
   if(ev.key==='Enter'&&ev.target.id==='np-name'){ev.preventDefault();$('[data-act=p-add]')?.click();return}
   if(ev.target.id==='rn-name'){if(ev.key==='Enter'){ev.preventDefault();$('[data-act=p-rename]')?.click()}else if(ev.key==='Escape'){$('[data-act=p-cancel]')?.click()}return}
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
+(()=>{let sx=0,sy=0,st=0,ok=false;
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length!==1){ok=false;return}
+    ok=!e.target.closest('canvas,input,select,textarea,.gf-root,#gf-root,.drop,.hmenu,.pl-sort,.gf-chips,.chips');sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+  document.addEventListener('touchend',e=>{if(!ok||S.fd)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Date.now()-st>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2)return;
+    const i=VIEWS.findIndex(v=>v[0]===S.view),j=i+(dx<0?1:-1);if(j<0||j>=VIEWS.length)return;
+    S.slide=dx<0?'l':'r';location.hash='#'+VIEWS[j][0]},{passive:true});
+})();
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-25s';
+const BUILD='2026-12-26a';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
