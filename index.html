@@ -556,6 +556,7 @@ const cloud=(()=>{
     }catch(e){st.state='error';st.err=navigator.onLine===false?'Offline — will sync when you’re back online.':'Sync problem: '+e.message}
     finally{busy=false;cloudUI();if(again){again=false;soon(800)}}
   }
+  async function syncNow(){clearTimeout(timer);for(let i=0;i<40&&busy;i++)await new Promise(r=>setTimeout(r,250));await sync();return st.state==='idle'}
   async function sendCode(email){await api('/auth/v1/otp',{method:'POST',body:JSON.stringify({email,create_user:true})})}
   async function verify(email,token){
     const a=await api('/auth/v1/verify',{method:'POST',body:JSON.stringify({type:'email',email,token})});
@@ -578,7 +579,7 @@ const cloud=(()=>{
     window.addEventListener('online',()=>{if(auth)soon(300)});
     setInterval(()=>{if(!document.hidden&&auth)sync()},60000);
   }
-  return {on,mark,sync,soon,sendCode,verify,signOut,setUsername,get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
+  return {on,mark,sync,syncNow,soon,sendCode,verify,signOut,setUsername,get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
 })();
 function persistLocal(){
   try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,players:S.players,sessions:S.sessions,games:S.games||null}));S.localOK=true}
@@ -751,6 +752,12 @@ async function acctVerify(){
   a.busy=true;a.err='';renderAcct();
   try{await cloud.verify(a.email,code);S.msg=null;S.bkMsg='Signed in. Your sessions are now synced.';if(cloud.username){S.acct=null}else{a.step='name';a.busy=false;a.err=''}renderAcct();render()}
   catch(e){a.busy=false;a.err=/expired|invalid/i.test(e.message)?'That code didn’t work or has expired. Check it, or go back and send a new one.':'Couldn’t sign in: '+e.message;renderAcct()}
+}
+function afterSessionSaved(){
+  if(!cloud.on())return;
+  if(cloud.signedIn){S.bkMsg='Session saved. Syncing…';setTimeout(async()=>{const ok=await cloud.syncNow();S.bkMsg=ok?'Session saved and synced to your account.':'Session saved on this phone. It’ll sync when you’re back online.';softRender()},80);return}
+  let last=0;try{last=+localStorage.getItem('lonestar.nudge')||0}catch(e){}
+  if(Date.now()-last>864e5){S.bkMsg='Session saved on this phone. Sign in from the ⋯ menu to back it up online.';try{localStorage.setItem('lonestar.nudge',Date.now())}catch(e){}}
 }
 async function acctSaveName(){
   const a=S.acct, el=$('#acct-name'), name=(el?el.value:'').trim().replace(/^@/,'');
@@ -1391,12 +1398,12 @@ document.addEventListener('click',ev=>{
     case 'end':{
       const t=fromLocalInput($('#f-end').value)||Date.now();
       if(t<=s.startedAt){S.msg='End time has to be after the start time.';break}
-      s.status='closed';s.endedAt=t;save('sessions',s,0);S.ending=false;location.hash='#stats';break}
+      s.status='closed';s.endedAt=t;save('sessions',s,0);S.ending=false;location.hash='#stats';afterSessionSaved();break}
     case 'ask':if(S.renaming&&$('#rn-name'))S.rnDraft=$('#rn-name').value;S.confirm=b.dataset.k;break;
     case 'discard':remove('sessions',s.id);S.ending=false;S.confirm=null;break;
     case 'del':remove('sessions',s.id);S.editing=null;S.confirm=null;break;
     case 'open':S.editing=b.dataset.id;window.scrollTo(0,0);break;
-    case 'back':S.editing=null;break;
+    case 'back':S.editing=null;if(cloud.on()&&cloud.signedIn)cloud.soon(100);break;
     case 'range':S.range=b.dataset.k;break;
     case 'persp':S.persp=b.dataset.k;break;
     default:return;
