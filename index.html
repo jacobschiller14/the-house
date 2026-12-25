@@ -312,16 +312,17 @@ td.n,th.n{text-align:right;font-family:var(--display)}
 .plrow .m{flex:1;min-width:0}
 .plrow .m div{font-weight:600}
 .plrow .m small{color:var(--muted);font-size:12.5px}
-.start{display:flex;flex-direction:column;gap:20px;min-height:calc(100dvh - var(--hh,90px) - var(--nh,72px) - 30px);padding-top:12px}
+.start{display:flex;flex-direction:column;gap:20px;min-height:calc(100lvh - var(--hh,90px) - var(--nh,72px) - 30px);padding-top:12px}
 html{min-height:100%;background:var(--bg)}
-body{min-height:100vh;min-height:100dvh}
-body.homefit{overflow:hidden;height:100dvh}
-body.homefit main{height:calc(100dvh - var(--hh,90px) - var(--nh,72px));padding-bottom:0;overflow:hidden;box-sizing:border-box}
-body.homefit .start{height:100%;min-height:0;gap:clamp(10px,2dvh,20px);padding-top:clamp(0px,1dvh,12px);padding-bottom:clamp(8px,2dvh,18px);box-sizing:border-box}
+body{min-height:100vh;min-height:100lvh}
+body.homefit{overflow:hidden;height:100vh;height:100lvh}
+body.homefit main{height:calc(100vh - var(--hh,90px) - var(--nh,72px));height:calc(100lvh - var(--hh,90px) - var(--nh,72px));padding-bottom:0;overflow:hidden;box-sizing:border-box}
+body.homefit .start{height:100%;min-height:0;gap:clamp(10px,2lvh,20px);padding-top:clamp(0px,1lvh,12px);padding-bottom:clamp(8px,2lvh,18px);box-sizing:border-box}
 body.homefit .st-go{min-height:0;padding:0}
-body.homefit .go{width:clamp(150px,26dvh,220px);height:clamp(150px,26dvh,220px)}
-body.homefit .st-title{font-size:clamp(38px,6dvh,52px)}
-body.homefit .go-t{font-size:clamp(20px,3.1dvh,26px)}
+body.homefit .go{width:clamp(150px,26lvh,220px);height:clamp(150px,26lvh,220px)}
+@media (display-mode: standalone){nav{bottom:auto;top:calc(100lvh - var(--nh,72px))}#sky{bottom:auto;height:100lvh}}
+body.homefit .st-title{font-size:clamp(38px,6lvh,52px)}
+body.homefit .go-t{font-size:clamp(20px,3.1lvh,26px)}
 .st-title{font-family:var(--display);font-size:52px;font-weight:300;letter-spacing:-.045em;line-height:1;margin:6px 0 0}
 .pills{display:flex;gap:8px;flex-wrap:wrap}
 .pill{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:11px 18px;font-size:14px;font-weight:500;min-height:44px;cursor:pointer}
@@ -1223,7 +1224,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-26g';
+const BUILD='2026-12-26h';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
