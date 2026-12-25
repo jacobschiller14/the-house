@@ -320,7 +320,11 @@ body.homefit main{height:calc(100vh - var(--hh,90px) - var(--nh,72px));height:ca
 body.homefit .start{height:100%;min-height:0;gap:clamp(10px,2lvh,20px);padding-top:clamp(0px,1lvh,12px);padding-bottom:clamp(8px,2lvh,18px);box-sizing:border-box}
 body.homefit .st-go{min-height:0;padding:0}
 body.homefit .go{width:clamp(150px,26lvh,220px);height:clamp(150px,26lvh,220px)}
-@media (display-mode: standalone){nav{bottom:auto;top:calc(100lvh - var(--nh,72px))}#sky{bottom:auto;height:100lvh}}
+html.sa nav{bottom:auto;top:calc(var(--fullh) - var(--nh,72px))}
+html.sa #sky{bottom:auto;height:var(--fullh)}
+html.sa body{min-height:var(--fullh)}
+html.sa body.homefit{height:var(--fullh)}
+html.sa body.homefit main{height:calc(var(--fullh) - var(--hh,90px) - var(--nh,72px))}
 body.homefit .st-title{font-size:clamp(38px,6lvh,52px)}
 body.homefit .go-t{font-size:clamp(20px,3.1lvh,26px)}
 .st-title{font-family:var(--display);font-size:52px;font-weight:300;letter-spacing:-.045em;line-height:1;margin:6px 0 0}
@@ -566,8 +570,11 @@ function space(on){
     next();
   }
 }
-function fitVars(){const hd=document.querySelector('header'),nv=$('#nav');if(hd)document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');if(nv)document.documentElement.style.setProperty('--nh',nv.offsetHeight+'px')}
-window.addEventListener('resize',fitVars);
+function fitVars(){
+  const root=document.documentElement, sa=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  root.classList.toggle('sa',sa);
+  if(sa){const a=screen.width,b=screen.height,full=innerWidth>innerHeight?Math.min(a,b):Math.max(a,b);root.style.setProperty('--fullh',Math.max(full,innerHeight)+'px')}const hd=document.querySelector('header'),nv=$('#nav');if(hd)document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');if(nv)document.documentElement.style.setProperty('--nh',nv.offsetHeight+'px')}
+window.addEventListener('resize',fitVars);window.addEventListener('orientationchange',()=>setTimeout(fitVars,300));
 function renderHeader(){
   const el=$('#hact');if(!el)return;
   el.innerHTML=`<button class="hbtn hdots" data-act="exp-menu" aria-label="Backup and export" aria-expanded="${S.expMenu?'true':'false'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`+
@@ -1224,7 +1231,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-26h';
+const BUILD='2026-12-26i';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
