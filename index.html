@@ -80,6 +80,10 @@ label.hbtn{flex-direction:row;margin:0}
 .acct-body input{width:100%;font-size:17px;margin-bottom:6px}
 .acct-code{text-align:center;letter-spacing:.4em;font-family:var(--display);font-size:26px!important;font-weight:600}
 .acct-body .gf-go{margin-top:12px}
+.acct-at{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line2);border-radius:14px;padding:0 14px}
+.acct-at:focus-within{border-color:var(--accent)}
+.acct-at span{color:var(--muted);font-size:17px;font-weight:600}
+.acct-at input{border:0!important;background:transparent!important;padding:12px 0;margin:0;outline:none;box-shadow:none;flex:1;min-width:0}
 .acct-alt{display:block;margin:12px auto 0}
 .hsep{height:1px;background:var(--line2);margin:4px 6px}
 .hmenu button{background:none;border:0;color:var(--text);text-align:left;padding:10px 12px;border-radius:9px;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer}
@@ -496,7 +500,7 @@ const cloud=(()=>{
     if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status));e.status=r.status;throw e}
     return j;
   }
-  function setAuth(a){auth=a?{access_token:a.access_token,refresh_token:a.refresh_token,exp:Date.now()+((a.expires_in||3600)-60)*1000,email:a.user?.email||auth?.email||''}:null;if(auth)wr(AK,auth);else{try{localStorage.removeItem(AK)}catch(e){}}}
+  function setAuth(a){auth=a?{access_token:a.access_token,refresh_token:a.refresh_token,exp:Date.now()+((a.expires_in||3600)-60)*1000,email:a.user?.email||auth?.email||'',username:a.user?.user_metadata?.username??auth?.username??''}:null;if(auth)wr(AK,auth);else{try{localStorage.removeItem(AK)}catch(e){}}}
   async function fresh(){
     if(!auth)return false;
     if(Date.now()<auth.exp)return true;
@@ -559,6 +563,11 @@ const cloud=(()=>{
     markAll(); // first sign-in on this phone: upload everything already here
     await sync();
   }
+  async function setUsername(name){
+    await fresh();
+    const u=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({data:{username:name}})});
+    auth.username=u?.user_metadata?.username??name;wr(AK,auth);cloudUI();
+  }
   function signOut(){
     const a=auth;setAuth(null);st.state='out';
     if(a)fetch(CLOUD_CFG.url.replace(/\/$/,'')+'/auth/v1/logout',{method:'POST',headers:{apikey:CLOUD_CFG.key,Authorization:'Bearer '+a.access_token}}).catch(()=>{});
@@ -569,7 +578,7 @@ const cloud=(()=>{
     window.addEventListener('online',()=>{if(auth)soon(300)});
     setInterval(()=>{if(!document.hidden&&auth)sync()},60000);
   }
-  return {on,mark,sync,soon,sendCode,verify,signOut,get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
+  return {on,mark,sync,soon,sendCode,verify,signOut,setUsername,get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
 })();
 function persistLocal(){
   try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,players:S.players,sessions:S.sessions,games:S.games||null}));S.localOK=true}
@@ -694,8 +703,8 @@ function acctMenu(){
   if(!cloud.on())return '';
   if(!cloud.signedIn)return `<button role="menuitem" data-act="acct-open">${IC_CLOUD}<span>Sign in to sync<small>Back up online and use any device</small></span></button><div class="hsep"></div>`;
   const s=cloud.st, line=s.state==='syncing'?'Syncing…':s.state==='error'?esc(s.err):`Synced ${ago(s.last)}`;
-  return `<div class="hacct">${IC_CLOUD}<span><b>${esc(cloud.email)}</b><small class="${s.state==='error'?'neg':''}">${line}</small></span></div>
-    <div class="hrow"><button class="btn sm" data-act="acct-sync">Sync now</button><button class="btn sm ghost" data-act="acct-out">${S.confirm==='acct-out'?'Tap again to sign out':'Sign out'}</button></div><div class="hsep"></div>`;
+  return `<div class="hacct">${IC_CLOUD}<span><b>${cloud.username?'@'+esc(cloud.username):'Signed in'}</b><small class="${s.state==='error'?'neg':''}">${line}</small></span></div>
+    <div class="hrow"><button class="btn sm" data-act="acct-name">${cloud.username?'Edit username':'Pick username'}</button><button class="btn sm" data-act="acct-sync">Sync now</button></div><div class="hrow"><button class="btn sm ghost" data-act="acct-out">${S.confirm==='acct-out'?'Tap again to sign out':'Sign out'}</button></div><div class="hsep"></div>`;
 }
 function renderAcct(){
   let root=$('#acct-root');
@@ -706,9 +715,15 @@ function renderAcct(){
   root.innerHTML=`<div class="gf-scrim${an}" data-act="acct-close"></div>
   <div class="gf-sheet acct${an}" role="dialog" aria-modal="true" aria-label="Sign in">
     <div class="gf-grab"></div>
-    <div class="gf-head"><button class="gf-x" data-act="acct-close" aria-label="Close">×</button><b>${a.step==='code'?'Enter your code':'Sign in to sync'}</b><span style="min-width:44px"></span></div>
+    <div class="gf-head"><button class="gf-x" data-act="acct-close" aria-label="Close">×</button><b>${a.step==='code'?'Enter your code':a.step==='name'?(a.edit?'Edit username':'Pick a username'):'Sign in to sync'}</b><span style="min-width:44px"></span></div>
     <div class="gf-body acct-body">
-      ${a.step==='code'?`<p class="hint" style="margin:0 0 14px">We emailed a 6-digit code to <b>${esc(a.email)}</b>. It can take a minute, so check spam too.</p>
+      ${a.step==='name'?`<p class="hint" style="margin:0 0 14px">This is what shows in the app instead of your email. You can change it anytime from the ⋯ menu.</p>
+        <div class="acct-at"><span>@</span><input id="acct-name" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="username" aria-label="Username" value="${esc(a.name??cloud.username??'')}"></div>
+        <div class="hint" style="margin:6px 0 0;font-size:12px">3–20 characters: letters, numbers, dots or underscores.</div>
+        <div id="acct-err" class="err">${esc(a.err||'')}</div>
+        <button class="gf-go" data-act="acct-save-name" ${a.busy?'disabled':''}>${a.busy?'Saving…':a.edit?'Save':'Continue'}</button>
+        ${a.edit?'':`<button class="linkbtn acct-alt" data-act="acct-close">Skip for now</button>`}`
+      :a.step==='code'?`<p class="hint" style="margin:0 0 14px">We emailed a 6-digit code to <b>${esc(a.email)}</b>. It can take a minute, so check spam too.</p>
         <input id="acct-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" aria-label="6-digit code" class="acct-code" value="${esc(a.code||'')}">
         <div id="acct-err" class="err">${esc(a.err||'')}</div>
         <button class="gf-go" data-act="acct-verify" ${a.busy?'disabled':''}>${a.busy?'Checking…':'Sign in'}</button>
@@ -720,7 +735,7 @@ function renderAcct(){
     </div>
   </div>`;
   document.body.classList.add('sheet-open');
-  const f=root.querySelector('#acct-code')||root.querySelector('#acct-email');if(f&&!a.busy)setTimeout(()=>f.focus(),60);
+  const f=root.querySelector('#acct-code')||root.querySelector('#acct-name')||root.querySelector('#acct-email');if(f&&!a.busy)setTimeout(()=>f.focus(),60);
 }
 async function acctSend(){
   const a=S.acct, el=$('#acct-email'), email=(el?el.value:a.email||'').trim();
@@ -734,8 +749,16 @@ async function acctVerify(){
   a.code=code;
   if(code.length<6){a.err='Enter the 6-digit code from the email.';renderAcct();return}
   a.busy=true;a.err='';renderAcct();
-  try{await cloud.verify(a.email,code);S.acct=null;S.msg=null;S.bkMsg=`Signed in. Your sessions are synced to ${a.email}.`;renderAcct();render()}
+  try{await cloud.verify(a.email,code);S.msg=null;S.bkMsg='Signed in. Your sessions are now synced.';if(cloud.username){S.acct=null}else{a.step='name';a.busy=false;a.err=''}renderAcct();render()}
   catch(e){a.busy=false;a.err=/expired|invalid/i.test(e.message)?'That code didn’t work or has expired. Check it, or go back and send a new one.':'Couldn’t sign in: '+e.message;renderAcct()}
+}
+async function acctSaveName(){
+  const a=S.acct, el=$('#acct-name'), name=(el?el.value:'').trim().replace(/^@/,'');
+  a.name=name;
+  if(!/^[A-Za-z0-9._]{3,20}$/.test(name)){a.err='Use 3–20 letters, numbers, dots or underscores.';renderAcct();return}
+  a.busy=true;a.err='';renderAcct();
+  try{await cloud.setUsername(name);S.acct=null;S.bkMsg=`You're @${name}.`;renderAcct();render()}
+  catch(e){a.busy=false;a.err='Couldn’t save it: '+e.message;renderAcct()}
 }
 function renderHeader(){
   const el=$('#hact');if(!el)return;
@@ -982,7 +1005,7 @@ function gfDateCommit(el){
   if(v===(S.fd.range==='custom'?S.fd[k]:''))return;
   S.fd[k]=v;S.fd.range=(S.fd.from||S.fd.to)?'custom':'all';renderSheet();
 }
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='acct-email'){e.preventDefault();acctSend()}else if(e.target.id==='acct-code'){e.preventDefault();acctVerify()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='acct-email'){e.preventDefault();acctSend()}else if(e.target.id==='acct-code'){e.preventDefault();acctVerify()}else if(e.target.id==='acct-name'){e.preventDefault();acctSaveName()}});
 document.addEventListener('focusin',e=>{const el=e.target;if(el.matches&&el.matches('[data-act=gf-from],[data-act=gf-to]'))gfDateFocus(el)});
 document.addEventListener('focusout',e=>{const el=e.target;if(el.matches&&el.matches('[data-act=gf-from],[data-act=gf-to]')){if(!el._picked&&el._wasEmpty)el.value='';gfDateCommit(el)}});
 function renderSheet(){
@@ -1283,6 +1306,8 @@ document.addEventListener('click',ev=>{
     case 'acct-close':S.acct=null;renderAcct();return;
     case 'acct-back':S.acct.step='email';S.acct.err='';S.acct.code='';renderAcct();return;
     case 'acct-send':acctSend();return;
+    case 'acct-name':S.expMenu=false;S.acct={step:'name',edit:true,name:cloud.username,anim:true};renderHeader();renderAcct();return;
+    case 'acct-save-name':acctSaveName();return;
     case 'acct-verify':acctVerify();return;
     case 'acct-sync':S.expMenu=true;cloud.sync();break;
     case 'acct-out':if(S.confirm!=='acct-out'){S.confirm='acct-out';S.expMenu=true;break}S.confirm=null;cloud.signOut();S.expMenu=false;S.bkMsg='Signed out. Your sessions are still on this phone.';break;
