@@ -484,7 +484,7 @@ function remove(col,id){
 const LS_KEY='thehouse.v1';
 
 /* ---------- cloud: accounts (email code) + sync to Supabase. Local-first: the phone copy is always written first. ---------- */
-const CLOUD_CFG=window.LONESTAR_CLOUD||{url:'',key:''};
+const CLOUD_CFG=window.LONESTAR_CLOUD||{url:'https://rwpxwudwmfqnmlhkaoav.supabase.co',key:'sb_publishable_MwQyLkReoxJxlne1-KPCVg_-WbrS_yU'};
 function cloudUI(){if(S.expMenu)renderHeader()}
 const cloud=(()=>{
   const AK='lonestar.auth',OK='lonestar.outbox',PK='lonestar.pulled';
