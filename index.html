@@ -85,6 +85,18 @@ label.hbtn{flex-direction:row;margin:0}
 .acct-at span{color:var(--muted);font-size:17px;font-weight:600}
 .acct-at input{border:0!important;background:transparent!important;padding:12px 0;margin:0;outline:none;box-shadow:none;flex:1;min-width:0}
 .acct-alt{display:block;margin:12px auto 0}
+.role-opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line2);border-radius:16px;padding:16px;margin:0 0 10px;color:var(--text);font:inherit;cursor:pointer}
+.role-opt:active{border-color:var(--accent)}
+.role-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(240,163,95,.14);color:var(--accent)}
+.role-ic svg{width:22px;height:22px}
+.role-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.role-m b{font-size:17px;font-weight:600}
+.role-m small{color:var(--muted);font-size:13px;line-height:1.35}
+.role-opt .chev{transform:rotate(-90deg);width:18px;height:18px;color:var(--muted);flex:none}
+.rtag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--accent);background:rgba(240,163,95,.14);border-radius:6px;padding:1px 6px}
+.hostchip{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:10px 12px}
+.hostchip .m{flex:1;min-width:0}
+.hostchip .m small{display:block;color:var(--muted);font-size:12px}
 .hsep{height:1px;background:var(--line2);margin:4px 6px}
 .hmenu button{background:none;border:0;color:var(--text);text-align:left;padding:10px 12px;border-radius:9px;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer}
 .hmenu button:hover{background:var(--line2)}
@@ -198,6 +210,8 @@ input[type=datetime-local]{color-scheme:light dark}
 .pnet small{font-family:Inter,sans-serif;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0}
 .pnet .inplay{font-family:Inter,sans-serif;font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);border-radius:999px;padding:3px 9px}
 .add.top{margin-top:8px;padding-top:0;border-top:0;margin-bottom:4px}
+.add.host,.add.host{grid-template-columns:1fr auto!important}.add.host .btn{grid-column:auto!important}
+.sum.three{grid-template-columns:repeat(3,1fr)!important}
 .metaline{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--muted);font-family:inherit;font-size:13px;text-align:left;cursor:pointer}
 .metaline span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .metaline b{color:var(--accent);font-weight:600;flex:none}
@@ -449,7 +463,17 @@ function spark(vals,h=64){
 const cumul=list=>{let r=0;return [0,...list.map(s=>r+=houseNet(s))]};
 
 const pNet=e=>(e.cashOut===null||e.cashOut===undefined||e.cashOut==='')?null:num(e.cashOut)-num(e.buyIn);
-const houseNet=s=>(s.entries||[]).reduce((a,e)=>{const n=pNet(e);return n===null?a:a-n},0);
+const isPlay=s=>s&&s.role==='play';
+const myNet=s=>(s.cashOut===null||s.cashOut===undefined||s.cashOut==='')?0:num(s.cashOut)-num(s.buyIn);
+/* your net for a session: hosting = minus what the players won; playing = your cash-out minus your buy-ins */
+const houseNet=s=>isPlay(s)?myNet(s):(s.entries||[]).reduce((a,e)=>{const n=pNet(e);return n===null?a:a-n},0);
+/* people in a session for player stats. When you play, the host counts as one: their net vs you is minus yours */
+function pEntries(s){
+  if(!isPlay(s))return s.entries||[];
+  if(!s.hostPid)return [];
+  const done=!(s.cashOut===null||s.cashOut===undefined||s.cashOut==='');
+  return [{pid:s.hostPid,name:s.hostName,buyIn:0,cashOut:done?-myNet(s):null,host:true}];
+}
 const openSession=()=>Object.values(S.sessions).find(s=>s.status==='open');
 const closedSessions=()=>Object.values(S.sessions).filter(s=>s.status==='closed'&&s.endedAt).sort((a,b)=>a.startedAt-b.startedAt);
 function inRange(list){
@@ -595,9 +619,11 @@ function loadLocal(){
 function backupObj(){return {app:'the-house',v:1,exportedAt:new Date().toISOString(),players:Object.values(S.players),sessions:Object.values(S.sessions),games:gamesList()}}
 function csvText(){
   const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const rows=[['date','start','end','hours','game','location','status','player','buy_in','cash_out','player_net','house_net_from_player']];
-  Object.values(S.sessions).sort((a,b)=>a.startedAt-b.startedAt).forEach(s=>(s.entries||[]).forEach(e=>{const n=pNet(e);
-    rows.push([new Date(s.startedAt).toISOString().slice(0,10),new Date(s.startedAt).toISOString(),s.endedAt?new Date(s.endedAt).toISOString():'',s.endedAt?((s.endedAt-s.startedAt)/36e5).toFixed(2):'',s.game||'',s.location||'',s.status,pn(e),num(e.buyIn),e.cashOut??'',n??'',n===null?'':-n])}));
+  const rows=[['date','start','end','hours','game','location','status','role','host','player','buy_in','cash_out','player_net','your_net']];
+  Object.values(S.sessions).sort((a,b)=>a.startedAt-b.startedAt).forEach(s=>{
+    const base=[new Date(s.startedAt).toISOString().slice(0,10),new Date(s.startedAt).toISOString(),s.endedAt?new Date(s.endedAt).toISOString():'',s.endedAt?((s.endedAt-s.startedAt)/36e5).toFixed(2):'',s.game||'',s.location||'',s.status];
+    if(isPlay(s)){const done=!(s.cashOut===null||s.cashOut===undefined||s.cashOut==='');rows.push([...base,'playing',s.hostPid?(S.players[s.hostPid]?.name||s.hostName||''):'','You',num(s.buyIn),s.cashOut??'',done?myNet(s):'',done?myNet(s):'']);return}
+    (s.entries||[]).forEach(e=>{const n=pNet(e);rows.push([...base,'hosting','You',pn(e),num(e.buyIn),e.cashOut??'',n??'',n===null?'':-n])})});
   return rows.map(r=>r.map(q).join(',')).join('\n');
 }
 async function download(name,text,type){
@@ -738,6 +764,25 @@ function renderAcct(){
   document.body.classList.add('sheet-open');
   const f=root.querySelector('#acct-code')||root.querySelector('#acct-name')||root.querySelector('#acct-email');if(f&&!a.busy)setTimeout(()=>f.focus(),60);
 }
+function renderRole(){
+  let root=$('#role-root');
+  if(!root){root=document.createElement('div');root.id='role-root';document.body.appendChild(root)}
+  const r=S.roleAsk;
+  if(!r){root.innerHTML='';if(!S.fd&&!S.acct)document.body.classList.remove('sheet-open');return}
+  const an=r.anim?' anim':'';r.anim=false;
+  const opt=(k,t,d,ic)=>`<button class="role-opt" data-act="role-pick" data-r="${k}"><span class="role-ic" aria-hidden="true">${ic}</span><span class="role-m"><b>${t}</b><small>${d}</small></span>${IC_CHEV}</button>`;
+  root.innerHTML=`<div class="gf-scrim${an}" data-act="role-close"></div>
+  <div class="gf-sheet acct${an}" role="dialog" aria-modal="true" aria-label="Hosting or playing">
+    <div class="gf-grab"></div>
+    <div class="gf-head"><button class="gf-x" data-act="role-close" aria-label="Close">×</button><b>${r.st?'Log a past night':'Start session'}</b><span style="min-width:44px"></span></div>
+    <div class="gf-body acct-body">
+      <p class="hint" style="margin:0 0 14px">${esc(r.g||'')}${r.st?' · '+dfmt(r.st,{weekday:'short',month:'short',day:'numeric'}):''}. Are you hosting or playing?</p>
+      ${opt('host','Hosting','You’re the house. Track every player’s buy-ins and cash-outs.','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>')}
+      ${opt('play','Playing','You’re at someone else’s table. Track just your own buy-in and cash-out.','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>')}
+    </div>
+  </div>`;
+  document.body.classList.add('sheet-open');
+}
 async function acctSend(){
   const a=S.acct, el=$('#acct-email'), email=(el?el.value:a.email||'').trim();
   if(!/^\S+@\S+\.\S+$/.test(email)){a.err='Enter a valid email.';renderAcct();return}
@@ -824,7 +869,7 @@ function viewSession(){
 }
 
 function editor(s,mode){
-  const live=mode==='live', E=s.entries||[];
+  const live=mode==='live', E=s.entries||[], play=isPlay(s);
   const rows=E.map((e,i)=>`<div class="prow">
       <div class="pname">${av(pn(e))}<span class="n">${esc(pn(e))}</span><span class="pnet" id="net-${i}"></span><button class="x" title="Remove" aria-label="Remove ${esc(pn(e))}" data-act="rm" data-i="${i}">×</button></div>
       <div class="pf"><span class="lab">Buy-in</span><div class="in"><input inputmode="decimal" aria-label="Buy-in for ${esc(pn(e))}" data-f="buyIn" data-i="${i}" value="${esc(e.buyIn)}"></div>
@@ -837,7 +882,7 @@ function editor(s,mode){
   ${live?'':`<button class="btn ghost sm" data-act="back" style="margin-bottom:12px">← All sessions</button>`}
   <section class="card">
     <div class="row between">
-      <div><div class="eyebrow">${live?'<span class="dot"></span> Live session':'Editing session'}</div>
+      <div><div class="eyebrow">${live?'<span class="dot"></span> Live session':'Editing session'}${play?' · Playing':''}</div>
       <div class="timer mono" id="timer"></div></div>
       <div class="muted" style="font-size:13px;text-align:right">${live?'Started '+tfmt(s.startedAt):dfmt(s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</div>
     </div>
@@ -848,14 +893,18 @@ function editor(s,mode){
       <label>Start time<input type="datetime-local" data-meta="startedAt" value="${toLocalInput(s.startedAt)}"></label>
       ${live?'':`<label>End time<input type="datetime-local" data-meta="endedAt" value="${toLocalInput(s.endedAt)}"></label>`}
     </div>${live&&S.metaOpen?`<div style="margin-top:10px"><button class="btn sm ghost" data-act="meta-close">Done</button></div>`:''}${addGameRow(s.id)}
-    <div class="sum">
+    ${play?`<div class="sum three">
+      <div><small>Your buy-ins</small><b id="sum-in"></b></div>
+      <div><small>Cashed out</small><b id="sum-out"></b></div>
+      <div><small>Your net</small><b id="sum-net"></b></div>
+    </div>`:`<div class="sum">
       <div><small>Total buy-ins</small><b id="sum-in"></b></div>
       <div><small>Cashed out</small><b id="sum-out"></b></div>
       <div><small>Still in play</small><b id="sum-play"></b></div>
       <div><small>House net${live?' (settled)':''}</small><b id="sum-net"></b></div>
-    </div>
+    </div>`}
   </section>
-  <section class="card">
+  ${play?playCards(s):`<section class="card">
     <h3>Players <span class="count">${E.length}</span></h3>
     <div class="add top">
       <div class="combo"><input id="add-name" placeholder="Player name" aria-label="Player name" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="pl-drop"><div id="pl-drop" class="drop" role="listbox" hidden></div></div>
@@ -864,14 +913,37 @@ function editor(s,mode){
     </div>
     <div id="add-err" class="err"></div>
     ${E.length?rows:`<div class="muted" style="padding:10px 0 4px">No players yet. Add the first one above.</div>`}
-  </section>
+  </section>`}
   ${live?(S.ending?endPanel(s):`<section class="card"><div class="row between">
       <button class="btn primary" data-act="end-start" style="flex:1;padding:14px">End session</button>
       ${conf('discard','Discard','Tap again to discard')}</div></section>`)
     :`<section class="card"><div class="row between"><span class="muted" style="font-size:13px">Changes save automatically.</span>${conf('del','Delete session','Tap again to delete')}</div></section>`}
   </div>`;
 }
+function playCards(s){
+  const hp=s.hostPid&&S.players[s.hostPid], hn=hp?hp.name:s.hostName;
+  const host=s.hostPid?`<div class="hostchip">${av(hn)}<div class="m"><b>${esc(hn)}</b><small>Your result counts in their player stats</small></div><button class="x" style="opacity:1" aria-label="Remove host" data-act="host-clear">×</button></div>`
+    :`<div class="add top host">
+      <div class="combo"><input id="add-name" placeholder="Host’s name" aria-label="Who’s hosting" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="pl-drop"><div id="pl-drop" class="drop" role="listbox" hidden></div></div>
+      <button class="btn" data-act="add">Set host</button></div><div id="add-err" class="err"></div>`;
+  return `<section class="card"><h3>Who’s hosting <span class="count" style="background:none;color:var(--muted);font-weight:500">optional</span></h3>${host}</section>
+  <section class="card"><h3>Your result</h3>
+    <div class="prow" style="border:0;padding-top:0">
+      <div class="pname">${av('You')}<span class="n">You</span><span class="pnet" id="net-me"></span></div>
+      <div class="pf"><span class="lab">Buy-in</span><div class="in"><input inputmode="decimal" aria-label="Your buy-in" data-pf="buyIn" value="${esc(s.buyIn??'')}"></div>
+        <div class="quick">${[20,50,100].map(a=>`<button class="btn sm" data-act="me-rebuy" data-amt="${a}">+${a}</button>`).join('')}</div></div>
+      <div class="pf"><span class="lab">Cash-out</span><div class="in"><input inputmode="decimal" aria-label="Your cash-out" data-pf="cashOut" placeholder="still playing" value="${s.cashOut===null||s.cashOut===undefined?'':esc(s.cashOut)}"></div>
+        <div class="quick"><button class="btn sm" data-act="me-bust">Busted ($0)</button></div></div>
+    </div></section>`;
+}
 function endPanel(s){
+  if(isPlay(s)){const miss=s.cashOut===null||s.cashOut===undefined||s.cashOut==='';
+    return `<section class="card endpanel"><h3>Close out the night</h3>
+    <div class="grid"><label>End time<input type="datetime-local" id="f-end" value="${toLocalInput(Date.now())}"></label></div>
+    ${miss?`<p class="warn">Enter your cash-out. Use “Busted ($0)” if you lost it all.</p>`:''}
+    <p class="hint">Your final net: <b class="mono ${cls(houseNet(s))}">${money(houseNet(s))}</b></p>
+    <div class="row" style="margin-top:14px"><button class="btn primary" data-act="end" ${miss?'disabled':''} style="flex:1">Close session</button>
+    <button class="btn ghost" data-act="end-cancel">Keep playing</button></div></section>`}
   const missing=(s.entries||[]).filter(e=>pNet(e)===null).map(pn);
   return `<section class="card endpanel"><h3>Close out the night</h3>
     <div class="grid"><label>End time<input type="datetime-local" id="f-end" value="${toLocalInput(Date.now())}"></label></div>
@@ -884,6 +956,12 @@ function endPanel(s){
 function refreshNumbers(){
   const root=$('[data-sid]'); if(!root)return;
   const s=S.sessions[root.dataset.sid]; if(!s)return;
+  if(isPlay(s)){
+    const done=!(s.cashOut===null||s.cashOut===undefined||s.cashOut===''), n=myNet(s);
+    const set=(id,v,c)=>{const el=$(id);if(el){el.textContent=v;el.className=c||''}};
+    set('#sum-in',money(num(s.buyIn),false));set('#sum-out',done?money(num(s.cashOut),false):'—');set('#sum-net',done?money(n):'In play',done?cls(n):'');
+    const el=$('#net-me');if(el)el.innerHTML=done?`<b class="${cls(n)}">${money(n)}</b><small>${n>0?'up':n<0?'down':'even'}</small>`:`<span class="inplay">In for ${money(num(s.buyIn),false)}</span>`;
+    return}
   let tin=0,tout=0,play=0;
   (s.entries||[]).forEach((e,i)=>{
     const n=pNet(e); tin+=num(e.buyIn);
@@ -908,7 +986,7 @@ function playerOptions(){
   const ps=Object.values(S.players).sort((a,b)=>a.name.localeCompare(b.name));
   return `<option value="all">All players (house total)</option>`+ps.map(p=>`<option value="${p.id}" ${S.filter===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
 }
-function GF0(){return {range:'all',from:'',to:'',games:[],locs:[],days:[],sizes:[],player:'all',persp:'house'}}
+function GF0(){return {range:'all',from:'',to:'',games:[],locs:[],days:[],sizes:[],roles:[],player:'all',persp:'house'}}
 const GRANGES=[['all','All time'],['ytd','This year'],['1y','1 year'],['6m','6 months'],['3m','3 months'],['1m','1 month']];
 function gfRange(f){
   const now=Date.now(),day=864e5;
@@ -922,14 +1000,15 @@ function gfList(f){
     &&(!f.games.length||f.games.includes(s.game||''))
     &&(!f.locs.length||f.locs.includes((s.location||'').trim()))
     &&(!f.days.length||f.days.includes(new Date(s.startedAt).getDay()))
-    &&(!f.sizes.length||f.sizes.includes((s.entries||[]).length))
-    &&(f.player==='all'||(s.entries||[]).some(e=>e.pid===f.player&&pNet(e)!==null)));
+    &&(!f.sizes.length||(!isPlay(s)&&f.sizes.includes((s.entries||[]).length)))
+    &&(!(f.roles||[]).length||f.roles.includes(isPlay(s)?'play':'host'))
+    &&(f.player==='all'||pEntries(s).some(e=>e.pid===f.player&&pNet(e)!==null)));
 }
 function gfOptions(){
   const all=closedSessions(), uniq=a=>[...new Set(a)];
-  const pl={};all.forEach(s=>(s.entries||[]).forEach(e=>{if(!pl[e.pid])pl[e.pid]=pn(e)}));
+  const pl={};all.forEach(s=>pEntries(s).forEach(e=>{if(!pl[e.pid])pl[e.pid]=pn(e)}));
   return {games:uniq(all.map(s=>s.game||'')).filter(Boolean).sort(),locs:uniq(all.map(s=>(s.location||'').trim())).filter(Boolean).sort((a,b)=>a.localeCompare(b)),
-    sizes:uniq(all.map(s=>(s.entries||[]).length)).filter(n=>n>0).sort((a,b)=>a-b),players:Object.entries(pl).map(([id,name])=>({id,name:S.players[id]?.name||name})).sort((a,b)=>a.name.localeCompare(b.name))};
+    roles:uniq(all.map(s=>isPlay(s)?'play':'host')),sizes:uniq(all.filter(s=>!isPlay(s)).map(s=>(s.entries||[]).length)).filter(n=>n>0).sort((a,b)=>a-b),players:Object.entries(pl).map(([id,name])=>({id,name:S.players[id]?.name||name})).sort((a,b)=>a.name.localeCompare(b.name))};
 }
 function gfChips(f,noPersp){
   const out=[], nm=id=>S.players[id]?.name||'Player';
@@ -939,12 +1018,13 @@ function gfChips(f,noPersp){
   if(f.locs.length)out.push(['locs',f.locs.join(', ')]);
   if(f.days.length)out.push(['days',f.days.slice().sort().map(d=>DAYS[d]).join(', ')]);
   if(f.sizes.length)out.push(['sizes',f.sizes.slice().sort((a,b)=>a-b).join(', ')+' players']);
+  if((f.roles||[]).length)out.push(['roles',f.roles.map(r=>r==='play'?'Playing':'Hosting').join(', ')]);
   return out;
 }
 function series(){
   const f=S.gf, list=gfList(f);
   if(f.player==='all')return list.map(s=>({s,v:houseNet(s)}));
-  return list.map(s=>{const e=(s.entries||[]).find(x=>x.pid===f.player);if(!e||pNet(e)===null)return null;const n=pNet(e);return {s,v:f.persp==='house'?-n:n}}).filter(Boolean);
+  return list.map(s=>{const e=pEntries(s).find(x=>x.pid===f.player);if(!e||pNet(e)===null)return null;const n=pNet(e);return {s,v:f.persp==='house'?-n:n}}).filter(Boolean);
 }
 function seriesOld(){
   const list=inRange(closedSessions());
@@ -979,6 +1059,7 @@ function g2Data(pts){
     out.labels=DAYS;out.values=rows.map(r=>r.v);out.titles=rows.map(r=>DAYN[r.d]);out.tips=rows.map(r=>r.n?`${money(r.v)} · ${nights(r.n)} · ${money(r.v/r.n)} avg`:'No nights yet');
     out.note=best(rows.filter(r=>r.n),r=>DAYN[r.d]);
   }else if(k==='flow'){
+    const allPts=pts;pts=pts.filter(x=>!isPlay(x.s));
     out.flow=true;out.h=220;out.labels=pts.map(x=>dfmt(x.s.startedAt));
     out.bi=pts.map(x=>(x.s.entries||[]).reduce((a,e)=>a+num(e.buyIn),0));out.co=pts.map(x=>(x.s.entries||[]).reduce((a,e)=>a+(pNet(e)===null?0:num(e.cashOut)),0));
     out.values=out.bi;out.titles=pts.map(x=>dfmt(x.s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'}));
@@ -986,6 +1067,7 @@ function g2Data(pts){
     const tb=out.bi.reduce((a,b)=>a+b,0),tc=out.co.reduce((a,b)=>a+b,0);
     if(S.gf.player==='all'&&tb)out.note=`Kept ${Math.round((1-tc/tb)*100)}% of buy-ins`;
     if(S.gf.player!=='all')out.foot='Shows the whole table on nights this player played.';
+    if(pts.length<allPts.length)out.foot=(out.foot?out.foot+' ':'')+'Nights you hosted only.';
   }else{
     const m=agg(s=>{const d=new Date(s.startedAt);return d.getFullYear()*100+d.getMonth()}), keys=[...m.keys()].sort((a,b)=>a-b);
     const yrs=new Set(keys.map(x=>Math.floor(x/100))).size>1;
@@ -1037,9 +1119,10 @@ function renderSheet(){
       ${o.games.length>1?sec('Game',d.games.length,o.games.map(g=>ck(d.games.includes(g),g,'gf-game',g)).join('')):''}
       ${o.locs.length>1?sec('Location',d.locs.length,o.locs.map(l=>ck(d.locs.includes(l),l,'gf-loc',l)).join('')):''}
       ${sec('Night of the week',d.days.length,[0,1,2,3,4,5,6].map(i=>ck(d.days.includes(i),DAYN[i].slice(0,-1),'gf-day',i)).join(''))}
+      ${o.roles.length>1?sec('Hosting or playing',(d.roles||[]).length,[['host','Hosting'],['play','Playing']].map(([k,l])=>ck((d.roles||[]).includes(k),l,'gf-role',k)).join('')):''}
       ${o.sizes.length>1?sec('Table size',d.sizes.length,o.sizes.map(z=>ck(d.sizes.includes(z),z+' player'+(z===1?'':'s'),'gf-size',z)).join('')):''}
-      ${sec('Player',d.player!=='all'?1:'',ck(d.player==='all','Everyone (house total)','gf-player','all',`<span class="av">ALL</span>`)+o.players.map(p=>ck(d.player===p.id,p.name,'gf-player',p.id,av(p.name))).join('')
-        +(d.player!=='all'&&(S.ft||'gf')==='gf'?`<div class="gf-sub">Show as</div>`+chipset([['house','House view'],['player','Their view']],d.persp,'gf-persp'):''))}
+      ${sec('Player',d.player!=='all'?1:'',ck(d.player==='all','Everyone','gf-player','all',`<span class="av">ALL</span>`)+o.players.map(p=>ck(d.player===p.id,p.name,'gf-player',p.id,av(p.name))).join('')
+        +(d.player!=='all'&&(S.ft||'gf')==='gf'?`<div class="gf-sub">Show as</div>`+chipset([['house','Your view'],['player','Their view']],d.persp,'gf-persp'):''))}
     </div>
     <div class="gf-foot"><button class="gf-go" data-act="gf-apply" ${n?'':'disabled'}>${n?`Show ${n} of ${N} session${N===1?'':'s'}`:'No sessions match'}</button></div>
   </div>`;
@@ -1049,7 +1132,8 @@ function renderSheet(){
 function viewGraphs(){
   const f=S.gf, pts=series(), p=S.players[f.player];
   const total=pts.reduce((a,x)=>a+x.v,0), chips=gfChips(f);
-  const title=f.player==='all'?'House net':(f.persp==='house'?`House net from ${esc(p?.name)}`:`${esc(p?.name)}’s net`);
+  const R=f.roles||[], anyPlay=closedSessions().some(isPlay);
+  const title=f.player==='all'?(R.length===1?(R[0]==='play'?'Playing net':'Hosting net'):anyPlay?'Total net':'House net'):(f.persp==='house'?`Your net vs ${esc(p?.name)}`:`${esc(p?.name)}’s net`);
   return `<section class="card">
     <div class="gf-top"><div style="min-width:0"><div class="eyebrow" id="g-eye">${title} · cumulative</div>
       <b class="mono ${cls(total)}" id="g-total" style="font-size:34px;letter-spacing:-.03em;display:block;margin-top:4px">${money(total)}</b>
@@ -1101,14 +1185,16 @@ function computeStats(list){
   const nets=list.map(houseNet), n=list.length;
   const hours=list.reduce((a,s)=>a+(s.endedAt-s.startedAt)/36e5,0);
   const total=nets.reduce((a,b)=>a+b,0);
-  const drop=list.reduce((a,s)=>a+(s.entries||[]).reduce((b,e)=>b+num(e.buyIn),0),0);
-  const cashed=list.reduce((a,s)=>a+(s.entries||[]).reduce((b,e)=>b+(pNet(e)===null?0:num(e.cashOut)),0),0);
+  const H=list.filter(s=>!isPlay(s)), P=list.filter(isPlay);
+  const drop=H.reduce((a,s)=>a+(s.entries||[]).reduce((b,e)=>b+num(e.buyIn),0),0);
+  const cashed=H.reduce((a,s)=>a+(s.entries||[]).reduce((b,e)=>b+(pNet(e)===null?0:num(e.cashOut)),0),0);
+  const hostNet=H.reduce((a,s)=>a+houseNet(s),0), playNet=P.reduce((a,s)=>a+houseNet(s),0);
   const W=nets.filter(x=>x>0).length,L=nets.filter(x=>x<0).length,T=n-W-L;
   let streak='—';
   if(n){const last=Math.sign(nets[n-1]);let k=0;for(let i=n-1;i>=0&&Math.sign(nets[i])===last;i--)k++;streak=(last>0?'W':last<0?'L':'T')+k}
   const bi=n?nets.indexOf(Math.max(...nets)):-1, wi=n?nets.indexOf(Math.min(...nets)):-1;
-  const seats=list.reduce((a,s)=>a+(s.entries||[]).length,0);
-  return {n,hours,total,drop,cashed,W,L,T,streak,best:bi>=0?{v:nets[bi],s:list[bi]}:null,worst:wi>=0?{v:nets[wi],s:list[wi]}:null,avgPlayers:n?seats/n:0};
+  const seats=H.reduce((a,s)=>a+(s.entries||[]).length,0);
+  return {n,hours,total,drop,cashed,W,L,T,streak,best:bi>=0?{v:nets[bi],s:list[bi]}:null,worst:wi>=0?{v:nets[wi],s:list[wi]}:null,avgPlayers:H.length?seats/H.length:0,nH:H.length,nP:P.length,hostNet,playNet};
 }
 
 /* recent form: last 5 sessions vs all time (ignores the date filter) */
@@ -1148,7 +1234,7 @@ function playerList(prow,idle,unused){
   const rows=[...prow].sort((a,b)=>dir*(key[k](b)-key[k](a))||a.name.localeCompare(b.name)).concat(idle.map(p=>({id:p.id,name:p.name,n:0,bi:0,net:0,hrs:0,w:0,idle:true})));
   const total=rows.length, LIM=5, shown=S.pall||total<=LIM+1?rows:rows.slice(0,LIM);
   const hrTxt=v=>v===null?'—':`${money(v)}/hr`;
-  const sub=p=>{if(p.idle)return 'No nights yet';const nn=nights(p.n);
+  const sub=p=>{if(p.idle)return 'No nights yet';const nn=nights(p.n)+(p.hosted===p.n?' at their game':'');
     if(k==='hr')return `${hrTxt(hr(p))} · ${nn}`;if(k==='win')return `${Math.round(win(p)*100)}% wins · ${nn}`;return nn};
   const cell=(l,v,c='')=>`<div class="pl-c"><small>${l}</small><b class="${c}">${v}</b></div>`;
   const editBlock=p=>{
@@ -1157,7 +1243,7 @@ function playerList(prow,idle,unused){
   const detail=p=>{
     const canEdit=S.players[p.id]&&S.canWrite;
     if(S.renaming===p.id&&S.players[p.id])return `<div class="pl-det">${editBlock(p)}</div>`;
-    const grid=p.idle?'':`<div class="pl-grid">${cell('Buy-ins',money(p.bi,false))}${cell('Their net',money(p.net),cls(p.net))}${cell('House $/hr',hrTxt(hr(p)),cls(hr(p)||0))}${cell('Their win %',Math.round(win(p)*100)+'%')}</div>`;
+    const grid=p.idle?'':`<div class="pl-grid">${p.hosted===p.n?cell('Hosted you',nights(p.hosted)):cell('Buy-ins',money(p.bi,false))}${cell('Their net',money(p.net),cls(p.net))}${cell('Your $/hr',hrTxt(hr(p)),cls(hr(p)||0))}${cell('Their win %',Math.round(win(p)*100)+'%')}</div>${p.hosted&&p.hosted<p.n?`<p class="hint" style="margin:8px 0 0">Includes ${nights(p.hosted)} you played at their game.</p>`:''}`;
     return `<div class="pl-det">${grid}<div class="pl-acts">${canEdit?`<button class="btn" data-act="p-edit" data-id="${p.id}">Edit name</button>`:''}${p.idle?'':`<button class="btn" data-act="p-graph" data-id="${p.id}">See their graph</button>`}</div></div>`};
   const row=p=>{const open=S.popen===p.id||S.renaming===p.id;
     return `<div class="pl ${open?'open':''} ${p.idle?'idle':''}"><button class="pl-h" data-act="p-open" data-id="${p.id}" aria-expanded="${open}">${av(p.name)}<span class="pl-m"><span class="pl-n">${esc(p.name)}</span><span class="pl-s">${sub(p)}</span></span>
@@ -1175,9 +1261,9 @@ function viewStats(){
   const k=(label,val,sub,c='',hero='')=>`<div class="kpi ${hero}"><small>${label}</small><b class="${c}">${val}</b>${sub?`<span>${sub}</span>`:''}${hero?spark(cumul(list)):''}</div>`;
   const perHour=st.hours?st.total/st.hours:0, avg=st.total/st.n;
   const players={};
-  list.forEach(s=>{const h=(s.endedAt-s.startedAt)/36e5;(s.entries||[]).forEach(e=>{const n=pNet(e);if(n===null)return;
-    const p=players[e.pid]||(players[e.pid]={id:e.pid,name:S.players[e.pid]?.name||e.name,n:0,bi:0,net:0,hrs:0,w:0});
-    p.n++;p.bi+=num(e.buyIn);p.net+=n;p.hrs+=h;if(n>0)p.w++})});
+  list.forEach(s=>{const h=(s.endedAt-s.startedAt)/36e5;pEntries(s).forEach(e=>{const n=pNet(e);if(n===null)return;
+    const p=players[e.pid]||(players[e.pid]={id:e.pid,name:S.players[e.pid]?.name||e.name,n:0,bi:0,net:0,hrs:0,w:0,hosted:0});
+    p.n++;if(e.host)p.hosted++;else p.bi+=num(e.buyIn);p.net+=n;p.hrs+=h;if(n>0)p.w++})});
   const prow=Object.values(players).sort((a,b)=>a.net-b.net);
   const pst=playerStats(), unused=id=>!(pst[id]&&(pst[id].n||pst[id].open));
   const idle=S.range==='all'?Object.values(S.players).filter(p=>!players[p.id]&&unused(p.id)).sort((a,b)=>a.name.localeCompare(b.name)):[];
@@ -1188,18 +1274,18 @@ function viewStats(){
     return `<div class="ptd">${S.players[p.id]&&S.canWrite?`<button class="avbtn" data-act="p-edit" data-id="${p.id}" aria-label="Edit ${esc(p.name)}" title="Edit name">${av(p.name)}<span class="avpen">${IC_PEN}</span></button>`:av(p.name)}${esc(p.name)}</div>`};
   return `<div style="margin-bottom:14px">${rangeChips()}</div>
   <div class="kpis">
-    ${k('House net',money(st.total),`${st.n} session${st.n>1?'s':''} · ${st.hours.toFixed(1)} hrs`,cls(st.total),'hero')}
+    ${k(st.nP?(st.nH?'Total net':'Playing net'):'House net',money(st.total),`${st.n} session${st.n>1?'s':''} · ${st.hours.toFixed(1)} hrs`,cls(st.total),'hero')}
+    ${st.nH&&st.nP?k('Hosting net',money(st.hostNet),nights(st.nH),cls(st.hostNet))+k('Playing net',money(st.playNet),nights(st.nP),cls(st.playNet)):''}
     ${recentForm()}
     ${k('Net per hour',money(perHour),'',cls(perHour))}
     ${k('Avg net per session',money(avg),'',cls(avg))}
     ${k('Profitability',Math.round(st.W/st.n*100)+'%','')}
     ${k('Streak',st.streak,'',st.streak[0]==='W'?'pos':st.streak[0]==='L'?'neg':'')}
-    ${k('Total buy-ins',money(st.drop,false),'')}
-    ${k('Total cash-outs',money(st.cashed,false),'')}
+    ${st.nH?k(st.nP?'Buy-ins at your games':'Total buy-ins',money(st.drop,false),'')+k(st.nP?'Cash-outs at your games':'Total cash-outs',money(st.cashed,false),''):''}
     ${k('Best session',money(st.best.v),'',cls(st.best.v))}
     ${k('Worst session',money(st.worst.v),'',cls(st.worst.v))}
     ${k('Avg session length',dur(st.hours/st.n*36e5),'')}
-    ${k('Avg players',st.avgPlayers.toFixed(1),'')}
+    ${st.nH?k('Avg players',st.avgPlayers.toFixed(1),''):''}
   </div>
   ${playerList(prow,idle,unused)}`;
 }
@@ -1207,9 +1293,9 @@ function viewStats(){
 const pn=e=>S.players[e.pid]?.name||e.name;
 function playerStats(){
   const m={};
-  closedSessions().forEach(s=>(s.entries||[]).forEach(e=>{const n=pNet(e);
+  closedSessions().forEach(s=>pEntries(s).forEach(e=>{const n=pNet(e);
     const r=m[e.pid]||(m[e.pid]={n:0,net:0,last:0});r.n++;if(n!==null)r.net+=n;r.last=Math.max(r.last,s.startedAt)}));
-  Object.values(S.sessions).filter(s=>s.status==='open').forEach(s=>(s.entries||[]).forEach(e=>{const r=m[e.pid]||(m[e.pid]={n:0,net:0,last:0});r.open=true;r.last=Math.max(r.last,s.startedAt)}));
+  Object.values(S.sessions).filter(s=>s.status==='open').forEach(s=>pEntries(s).forEach(e=>{const r=m[e.pid]||(m[e.pid]={n:0,net:0,last:0});r.open=true;r.last=Math.max(r.last,s.startedAt)}));
   return m;
 }
 /* player picker dropdown */
@@ -1283,13 +1369,13 @@ function viewHistory(){
 }
 function histList(){
   const q=(S.hq||'').trim().toLowerCase();
-  const list=gfList(S.hf).reverse().filter(s=>!q||[s.game,s.location,dfmt(s.startedAt,{month:'long',day:'numeric',year:'numeric'}),...(s.entries||[]).map(e=>S.players[e.pid]?.name||pn(e))].join(' ').toLowerCase().includes(q));
+  const list=gfList(S.hf).reverse().filter(s=>!q||[s.game,s.location,isPlay(s)?'playing played':'hosting hosted',dfmt(s.startedAt,{month:'long',day:'numeric',year:'numeric'}),...pEntries(s).map(e=>S.players[e.pid]?.name||pn(e))].join(' ').toLowerCase().includes(q));
   if(!list.length)return `<section class="card"><div class="empty">No sessions match.</div></section>`;
   const tot=list.reduce((a,s)=>a+houseNet(s),0);
   return `${q||gfChips(S.hf,true).length?`<div class="hcount">${list.length} session${list.length===1?'':'s'} · <b class="${cls(tot)}">${money(tot)}</b></div>`:''}<section class="card" style="padding:10px">${list.map(s=>{const n=houseNet(s);return `<div class="hist" data-act="open" data-id="${s.id}">
     <div class="d"><b>${new Date(s.startedAt).getDate()}</b><small>${dfmt(s.startedAt,{month:'short'})}</small></div>
     <div class="m"><div>${esc(s.game||'Session')}${s.location?` · <span class="muted" style="font-weight:500">${esc(s.location)}</span>`:''}</div>
-    <small>${tfmt(s.startedAt)}–${tfmt(s.endedAt)} · ${dur(s.endedAt-s.startedAt)} · ${(s.entries||[]).length} player${(s.entries||[]).length===1?'':'s'}</small></div>
+    <small>${tfmt(s.startedAt)}–${tfmt(s.endedAt)} · ${dur(s.endedAt-s.startedAt)} · ${isPlay(s)?`<span class="rtag">Played</span>${s.hostPid?' at '+esc(S.players[s.hostPid]?.name||s.hostName||'')+'’s':''}`:`${(s.entries||[]).length} player${(s.entries||[]).length===1?'':'s'}`}</small></div>
     <div class="v">${tag(n)}</div></div>`}).join('')}</section>`;
 }
 
@@ -1330,8 +1416,8 @@ document.addEventListener('click',ev=>{
     case 'gf-range':S.fd.range=b.dataset.v;S.fd.from='';S.fd.to='';renderSheet();return;
     case 'gf-player':S.fd.player=b.dataset.v;if(b.dataset.v==='all')S.fd.persp='house';renderSheet();return;
     case 'gf-persp':S.fd.persp=b.dataset.v;renderSheet();return;
-    case 'gf-game':case 'gf-loc':case 'gf-day':case 'gf-size':{
-      const key={'gf-game':'games','gf-loc':'locs','gf-day':'days','gf-size':'sizes'}[act], v=(act==='gf-day'||act==='gf-size')?+b.dataset.v:b.dataset.v, arr=S.fd[key];
+    case 'gf-game':case 'gf-loc':case 'gf-day':case 'gf-size':case 'gf-role':{
+      const key={'gf-game':'games','gf-loc':'locs','gf-day':'days','gf-size':'sizes','gf-role':'roles'}[act], v=(act==='gf-day'||act==='gf-size')?+b.dataset.v:b.dataset.v, arr=S.fd[key]||[];
       S.fd[key]=arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];renderSheet();return}
     case 'gf-clear':{const k=b.dataset.k,f=S[b.dataset.t||'gf'];
       if(k==='range'){f.range='all';f.from='';f.to=''}else if(k==='player'){f.player='all';f.persp='house'}else f[k]=[];break}
@@ -1343,22 +1429,36 @@ document.addEventListener('click',ev=>{
     case 'dismiss':S.msg=null;break;
     case 'update':loadUpdate(S.update);return;
     case 'start':{
-      const last=closedSessions().slice(-1)[0];
       if(S.past){
         const st=fromLocalInput($('#f-start')?.value||''),en=fromLocalInput($('#f-end')?.value||''),err=$('#past-err');
         if(!st||!en){err.textContent='Enter a start and end time.';return}
         if(en<=st){err.textContent='The end time has to be after the start time.';return}
         if(en>Date.now()+6e4){err.textContent='The end time can’t be in the future. Use Start session for a game that’s still going.';return}
-        const ps={id:uid(),status:'closed',startedAt:st,endedAt:en,location:($('#f-loc')?.value||'').trim(),game:b.dataset.g||gamesList()[0],entries:[],lastBuyIn:100,createdAt:Date.now()};
+        keepDraft();S.roleAsk={g:b.dataset.g,st,en,loc:($('#f-loc')?.value||'').trim(),anim:true}}
+      else S.roleAsk={g:b.dataset.g,anim:true};
+      renderRole();return}
+    case 'role-close':S.roleAsk=null;renderRole();return;
+    case 'role-pick':{
+      const ra=S.roleAsk;if(!ra)return;S.roleAsk=null;renderRole();
+      const play=b.dataset.r==='play', all=closedSessions(), last=all.slice(-1)[0];
+      const lastP=all.filter(isPlay).slice(-1)[0];
+      const extra=play?{role:'play',buyIn:lastP?num(lastP.buyIn)||100:100,cashOut:null,hostPid:null,hostName:''}:{};
+      if(ra.st){
+        const ps={id:uid(),status:'closed',startedAt:ra.st,endedAt:ra.en,location:ra.loc,game:ra.g||gamesList()[0],entries:[],lastBuyIn:100,createdAt:Date.now(),...extra};
         S.sessions[ps.id]=ps;save('sessions',ps,0);S.draft=null;S.addingGame=null;S.past=false;S.editing=ps.id;location.hash='#history';window.scrollTo(0,0);break}
-      const st=Date.now();
       const loc=S.draft?.loc??(last?.location||'');
-      const ns={id:uid(),status:'open',startedAt:st,endedAt:null,location:loc,game:b.dataset.g||gamesList()[0],entries:[],lastBuyIn:100,createdAt:Date.now()};
-      S.sessions[ns.id]=ns;save('sessions',ns,0);S.ending=false;S.draft=null;S.addingGame=null;S.past=false;break}
+      const ns={id:uid(),status:'open',startedAt:Date.now(),endedAt:null,location:loc,game:ra.g||gamesList()[0],entries:[],lastBuyIn:100,createdAt:Date.now(),...extra};
+      S.sessions[ns.id]=ns;save('sessions',ns,0);S.ending=false;S.draft=null;S.addingGame=null;S.past=false;S.metaOpen=false;break}
     case 'pick-game':keepDraft();S.draft={...(S.draft||{}),game:b.dataset.g};S.addingGame=null;break;
     case 'add-game-start':keepDraft();S.addingGame='start';render();setTimeout(()=>$('#ng-name')?.focus(),0);return;
     case 'toggle-past':keepDraft();S.past=!S.past;break;
     case 'add':{
+      if(isPlay(s)){
+        const name=$('#add-name').value.replace(/\s+/g,' ').trim(), err=$('#add-err');
+        if(!name){err.textContent='Enter the host’s name.';return}
+        let p=(b.dataset.pid&&S.players[b.dataset.pid])||Object.values(S.players).find(x=>x.name.toLowerCase()===name.toLowerCase());
+        if(!p){p={id:uid(),name,createdAt:Date.now()};S.players[p.id]=p;save('players',p,0)}
+        s.hostPid=p.id;s.hostName=p.name;save('sessions',s,0);break}
       const name=$('#add-name').value.trim(), amt=num($('#add-amt').value), err=$('#add-err');
       if(!name){err.textContent='Enter a player name.';return}
       let p=(b.dataset.pid&&S.players[b.dataset.pid])||Object.values(S.players).find(x=>x.name.toLowerCase()===name.toLowerCase());
@@ -1383,6 +1483,9 @@ document.addEventListener('click',ev=>{
       download(j?`lonestar-backup-${d}.json`:`lonestar-${d}.csv`,j?JSON.stringify(backupObj(),null,1):csvText(),j?'application/json':'text/csv').then(r=>{
         S.bkMsg=r==='saved'?(j?'Backup saved.':'CSV saved. It opens in Excel, Google Sheets or Numbers.'):r==='declined'?'Download cancelled.':'Couldn’t download here. Open the app in a normal browser tab and try again.';render()});return}
     case 'p-del':remove('players',b.dataset.id);S.confirm=null;S.renaming=null;S.rnDraft=null;S.popen=null;break;
+    case 'host-clear':s.hostPid=null;s.hostName='';save('sessions',s,0);break;
+    case 'me-rebuy':s.buyIn=num(s.buyIn)+num(b.dataset.amt);save('sessions',s);break;
+    case 'me-bust':s.cashOut=0;save('sessions',s);break;
     case 'rebuy':s.entries[i].buyIn=num(s.entries[i].buyIn)+num(b.dataset.amt);save('sessions',s);break;
     case 'bust':s.entries[i].cashOut=0;save('sessions',s);break;
     case 'rm':s.entries.splice(i,1);save('sessions',s);break;
@@ -1436,6 +1539,10 @@ document.addEventListener('input',ev=>{
   if(el.id==='add-name'||el.id==='add-amt'){const e=$('#add-err');if(e)e.textContent='';if(el.id==='add-name'){S.dropIx=0;openDrop()}return}
   if(el.id==='h-q'){S.hq=el.value;const l=$('#hist-list');if(l)l.innerHTML=histList();return}
   if(el.id==='np-name'||el.id==='rn-name'){const e=$(el.id==='np-name'?'#np-err':'#rn-err');if(e)e.textContent='';return}
+  if(el.dataset.pf){
+    const s=curSession(el); if(!s)return;
+    if(el.dataset.pf==='cashOut')s.cashOut=el.value.trim()===''?null:num(el.value); else s.buyIn=num(el.value);
+    save('sessions',s);refreshNumbers();if(S.ending)softRender();return}
   if(el.dataset.f){
     const s=curSession(el); if(!s)return; const e=s.entries[+el.dataset.i];
     if(el.dataset.f==='cashOut')e.cashOut=el.value.trim()===''?null:num(el.value);
