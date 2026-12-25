@@ -244,6 +244,8 @@ td.n,th.n{text-align:right;font-family:var(--display)}
 .hist .m div{font-weight:600}
 .hist .m small{color:var(--muted)}
 .chartbox{position:relative;height:280px}
+#c1{touch-action:pan-y}
+.g-night{font-size:12.5px;color:var(--muted);margin-top:3px;min-height:16px}
 .chartbox.sm{height:180px}
 .g2sel{width:auto;min-width:0;font-weight:600;padding-right:34px}
 .g2note{font-size:12px;font-weight:600;color:var(--accent);white-space:nowrap}
@@ -738,8 +740,9 @@ function viewGraphs(){
   const total=pts.reduce((a,x)=>a+x.v,0), chips=gfChips(f);
   const title=f.player==='all'?'House net':(f.persp==='house'?`House net from ${esc(p?.name)}`:`${esc(p?.name)}’s net`);
   return `<section class="card">
-    <div class="gf-top"><div style="min-width:0"><div class="eyebrow">${title} · cumulative</div>
-      <b class="mono ${cls(total)}" style="font-size:34px;letter-spacing:-.03em;display:block;margin-top:4px">${money(total)}</b></div>
+    <div class="gf-top"><div style="min-width:0"><div class="eyebrow" id="g-eye">${title} · cumulative</div>
+      <b class="mono ${cls(total)}" id="g-total" style="font-size:34px;letter-spacing:-.03em;display:block;margin-top:4px">${money(total)}</b>
+      <div class="g-night" id="g-night">&nbsp;</div></div>
       <button class="gf-btn ${chips.length?'on':''}" data-act="gf-open" aria-label="Filter${chips.length?`, ${chips.length} on`:''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter${chips.length?`<span class="gf-n">${chips.length}</span>`:''}</button></div>
     ${chips.length?`<div class="gf-chips">${chips.map(([k,l])=>`<button class="gf-chip" data-act="gf-clear" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
     ${pts.length?`<div class="chartbox" style="margin-top:10px"><canvas id="c1"></canvas></div>`:`<div class="empty">No sessions match ${chips.length?'these filters':'yet'}.${chips.length?' <button class="btn sm ghost" data-act="gf-reset">Clear filters</button>':''}</div>`}
@@ -760,7 +763,21 @@ function drawCharts(){
   const tip={callbacks:{title:i=>dfmt(pts[i[0].dataIndex].s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'}),label:c=>' '+money(c.parsed.y)}};
   const ctx=$('#c1').getContext('2d');
   charts.push(new Chart(ctx,{type:'line',data:{labels:['Start',...labels],datasets:[{data:[0,...cum],borderColor:V('--line-c'),backgroundColor:V('--fill'),fill:'origin',tension:.25,pointRadius:pts.length>40?0:2.5,pointBackgroundColor:V('--line-c'),pointHoverRadius:4,borderWidth:1.5}]},
-    options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>i[0].dataIndex?tip.callbacks.title([{dataIndex:i[0].dataIndex-1}]):'Start',label:c=>' '+money(c.parsed.y)}}},scales:{x:{grid:{display:false},border:noBorder},y:{grid,ticks:tick,border:noBorder}}}}));
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},hover:{mode:'index',intersect:false},
+      onHover:(e,act)=>scrub(act.length?act[0].index:null),
+      plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{grid:{display:false},border:noBorder},y:{grid,ticks:tick,border:noBorder}}},
+    plugins:[{id:'crosshair',afterDatasetsDraw(c){const a=c.getActiveElements();if(!a.length)return;const x=a[0].element.x,{top,bottom}=c.chartArea,g=c.ctx;g.save();g.strokeStyle=V('--text');g.globalAlpha=.35;g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(x,top);g.lineTo(x,bottom);g.stroke();g.restore()}}]}));
+  const c1=charts[charts.length-1], cv=$('#c1'), eye=$('#g-eye'), tot=$('#g-total'), ngt=$('#g-night');
+  const base={eye:eye.textContent,tot:tot.textContent,cls:tot.className};
+  function scrub(i){
+    if(i===null){eye.textContent=base.eye;tot.textContent=base.tot;tot.className=base.cls;ngt.innerHTML='&nbsp;';return}
+    const v=i?cum[i-1]:0;
+    eye.textContent=i?dfmt(pts[i-1].s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'})+' · total':'Start';
+    tot.textContent=money(v);tot.className='mono '+cls(v);
+    ngt.innerHTML=i?`<span class="${cls(pts[i-1].v)}">${money(pts[i-1].v)}</span> that night${pts[i-1].s.game?' · '+esc(pts[i-1].s.game):''}`:'&nbsp;';
+  }
+  const end=()=>{c1.setActiveElements([]);c1.update('none');scrub(null)};
+  cv.addEventListener('touchend',end);cv.addEventListener('touchcancel',end);cv.addEventListener('mouseleave',end);
   const g=g2Data(pts), c2=$('#c2'); if(!c2||!g.labels.length)return;
   if(g.flow){charts.push(new Chart(c2,{type:'bar',data:{labels:g.labels,datasets:[{label:'Buy-ins',data:g.bi,backgroundColor:V('--line2'),borderRadius:5,maxBarThickness:14},{label:'Cash-outs',data:g.co,backgroundColor:V('--accent'),borderRadius:5,maxBarThickness:14}]},
     options:{maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,boxHeight:10,useBorderRadius:true,borderRadius:3}},tooltip:{callbacks:{title:i=>g.titles[i[0].dataIndex],label:c=>' '+g.tips[c.dataIndex]}}},scales:{x:{grid:{display:false},border:noBorder},y:{grid,ticks:tick,border:noBorder}}}}));return}
@@ -1099,7 +1116,7 @@ document.addEventListener('keydown',ev=>{
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-25r';
+const BUILD='2026-12-25s';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
