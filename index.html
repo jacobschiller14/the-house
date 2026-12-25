@@ -235,6 +235,7 @@ body.sheet-open{overflow:hidden}
 .gf-dv{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted)}
 .gf-dv svg{width:17px;height:17px;color:var(--accent);flex:none}
 .gf-date.set{border-color:var(--accent)}
+.gf-dx{position:absolute;top:6px;right:6px;z-index:2;width:26px;height:26px;border-radius:50%;border:0;background:var(--line2);color:var(--text);font-size:16px;line-height:1;cursor:pointer}
 .gf-date.set .gf-dv{color:var(--text)}
 .gf-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
 .gf-opt{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);color:var(--text);font-family:inherit;font-size:14px;text-align:left;padding:9px 2px;cursor:pointer;min-height:46px}
@@ -810,6 +811,24 @@ function g2Data(pts){
   }
   return out;
 }
+/* iOS fills an empty date box with today the moment its picker opens: ignore that, keep only real picks, save when the picker closes */
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function gfDateFocus(el){el._wasEmpty=!el.defaultValue;el._t=Date.now();el._picked=false}
+function gfDateChange(el){
+  if(el._t===undefined)gfDateFocus(el);
+  const auto=el._wasEmpty&&!el._picked&&el.value===todayISO()&&Date.now()-el._t<1200;
+  if(!auto)el._picked=true;
+  if(!('ontouchstart' in window))gfDateCommit(el);
+}
+function gfDateCommit(el){
+  if(!S.fd)return;
+  const k=el.dataset.act==='gf-from'?'from':'to';
+  const v=el._picked||!el._wasEmpty?el.value:'';
+  if(v===(S.fd.range==='custom'?S.fd[k]:''))return;
+  S.fd[k]=v;S.fd.range=(S.fd.from||S.fd.to)?'custom':'all';renderSheet();
+}
+document.addEventListener('focusin',e=>{const el=e.target;if(el.matches&&el.matches('[data-act=gf-from],[data-act=gf-to]'))gfDateFocus(el)});
+document.addEventListener('focusout',e=>{const el=e.target;if(el.matches&&el.matches('[data-act=gf-from],[data-act=gf-to]')){if(!el._picked&&el._wasEmpty)el.value='';gfDateCommit(el)}});
 function renderSheet(){
   let root=$('#gf-root');
   if(!root){root=document.createElement('div');root.id='gf-root';document.body.appendChild(root)}
@@ -828,7 +847,7 @@ function renderSheet(){
     <div class="gf-grab"></div>
     <div class="gf-head"><button class="gf-x" data-act="gf-cancel" aria-label="Close">×</button><b>Filter</b><button class="gf-reset" data-act="gf-dreset">Reset</button></div>
     <div class="gf-body">
-      ${sec('Time','',chipset(GRANGES,d.range,'gf-range')+`<div class="gf-dates">${[['from','From'],['to','To']].map(([k,l])=>{const v=d.range==='custom'?d[k]:'';return `<label class="gf-date ${v?'set':''}"><small>${l}</small><span class="gf-dv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>${v?dfmt(new Date(v+'T12:00').getTime(),{month:'short',day:'numeric',year:'numeric'}):(k==='from'?'Any date':'Today')}</span><input type="date" data-act="gf-${k}" value="${v}" aria-label="${l} date"></label>`}).join('')}</div>`)}
+      ${sec('Time','',chipset(GRANGES,d.range,'gf-range')+`<div class="gf-dates">${[['from','From'],['to','To']].map(([k,l])=>{const v=d.range==='custom'?d[k]:'';return `<label class="gf-date ${v?'set':''}"><small>${l}</small><span class="gf-dv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>${v?dfmt(new Date(v+'T12:00').getTime(),{month:'short',day:'numeric',year:'numeric'}):(k==='from'?'Any date':'Today')}</span><input type="date" data-act="gf-${k}" value="${v}" aria-label="${l} date">${v?`<button class="gf-dx" data-act="gf-dclear" data-k="${k}" aria-label="Clear ${l} date">×</button>`:''}</label>`}).join('')}</div>`)}
       ${o.games.length>1?sec('Game',d.games.length,o.games.map(g=>ck(d.games.includes(g),g,'gf-game',g)).join('')):''}
       ${o.locs.length>1?sec('Location',d.locs.length,o.locs.map(l=>ck(d.locs.includes(l),l,'gf-loc',l)).join('')):''}
       ${sec('Night of the week',d.days.length,[0,1,2,3,4,5,6].map(i=>ck(d.days.includes(i),DAYN[i].slice(0,-1),'gf-day',i)).join(''))}
@@ -1111,6 +1130,7 @@ document.addEventListener('click',ev=>{
     case 'gf-cancel':S.fd=null;renderSheet();return;
     case 'gf-apply':S[S.ft||'gf']=S.fd;S.fd=null;break;
     case 'gf-dreset':S.fd=GF0();renderSheet();return;
+    case 'gf-dclear':S.fd[b.dataset.k]='';S.fd.range=(S.fd.from||S.fd.to)?'custom':'all';renderSheet();return;
     case 'gf-reset':S.gf=GF0();break;
     case 'gf-range':S.fd.range=b.dataset.v;S.fd.from='';S.fd.to='';renderSheet();return;
     case 'gf-player':S.fd.player=b.dataset.v;if(b.dataset.v==='all')S.fd.persp='house';renderSheet();return;
@@ -1198,7 +1218,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('change',ev=>{
   const el=ev.target;
   if(el.dataset.act==='filter'){S.filter=el.value;render();return}
-  if((el.dataset.act==='gf-from'||el.dataset.act==='gf-to')&&S.fd){S.fd[el.dataset.act==='gf-from'?'from':'to']=el.value;S.fd.range=(S.fd.from||S.fd.to)?'custom':'all';renderSheet();return}
+  if((el.dataset.act==='gf-from'||el.dataset.act==='gf-to')&&S.fd){gfDateChange(el);return}
   if(el.dataset.act==='g2'){S.g2=el.value;try{localStorage.setItem('lonestar.g2',el.value)}catch(e){}render();return}
   if(el.id==='bk-file'&&el.files&&el.files[0]){const f=el.files[0];S.expMenu=false;f.text().then(t=>{S.bkMsg=importBackup(t);render()});return}
   if(el.dataset.gamesel){
@@ -1237,7 +1257,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-26j';
+const BUILD='2026-12-26k';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
