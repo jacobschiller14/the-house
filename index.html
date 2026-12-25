@@ -68,6 +68,19 @@ label.hbtn{flex-direction:row;margin:0}
 .hmenu .hmi:hover{background:var(--line2)}
 .hmenu button,.hmenu .hmi{display:flex;flex-direction:row;margin:0;gap:10px;align-items:flex-start}
 .hmenu svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--accent)}
+.hacct{display:flex;gap:10px;align-items:flex-start;padding:10px 12px 6px}
+.hacct svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--accent)}
+.hacct b{display:block;font-size:14px;font-weight:600;word-break:break-all}
+.hacct small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.hacct small.neg{color:var(--neg)}
+.hrow{display:flex;gap:6px;padding:4px 12px 8px}
+.hrow .btn,.hmenu .hrow button{flex:1;justify-content:center;text-align:center;border:1px solid var(--line2);border-radius:999px;padding:8px 10px;font-size:13px}
+.gf-sheet.acct{max-height:70vh}
+.acct-body{padding:6px 20px 22px}
+.acct-body input{width:100%;font-size:17px;margin-bottom:6px}
+.acct-code{text-align:center;letter-spacing:.4em;font-family:var(--display);font-size:26px!important;font-weight:600}
+.acct-body .gf-go{margin-top:12px}
+.acct-alt{display:block;margin:12px auto 0}
 .hsep{height:1px;background:var(--line2);margin:4px 6px}
 .hmenu button{background:none;border:0;color:var(--text);text-align:left;padding:10px 12px;border-radius:9px;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer}
 .hmenu button:hover{background:var(--line2)}
@@ -452,7 +465,7 @@ function save(col,obj,delay=450){
 }
 function flush(key){
   const p=pending[key]; if(!p)return;
-  if(!db){delete pending[key];persistLocal();return}
+  if(!db){delete pending[key];persistLocal();cloud.mark(p.col,p.obj.id);return}
   chains[key]=(chains[key]||Promise.resolve()).then(()=>db.collection(p.col).doc(p.obj.id).set(p.obj))
     .then(()=>{if(pending[key]===p)delete pending[key]})
     .catch(e=>{delete pending[key];fail(e)});
@@ -461,10 +474,103 @@ function remove(col,id){
   const key=col+'/'+id; clearTimeout(timers[key]); delete pending[key];
   if(col==='sessions')delete S.sessions[id]; else delete S.players[id];
   if(db)(chains[key]||Promise.resolve()).then(()=>db.collection(col).doc(id).delete()).catch(fail);
-  else persistLocal();
+  else{persistLocal();cloud.mark(col,id,true)}
 }
 
 const LS_KEY='thehouse.v1';
+
+/* ---------- cloud: accounts (email code) + sync to Supabase. Local-first: the phone copy is always written first. ---------- */
+const CLOUD_CFG=window.LONESTAR_CLOUD||{url:'',key:''};
+function cloudUI(){if(S.expMenu)renderHeader()}
+const cloud=(()=>{
+  const AK='lonestar.auth',OK='lonestar.outbox',PK='lonestar.pulled';
+  const on=()=>!!(CLOUD_CFG.url&&CLOUD_CFG.key)&&!window.claude&&!window.PREVIEW_SEED;
+  const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}};
+  const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  let auth=rd(AK,null), outbox=rd(OK,{}), timer=null, busy=false, again=false;
+  const st={state:auth?'idle':'out',last:rd(PK,{}).at||0,err:''};
+  const H=(extra={})=>({apikey:CLOUD_CFG.key,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth.access_token}:{}),...extra});
+  async function api(path,opt={}){
+    const r=await fetch(CLOUD_CFG.url.replace(/\/$/,'')+path,{...opt,headers:H(opt.headers||{})});
+    const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+    if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status));e.status=r.status;throw e}
+    return j;
+  }
+  function setAuth(a){auth=a?{access_token:a.access_token,refresh_token:a.refresh_token,exp:Date.now()+((a.expires_in||3600)-60)*1000,email:a.user?.email||auth?.email||''}:null;if(auth)wr(AK,auth);else{try{localStorage.removeItem(AK)}catch(e){}}}
+  async function fresh(){
+    if(!auth)return false;
+    if(Date.now()<auth.exp)return true;
+    try{const a=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:auth.refresh_token})});setAuth(a);return true}
+    catch(e){if(e.status===400||e.status===401){setAuth(null);st.state='out';st.err='Signed out — please sign in again.';cloudUI()}throw e}
+  }
+  const docOf=(col,id)=>col==='sessions'?S.sessions[id]:col==='players'?S.players[id]:(id==='games'?S.games:null);
+  function mark(col,id,deleted){
+    if(!on())return;
+    const o=docOf(col,id); if(o&&!deleted)o._u=Date.now();
+    outbox[col+'/'+id]={col,id,deleted:!!deleted,t:Date.now()};wr(OK,outbox);persistLocal();
+    if(auth)soon(1500);
+  }
+  function markAll(){
+    Object.keys(S.players).forEach(id=>outbox['players/'+id]={col:'players',id,deleted:false,t:Date.now()});
+    Object.keys(S.sessions).forEach(id=>outbox['sessions/'+id]={col:'sessions',id,deleted:false,t:Date.now()});
+    if(S.games)outbox['config/games']={col:'config',id:'games',deleted:false,t:Date.now()};
+    wr(OK,outbox);
+  }
+  function soon(ms){clearTimeout(timer);timer=setTimeout(sync,ms)}
+  async function sync(){
+    if(!on()||!auth)return;
+    if(busy){again=true;return}
+    busy=true;st.state='syncing';cloudUI();
+    try{
+      await fresh(); if(!auth)return;
+      // push
+      const keys=Object.keys(outbox), snap=keys.map(k=>outbox[k].t);
+      if(keys.length){
+        const rows=keys.map(k=>{const b=outbox[k],o=docOf(b.col,b.id);const del=b.deleted||!o;
+          return {col:b.col,id:b.id,data:del?{}:o,deleted:del,updated_at:new Date((o&&o._u)||b.t).toISOString()}});
+        for(let i=0;i<rows.length;i+=200)
+          await api('/rest/v1/docs?on_conflict=user_id,col,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows.slice(i,i+200))});
+        keys.forEach((k,i)=>{if(outbox[k]&&outbox[k].t===snap[i])delete outbox[k]});wr(OK,outbox);
+      }
+      // pull (with a 10-minute overlap so clock differences between phones can't hide a change)
+      const since=rd(PK,{}).srv||0, from=new Date(Math.max(0,since-6e5)).toISOString();
+      const list=await api(`/rest/v1/docs?select=col,id,data,deleted,updated_at&updated_at=gt.${encodeURIComponent(from)}&order=updated_at.asc&limit=5000`,{method:'GET'})||[];
+      let changed=false, maxT=since;
+      list.forEach(r=>{
+        const t=Date.parse(r.updated_at)||0; maxT=Math.max(maxT,t);
+        if(outbox[r.col+'/'+r.id])return; // local edit waiting to go up wins
+        const cur=docOf(r.col,r.id), curT=(cur&&cur._u)||0;
+        if(t<=curT)return;
+        if(r.deleted){if(cur){if(r.col==='sessions')delete S.sessions[r.id];else if(r.col==='players')delete S.players[r.id];changed=true}return}
+        const d={...r.data,_u:t};
+        if(r.col==='sessions')S.sessions[r.id]=d;else if(r.col==='players')S.players[r.id]=d;else if(r.id==='games')S.games=d;
+        changed=true;
+      });
+      wr(PK,{srv:maxT,at:Date.now()});st.last=Date.now();
+      if(changed){persistLocal();render()}
+      st.state='idle';st.err='';
+    }catch(e){st.state='error';st.err=navigator.onLine===false?'Offline — will sync when you’re back online.':'Sync problem: '+e.message}
+    finally{busy=false;cloudUI();if(again){again=false;soon(800)}}
+  }
+  async function sendCode(email){await api('/auth/v1/otp',{method:'POST',body:JSON.stringify({email,create_user:true})})}
+  async function verify(email,token){
+    const a=await api('/auth/v1/verify',{method:'POST',body:JSON.stringify({type:'email',email,token})});
+    setAuth({...a,user:a.user||{email}});st.state='idle';st.err='';
+    markAll(); // first sign-in on this phone: upload everything already here
+    await sync();
+  }
+  function signOut(){
+    const a=auth;setAuth(null);st.state='out';
+    if(a)fetch(CLOUD_CFG.url.replace(/\/$/,'')+'/auth/v1/logout',{method:'POST',headers:{apikey:CLOUD_CFG.key,Authorization:'Bearer '+a.access_token}}).catch(()=>{});
+    cloudUI();
+  }
+  if(on()){
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auth)soon(300)});
+    window.addEventListener('online',()=>{if(auth)soon(300)});
+    setInterval(()=>{if(!document.hidden&&auth)sync()},60000);
+  }
+  return {on,mark,sync,soon,sendCode,verify,signOut,get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
+})();
 function persistLocal(){
   try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,players:S.players,sessions:S.sessions,games:S.games||null}));S.localOK=true}
   catch(e){S.localOK=false}
@@ -513,7 +619,7 @@ async function init(){
   render();
   const t=setTimeout(()=>{if(S.mode==='loading'){S.note='Still connecting to your saved data…';render()}},10000);
   try{db=window.claude?await claude.use('db'):null}catch(e){db=null}
-  if(!db){clearTimeout(t);loadLocal();S.mode='local';render();return}
+  if(!db){clearTimeout(t);loadLocal();S.mode='local';render();if(cloud.on()&&cloud.signedIn)cloud.soon(200);return}
   try{const u=await claude.use('user');if(u&&typeof u.can==='function'){const c=await u.can('data.write');if(c===false)S.canWrite=false;if(c!==null)S.writeChecked=true}}catch(e){}
   const got={players:false,sessions:false};
   const onErr=e=>{clearTimeout(t);S.mode='ready';S.msg='Data connection lost ('+(e&&e.code||'error')+'). Reload to reconnect.';render()};
@@ -582,10 +688,59 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitVars);
 [60,250,700,1500].forEach(t=>setTimeout(fitVars,t));
 (()=>{if(!('ResizeObserver' in window))return;const ro=new ResizeObserver(()=>fitVars());const hook=()=>{const hd=document.querySelector('header'),nv=document.getElementById('nav');if(hd)ro.observe(hd,{box:'border-box'});if(nv)ro.observe(nv,{box:'border-box'})};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook()})();
+const IC_CLOUD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg>';
+function ago(t){if(!t)return 'not yet';const s=(Date.now()-t)/1000;return s<45?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' hr ago':dfmt(t)}
+function acctMenu(){
+  if(!cloud.on())return '';
+  if(!cloud.signedIn)return `<button role="menuitem" data-act="acct-open">${IC_CLOUD}<span>Sign in to sync<small>Back up online and use any device</small></span></button><div class="hsep"></div>`;
+  const s=cloud.st, line=s.state==='syncing'?'Syncing…':s.state==='error'?esc(s.err):`Synced ${ago(s.last)}`;
+  return `<div class="hacct">${IC_CLOUD}<span><b>${esc(cloud.email)}</b><small class="${s.state==='error'?'neg':''}">${line}</small></span></div>
+    <div class="hrow"><button class="btn sm" data-act="acct-sync">Sync now</button><button class="btn sm ghost" data-act="acct-out">${S.confirm==='acct-out'?'Tap again to sign out':'Sign out'}</button></div><div class="hsep"></div>`;
+}
+function renderAcct(){
+  let root=$('#acct-root');
+  if(!root){root=document.createElement('div');root.id='acct-root';document.body.appendChild(root)}
+  const a=S.acct;
+  if(!a){root.innerHTML='';if(!S.fd)document.body.classList.remove('sheet-open');return}
+  const an=a.anim?' anim':'';a.anim=false;
+  root.innerHTML=`<div class="gf-scrim${an}" data-act="acct-close"></div>
+  <div class="gf-sheet acct${an}" role="dialog" aria-modal="true" aria-label="Sign in">
+    <div class="gf-grab"></div>
+    <div class="gf-head"><button class="gf-x" data-act="acct-close" aria-label="Close">×</button><b>${a.step==='code'?'Enter your code':'Sign in to sync'}</b><span style="min-width:44px"></span></div>
+    <div class="gf-body acct-body">
+      ${a.step==='code'?`<p class="hint" style="margin:0 0 14px">We emailed a 6-digit code to <b>${esc(a.email)}</b>. It can take a minute, so check spam too.</p>
+        <input id="acct-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" aria-label="6-digit code" class="acct-code" value="${esc(a.code||'')}">
+        <div id="acct-err" class="err">${esc(a.err||'')}</div>
+        <button class="gf-go" data-act="acct-verify" ${a.busy?'disabled':''}>${a.busy?'Checking…':'Sign in'}</button>
+        <button class="linkbtn acct-alt" data-act="acct-back">Use a different email</button>`
+      :`<p class="hint" style="margin:0 0 14px">Your sessions are saved online and kept in sync on every device you sign in on. Everything already on this phone comes with you.</p>
+        <input id="acct-email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" aria-label="Email" value="${esc(a.email||'')}">
+        <div id="acct-err" class="err">${esc(a.err||'')}</div>
+        <button class="gf-go" data-act="acct-send" ${a.busy?'disabled':''}>${a.busy?'Sending…':'Email me a code'}</button>`}
+    </div>
+  </div>`;
+  document.body.classList.add('sheet-open');
+  const f=root.querySelector('#acct-code')||root.querySelector('#acct-email');if(f&&!a.busy)setTimeout(()=>f.focus(),60);
+}
+async function acctSend(){
+  const a=S.acct, el=$('#acct-email'), email=(el?el.value:a.email||'').trim();
+  if(!/^\S+@\S+\.\S+$/.test(email)){a.err='Enter a valid email.';renderAcct();return}
+  a.email=email;a.busy=true;a.err='';renderAcct();
+  try{await cloud.sendCode(email);a.step='code'}catch(e){a.err='Couldn’t send the code: '+e.message}
+  a.busy=false;renderAcct();
+}
+async function acctVerify(){
+  const a=S.acct, el=$('#acct-code'), code=(el?el.value:'').replace(/\D/g,'');
+  a.code=code;
+  if(code.length<6){a.err='Enter the 6-digit code from the email.';renderAcct();return}
+  a.busy=true;a.err='';renderAcct();
+  try{await cloud.verify(a.email,code);S.acct=null;S.msg=null;S.bkMsg=`Signed in. Your sessions are synced to ${a.email}.`;renderAcct();render()}
+  catch(e){a.busy=false;a.err=/expired|invalid/i.test(e.message)?'That code didn’t work or has expired. Check it, or go back and send a new one.':'Couldn’t sign in: '+e.message;renderAcct()}
+}
 function renderHeader(){
   const el=$('#hact');if(!el)return;
   el.innerHTML=`<button class="hbtn hdots" data-act="exp-menu" aria-label="Backup and export" aria-expanded="${S.expMenu?'true':'false'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`+
-    (S.expMenu?`<div class="hmenu" role="menu"><button role="menuitem" data-act="bk-json">${IC_UP}<span>Back up<small>Save a backup file to restore later</small></span></button><button role="menuitem" data-act="bk-csv">${IC_UP}<span>Export spreadsheet<small>CSV for Excel, Sheets or Numbers</small></span></button>${S.canWrite?`<label role="menuitem" class="hmi">${IC_DN}<span>Import backup<small>Load a backup file</small></span><input type="file" id="bk-file" accept=".json,application/json" hidden></label>`:''}<div class="hsep"></div><button role="menuitemcheckbox" aria-checked="${S.skyMove}" data-act="sky-move" class="htog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Moving background<small>${S.skyMove?'Stars drift and twinkle':'Frozen, saves a little battery'}</small></span><span class="tgl ${S.skyMove?'on':''}" aria-hidden="true"></span></button></div>`:'');
+    (S.expMenu?`<div class="hmenu" role="menu">${acctMenu()}<button role="menuitem" data-act="bk-json">${IC_UP}<span>Back up<small>Save a backup file to restore later</small></span></button><button role="menuitem" data-act="bk-csv">${IC_UP}<span>Export spreadsheet<small>CSV for Excel, Sheets or Numbers</small></span></button>${S.canWrite?`<label role="menuitem" class="hmi">${IC_DN}<span>Import backup<small>Load a backup file</small></span><input type="file" id="bk-file" accept=".json,application/json" hidden></label>`:''}<div class="hsep"></div><button role="menuitemcheckbox" aria-checked="${S.skyMove}" data-act="sky-move" class="htog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Moving background<small>${S.skyMove?'Stars drift and twinkle':'Frozen, saves a little battery'}</small></span><span class="tgl ${S.skyMove?'on':''}" aria-hidden="true"></span></button></div>`:'');
 }
 function render(){
   const v=(location.hash||'#session').slice(1);
@@ -827,6 +982,7 @@ function gfDateCommit(el){
   if(v===(S.fd.range==='custom'?S.fd[k]:''))return;
   S.fd[k]=v;S.fd.range=(S.fd.from||S.fd.to)?'custom':'all';renderSheet();
 }
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='acct-email'){e.preventDefault();acctSend()}else if(e.target.id==='acct-code'){e.preventDefault();acctVerify()}});
 document.addEventListener('focusin',e=>{const el=e.target;if(el.matches&&el.matches('[data-act=gf-from],[data-act=gf-to]'))gfDateFocus(el)});
 document.addEventListener('focusout',e=>{const el=e.target;if(el.matches&&el.matches('[data-act=gf-from],[data-act=gf-to]')){if(!el._picked&&el._wasEmpty)el.value='';gfDateCommit(el)}});
 function renderSheet(){
@@ -1119,10 +1275,17 @@ document.addEventListener('click',ev=>{
   if(!b&&S.expMenu&&!ev.target.closest('.hmenu')){S.expMenu=false;renderHeader();return}
   if(!b||b.disabled)return;
   const act=b.dataset.act, s=curSession(b), i=+b.dataset.i;
-  if(act!=='ask'&&act!=='discard'&&act!=='del'&&act!=='p-del')S.confirm=null;
-  if(act!=='exp-menu'&&act!=='sky-move')S.expMenu=false;
+  if(act!=='ask'&&act!=='discard'&&act!=='del'&&act!=='p-del'&&act!=='acct-out')S.confirm=null;
+  if(!['exp-menu','sky-move','acct-sync','acct-out'].includes(act))S.expMenu=false;
   switch(act){
     case 'exp-menu':S.expMenu=!S.expMenu;break;
+    case 'acct-open':S.expMenu=false;S.acct={step:'email',email:'',anim:true};renderHeader();renderAcct();return;
+    case 'acct-close':S.acct=null;renderAcct();return;
+    case 'acct-back':S.acct.step='email';S.acct.err='';S.acct.code='';renderAcct();return;
+    case 'acct-send':acctSend();return;
+    case 'acct-verify':acctVerify();return;
+    case 'acct-sync':S.expMenu=true;cloud.sync();break;
+    case 'acct-out':if(S.confirm!=='acct-out'){S.confirm='acct-out';S.expMenu=true;break}S.confirm=null;cloud.signOut();S.expMenu=false;S.bkMsg='Signed out. Your sessions are still on this phone.';break;
     case 'sky-move':S.skyMove=!S.skyMove;try{localStorage.setItem('lonestar.sky',S.skyMove?'1':'0')}catch(e){}S.expMenu=true;break;
     case 'meta-open':S.metaOpen=true;break;
     case 'meta-close':S.metaOpen=false;break;
@@ -1257,7 +1420,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-26k';
+const BUILD='2026-12-27a';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
