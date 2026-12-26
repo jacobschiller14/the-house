@@ -1304,9 +1304,9 @@ function renderSheet(){
     <div class="gf-head"><button class="gf-x" data-act="gf-cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>Filters</b><button class="gf-ok" data-act="gf-apply" aria-label="Apply filters" ${n?'':'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></button></div>
     <div class="gf-body">
       ${gfTop(d,n,N)}
-      ${o.games.length>1?tsec('Games',d.games.length,'two',o.games.map(g=>tile(d.games.includes(g),g,'gf-game',g)).join('')):''}
-      ${o.locs.length>1?tsec('Venues',d.locs.length,'two',o.locs.map(l=>tile(d.locs.includes(l),l,'gf-loc',l)).join('')):''}
-      ${o.sizes.length>1?tsec('Table size',d.sizes.length,'four',o.sizes.map(z=>tile(d.sizes.includes(z),z+(z===1?' player':' players'),'gf-size',z)).join('')):''}
+      ${o.games.length?tsec('Games',d.games.length,'two',o.games.map(g=>tile(d.games.includes(g),g,'gf-game',g)).join('')):''}
+      ${o.locs.length?tsec('Venues',d.locs.length,'two',o.locs.map(l=>tile(d.locs.includes(l),l,'gf-loc',l)).join('')):''}
+      ${o.sizes.length?tsec('Table size',d.sizes.length,'four',o.sizes.map(z=>tile(d.sizes.includes(z),z+(z===1?' player':' players'),'gf-size',z)).join('')):''}
       ${tsec('Day of week',d.days.length,'seven',[0,1,2,3,4,5,6].map(i=>tile(d.days.includes(i),DAYN[i].slice(0,3),'gf-day',i)).join(''))}
       ${sec('Player',d.player!=='all'?1:'',ck(d.player==='all','Everyone','gf-player','all',`<span class="av">ALL</span>`)+o.players.map(p=>ck(d.player===p.id,p.name,'gf-player',p.id,av(p.name))).join('')
         +(d.player!=='all'&&(S.ft||'gf')==='gf'?`<div class="gf-sub">Show as</div>`+chipset([['house','Your view'],['player','Their view']],d.persp,'gf-persp'):''))}
@@ -1839,7 +1839,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-27p';
+const BUILD='2026-12-27q';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
