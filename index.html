@@ -1303,7 +1303,7 @@ function gfPlayerRes(o,q){
 function gfPlayerSec(d,o){
   const p=d.player!=='all'&&(o.players.find(x=>x.id===d.player)||{id:d.player,name:S.players[d.player]?.name||'Player'});
   const sel=p?`<div class="gf-psel">${av(p.name)}<b>${esc(p.name)}</b><button class="gf-px" data-act="gf-player" data-v="all" aria-label="Remove player filter">×</button></div>
-    ${(S.ft||'gf')==='gf'?`<div class="gf-sub">Show as</div><div class="gf-tiles two">${[['house','Your view'],['player','Their view']].map(([k,l])=>`<button class="gf-tile ${d.persp===k?'on':''}" data-act="gf-persp" data-v="${k}" aria-pressed="${d.persp===k}">${l}</button>`).join('')}</div>`:''}`:'';
+`:'';
   return `<div class="gf-tsec"><div class="gf-big">Player${p?'<span class="gf-tn">1</span>':''}</div>${sel}
     ${p?'':`<label class="gf-psearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gf-pq" type="search" placeholder="Search players" value="${esc(S.fdQ||'')}" autocomplete="off" aria-label="Search players" enterkeyhint="search"></label>
     <div id="gf-pres">${gfPlayerRes(o,S.fdQ)}</div>`}</div>`;
@@ -1716,7 +1716,7 @@ document.addEventListener('click',ev=>{
     case 'gf-pick':S.fd.player=b.dataset.v;S.fdQ='';renderSheet();return;
     case 'gf-open':S.fdQ='';S.ft=b.dataset.t||'gf';S.fd=JSON.parse(JSON.stringify(S[S.ft]));S.fdAnim=true;renderSheet();return;
     case 'gf-cancel':S.fd=null;renderSheet();return;
-    case 'gf-apply':S[S.ft||'gf']=S.fd;S.fd=null;break;
+    case 'gf-apply':S.fd.persp='house';S[S.ft||'gf']=S.fd;S.fd=null;break;
     case 'gf-dreset':S.fd=GF0();renderSheet();return;
     case 'gf-dclear':S.fd[b.dataset.k]='';S.fd.range=(S.fd.from||S.fd.to)?'custom':'all';renderSheet();return;
     case 'gf-reset':S.gf=GF0();break;
@@ -1866,7 +1866,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-27r';
+const BUILD='2026-12-27s';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
