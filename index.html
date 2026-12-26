@@ -140,6 +140,51 @@ label.hbtn{flex-direction:row;margin:0}
 .hostchip .m{flex:1;min-width:0}
 .hostchip .m small{display:block;color:var(--muted);font-size:12px}
 .hsep{height:1px;background:var(--line2);margin:4px 6px}
+.uav{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex:none;background-size:cover;background-position:center;font-family:var(--display);font-weight:700;letter-spacing:.02em}
+.hacct2{display:flex;align-items:center;gap:12px;width:100%;padding:10px;background:transparent;border:0;border-radius:10px;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.hacct2:hover,.hacct2:active{background:var(--line)}
+.hacct2>span:not(.uav){flex:1;min-width:0}
+.hacct2 b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hacct2 small{display:block;font-size:12px;color:var(--muted);margin-top:2px} .hacct2 small.neg{color:var(--neg)}
+.hchev2{width:16px;height:16px;color:var(--muted);flex:none}
+.tlink{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;font-weight:600;padding:10px 6px;cursor:pointer}
+.tlink.neg{color:var(--neg)}
+body.gated{overflow:hidden}
+body.gated>#app,body.gated>header,body.gated>nav{visibility:hidden}
+.gate{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 70% at 50% 0%,#1c2b2b 0%,var(--bg) 60%);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;padding:max(48px,env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom))}
+.g-in{width:100%;max-width:380px;display:flex;flex-direction:column;margin:auto 0}
+.g-logo{width:76px;height:76px;align-self:center;margin-bottom:14px;filter:drop-shadow(0 0 18px #f0a35f55)}
+.gate h1{font-family:var(--display);font-size:34px;font-weight:700;text-align:center;margin:0 0 4px;letter-spacing:-.01em}
+.gate h2{font-family:var(--display);font-size:26px;font-weight:700;margin:0 0 6px}
+.g-tag{color:var(--muted);font-size:15px;line-height:1.45;margin:0 0 24px}
+.gate h1+.g-tag{text-align:center}
+.gate .g-tag b{color:var(--text)}
+.gate input:not([type=file]){width:100%;font-size:17px}
+.gate .gf-go{margin-top:14px}
+.gate .err{margin-top:8px}
+.g-fine{color:var(--muted);font-size:12.5px;line-height:1.45;margin:14px 0 0}
+.g-alt{align-self:center;margin-top:8px}
+.g-fresh{margin-top:10px;width:100%;justify-content:center;min-height:48px}
+.pf-lab{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);font-weight:600;margin-top:14px}
+.pf-lab input{color:var(--text);font-weight:400}
+.pf-lab input:disabled{opacity:.6}
+.pf-av{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pf-pic{position:relative;cursor:pointer;display:block}
+.pf-cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#1a1208;display:flex;align-items:center;justify-content:center;border:3px solid var(--bg)}
+.ac-sheet .pf-cam{border-color:var(--panel)}
+.pf-cam svg{width:16px;height:16px}
+.pf-cols{display:flex;gap:10px}
+.pf-col{width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;padding:0;box-shadow:0 0 0 2px transparent;transition:box-shadow .15s}
+.pf-col.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px currentColor;color:var(--text)}
+.ac-sheet{max-height:88vh!important}
+.ac-sheet .pf-lab input{background:var(--bg);border:1px solid var(--line2)} .ac-sheet .pf-lab input:focus{border-color:var(--accent)}
+.ac-sync{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 12px;padding:12px 14px;border-radius:12px;background:var(--panel2);font-size:13px;color:var(--muted)}
+.ac-sync .neg{color:var(--neg)}
+.btn.wide{width:100%;justify-content:center;min-height:46px}
+.ac-out{margin-top:4px}
+.ac-delbtn{display:block;margin:8px auto 0}
+.ac-del h3{font-family:var(--display);font-size:20px;margin:6px 0 8px}
+.ac-del .btn{margin-top:10px}
 .hmenu button{background:none;border:0;color:var(--text);text-align:left;padding:10px 12px;border-radius:9px;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer}
 .hmenu button:hover{background:var(--line2)}
 .hmenu small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}
@@ -715,7 +760,8 @@ const LS_KEY='thehouse.v1';
 
 /* ---------- cloud: accounts (email code) + sync to Supabase. Local-first: the phone copy is always written first. ---------- */
 const CLOUD_CFG=window.LONESTAR_CLOUD||{url:'https://rwpxwudwmfqnmlhkaoav.supabase.co',key:'sb_publishable_MwQyLkReoxJxlne1-KPCVg_-WbrS_yU'};
-function cloudUI(){if(S.expMenu)renderHeader()}
+function gateSync(){const r=$('#gate-root'),showing=!!(r&&r.innerHTML);if(needGate()!==showing)renderGate()}
+function cloudUI(){if(S.expMenu)renderHeader();if(typeof needGate==='function'&&S.mode==='local'){if(cloud.on()&&!cloud.signedIn&&!S.gate)S.gate={step:'welcome',note:'You were signed out. Sign in again to keep syncing.'};gateSync()}}
 const cloud=(()=>{
   const AK='lonestar.auth',OK='lonestar.outbox',PK='lonestar.pulled';
   const on=()=>!!(CLOUD_CFG.url&&CLOUD_CFG.key)&&!window.claude&&!window.PREVIEW_SEED;
@@ -730,7 +776,8 @@ const cloud=(()=>{
     if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status));e.status=r.status;throw e}
     return j;
   }
-  function setAuth(a){auth=a?{access_token:a.access_token,refresh_token:a.refresh_token,exp:Date.now()+((a.expires_in||3600)-60)*1000,email:a.user?.email||auth?.email||'',username:a.user?.user_metadata?.username??auth?.username??''}:null;if(auth)wr(AK,auth);else{try{localStorage.removeItem(AK)}catch(e){}}}
+  const jwtSub=t=>{try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||''}catch(e){return ''}};
+  function setAuth(a){auth=a?{access_token:a.access_token,refresh_token:a.refresh_token,exp:Date.now()+((a.expires_in||3600)-60)*1000,email:a.user?.email||auth?.email||'',username:a.user?.user_metadata?.username??auth?.username??'',uid:a.user?.id||auth?.uid||jwtSub(a.access_token)}:null;if(auth)wr(AK,auth);else{try{localStorage.removeItem(AK)}catch(e){}}}
   async function fresh(){
     if(!auth)return false;
     if(Date.now()<auth.exp)return true;
@@ -791,9 +838,18 @@ const cloud=(()=>{
   async function verify(email,token){
     const a=await api('/auth/v1/verify',{method:'POST',body:JSON.stringify({type:'email',email,token})});
     setAuth({...a,user:a.user||{email}});st.state='idle';st.err='';
-    markAll(); // first sign-in on this phone: upload everything already here
-    await sync();
+    try{localStorage.removeItem(PK)}catch(e){}
+    return auth.uid;
   }
+  /* profile: display name, photo and colour, one row per account */
+  const PFK='lonestar.profile';
+  let profile=rd(PFK,null);
+  async function getProfile(){await fresh();const r=await api(`/rest/v1/profiles?select=display_name,avatar,color&id=eq.${encodeURIComponent(auth.uid||jwtSub(auth.access_token))}`,{method:'GET'});profile=(r&&r[0])||null;wr(PFK,profile);return profile}
+  async function saveProfile(p){await fresh();const row={id:auth.uid||jwtSub(auth.access_token),display_name:p.display_name,avatar:p.avatar||null,color:p.color||null,updated_at:new Date().toISOString()};
+    await api('/rest/v1/profiles?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(row)});profile={display_name:row.display_name,avatar:row.avatar,color:row.color};wr(PFK,profile);cloudUI()}
+  async function deleteAccount(){await fresh();await api('/rest/v1/rpc/delete_my_account',{method:'POST',body:'{}'})}
+  /* forget everything this phone knows about the account: used on sign-out and account deletion */
+  function forget(){outbox={};wr(OK,outbox);try{localStorage.removeItem(PK);localStorage.removeItem(PFK);localStorage.removeItem('lonestar.linked')}catch(e){}profile=null;st.last=0}
   async function setUsername(name){
     await fresh();
     const u=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({data:{username:name}})});
@@ -809,7 +865,8 @@ const cloud=(()=>{
     window.addEventListener('online',()=>{if(auth)soon(300)});
     setInterval(()=>{if(!document.hidden&&auth)sync()},60000);
   }
-  return {on,mark,sync,syncNow,soon,sendCode,verify,signOut,setUsername,get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
+  if(auth&&!auth.uid){auth.uid=jwtSub(auth.access_token);wr(AK,auth)}
+  return {on,mark,markAll,sync,syncNow,soon,sendCode,verify,signOut,setUsername,getProfile,saveProfile,deleteAccount,forget,get profile(){return profile},get uid(){return auth?.uid||''},get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
 })();
 function persistLocal(){
   try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,players:S.players,sessions:S.sessions,games:S.games||null}));S.localOK=true}
@@ -861,7 +918,11 @@ async function init(){
   render();
   const t=setTimeout(()=>{if(S.mode==='loading'){S.note='Still connecting to your saved data…';render()}},10000);
   try{db=window.claude?await claude.use('db'):null}catch(e){db=null}
-  if(!db){clearTimeout(t);loadLocal();S.mode='local';render();if(cloud.on()&&cloud.signedIn)cloud.soon(200);return}
+  if(!db){clearTimeout(t);loadLocal();S.mode='local';
+    if(cloud.on()&&cloud.signedIn){try{if(!localStorage.getItem('lonestar.linked'))localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
+      if(!cloud.profile)cloud.getProfile().then(p=>{if(!p&&cloud.signedIn){S.needProfile=true;S.gate={step:'profile'};render()}else cloudUI()}).catch(()=>{});
+      cloud.soon(200)}
+    render();return}
   try{const u=await claude.use('user');if(u&&typeof u.can==='function'){const c=await u.can('data.write');if(c===false)S.canWrite=false;if(c!==null)S.writeChecked=true}}catch(e){}
   const got={players:false,sessions:false};
   const onErr=e=>{clearTimeout(t);S.mode='ready';S.msg='Data connection lost ('+(e&&e.code||'error')+'). Reload to reconnect.';render()};
@@ -932,12 +993,98 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitVars);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook()})();
 const IC_CLOUD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg>';
 function ago(t){if(!t)return 'not yet';const s=(Date.now()-t)/1000;return s<45?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' hr ago':dfmt(t)}
+/* ---- accounts: required sign-in, profile, account page ---- */
+const AV_COLORS=['#f0a35f','#6fcf97','#5fb4f0','#c38cf0','#f06a8f','#e8d35f'];
+const initials=n=>String(n||'').trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase()||'?';
+function avatarHTML(p,size){p=p||{};const c=p.color||AV_COLORS[0];
+  return p.avatar?`<span class="uav" style="width:${size}px;height:${size}px;background-image:url('${p.avatar}')"></span>`
+    :`<span class="uav" style="width:${size}px;height:${size}px;background:${c}22;color:${c};box-shadow:inset 0 0 0 1.5px ${c}88;font-size:${Math.round(size*.36)}px">${esc(initials(p.display_name||cloud.username||cloud.email))}</span>`}
+const localCount=()=>Object.keys(S.sessions).length;
+function wipeLocal(){S.sessions={};S.players={};S.games=null;cloud.forget();persistLocal()}
+function needGate(){return cloud.on()&&S.mode==='local'&&(!cloud.signedIn||!!S.needProfile||!!S.gate)}
+async function photoToData(file){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const z=160,c=document.createElement('canvas');c.width=c.height=z;const g=c.getContext('2d'),m=Math.min(img.width,img.height);
+    g.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,z,z);return c.toDataURL('image/jpeg',.82)}
+  finally{URL.revokeObjectURL(url)}
+}
+function profileForm(p,ctx){
+  return `<div class="pf-av"><label class="pf-pic" aria-label="Choose a photo">${avatarHTML({...p,display_name:p.display_name||'?'},92)}<span class="pf-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><input type="file" accept="image/*" id="pf-file" data-ctx="${ctx}" hidden></label>
+    <div class="pf-cols">${AV_COLORS.map(c=>`<button class="pf-col ${!p.avatar&&(p.color||AV_COLORS[0])===c?'on':''}" style="background:${c}" data-act="pf-color" data-c="${c}" data-ctx="${ctx}" aria-label="Colour ${c}"></button>`).join('')}</div>
+    ${p.avatar?`<button class="tlink" data-act="pf-nophoto" data-ctx="${ctx}">Remove photo</button>`:''}</div>
+    <label class="pf-lab">Your name<input id="pf-name" maxlength="40" autocomplete="name" placeholder="Jacob" value="${esc(p.display_name||'')}"></label>`;
+}
+function renderGate(){
+  let root=$('#gate-root');
+  if(!root){root=document.createElement('div');root.id='gate-root';document.body.appendChild(root)}
+  if(!needGate()){if(root.innerHTML){root.innerHTML='';document.body.classList.remove('gated')}return}
+  const g=S.gate||(S.gate={step:cloud.signedIn?'profile':'welcome'});
+  if(g.step==='profile'&&!g.p)g.p={display_name:cloud.profile?.display_name||cloud.username||'',color:AV_COLORS[0]};
+  document.body.classList.add('gated');
+  const logo=`<svg class="g-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 7"/><path d="M50 30.5L55.2 44.6L70.2 45L58.3 54.2L62.6 68.6L50 60.1L37.4 68.6L41.7 54.2L29.8 45L44.8 44.6Z" fill="var(--accent)"/></svg>`;
+  let body='';
+  if(g.step==='welcome')body=`${logo}<h1>Lonestar</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
+    <label class="pf-lab">Email<input id="g-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="you@email.com" value="${esc(g.email||'')}"></label>
+    <div class="err" id="g-err">${esc(g.err||'')}</div>
+    <button class="gf-go" data-act="g-send" ${g.busy?'disabled':''}>${g.busy?'Sending…':'Continue'}</button>
+    <p class="g-fine">We’ll email you a 6-digit code. No passwords. New here? This creates your account.</p>`;
+  else if(g.step==='code')body=`<h2>Check your email</h2><p class="g-tag">Enter the 6-digit code we sent to <b>${esc(g.email)}</b>. Check spam if it isn’t there in a minute.</p>
+    <input id="g-code" class="acct-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" aria-label="6-digit code" value="${esc(g.code||'')}">
+    <div class="err" id="g-err">${esc(g.err||'')}</div>
+    <button class="gf-go" data-act="g-verify" ${g.busy?'disabled':''}>${g.busy?'Checking…':'Sign in'}</button>
+    <button class="tlink g-alt" data-act="g-back">Use a different email</button>`;
+  else if(g.step==='import'){const n=localCount();body=`<h2>Sessions on this phone</h2><p class="g-tag">This phone already has <b>${n} session${n===1?'':'s'}</b> that aren’t in your account. What should we do with them?</p>
+    <button class="gf-go" data-act="g-keep" ${g.busy?'disabled':''}>${g.busy?'Adding…':`Add them to my account`}</button>
+    <button class="btn g-fresh ${g.confirm?'danger':''}" data-act="g-fresh" ${g.busy?'disabled':''}>${g.confirm?'Tap again: remove them from this phone':'Start fresh'}</button>
+    <p class="g-fine">Start fresh removes them from this phone only. Anything already in your account stays.</p>`}
+  else if(g.step==='profile')body=`<h2>Set up your profile</h2><p class="g-tag">Add your name and a photo. You can change these anytime.</p>
+    ${profileForm(g.p,'gate')}<div class="err" id="g-err">${esc(g.err||'')}</div>
+    <button class="gf-go" data-act="g-profile" ${g.busy?'disabled':''}>${g.busy?'Saving…':'Start using Lonestar'}</button>`;
+  root.innerHTML=`<div class="gate" role="dialog" aria-modal="true" aria-label="Sign in to Lonestar"><div class="g-in">${body}</div></div>`;
+  const f=root.querySelector('#g-code')||(g.step==='welcome'&&!g.email?root.querySelector('#g-email'):null);if(f&&!g.busy)setTimeout(()=>f.focus(),80);
+}
+async function gateAfterSignIn(){
+  const g=S.gate;
+  const n=localCount(), linked=(()=>{try{return localStorage.getItem('lonestar.linked')}catch(e){return null}})();
+  if(n&&linked!==cloud.uid){g.step='import';g.busy=false;g.err='';renderGate();return}
+  await gateFinish();
+}
+async function gateFinish(){
+  const g=S.gate;try{localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
+  g.busy=true;renderGate();
+  await cloud.syncNow().catch(()=>{});
+  let p=null,ok=true;try{p=await cloud.getProfile()}catch(e){ok=false}
+  g.busy=false;
+  if(ok&&!p){S.needProfile=true;g.step='profile';g.p={display_name:cloud.username||'',color:AV_COLORS[0]};renderGate();return}
+  S.needProfile=false;S.gate=null;renderGate();render();
+}
+async function gateHandle(act,b){
+  const g=S.gate;if(!g)return;
+  if(act==='g-send'){const email=($('#g-email')?.value||'').trim();g.email=email;
+    if(!/^\S+@\S+\.\S+$/.test(email)){g.err='Enter a valid email.';renderGate();return}
+    g.busy=true;g.err='';renderGate();
+    try{await cloud.sendCode(email);g.step='code';g.code=''}catch(e){g.err=navigator.onLine===false?'You’re offline. Connect to the internet to sign in.':'Couldn’t send the code: '+e.message}
+    g.busy=false;renderGate();return}
+  if(act==='g-back'){g.step='welcome';g.err='';renderGate();return}
+  if(act==='g-verify'){const code=($('#g-code')?.value||'').replace(/\D/g,'');g.code=code;
+    if(code.length<6){g.err='Enter the 6-digit code from the email.';renderGate();return}
+    g.busy=true;g.err='';renderGate();
+    try{await cloud.verify(g.email,code)}catch(e){g.busy=false;g.err=/expired|invalid/i.test(e.message)?'That code didn’t work or has expired. Check it, or go back and send a new one.':'Couldn’t sign in: '+e.message;renderGate();return}
+    await gateAfterSignIn();return}
+  if(act==='g-keep'){g.busy=true;renderGate();cloud.markAll();await gateFinish();return}
+  if(act==='g-fresh'){if(!g.confirm){g.confirm=true;renderGate();return}wipeLocal();await gateFinish();return}
+  if(act==='g-profile'){const name=($('#pf-name')?.value||'').trim().replace(/\s+/g,' ');g.p.display_name=name;
+    if(!name){g.err='Add your name.';renderGate();return}
+    g.busy=true;g.err='';renderGate();
+    try{await cloud.saveProfile(g.p);S.needProfile=false;S.gate=null;renderGate();S.bkMsg=`Welcome, ${name.split(' ')[0]}!`;render()}
+    catch(e){g.busy=false;g.err=navigator.onLine===false?'You’re offline. Connect to save your profile.':'Couldn’t save: '+e.message;renderGate()}
+    return}
+}
 function acctMenu(){
-  if(!cloud.on())return '';
-  if(!cloud.signedIn)return `<button role="menuitem" data-act="acct-open">${IC_CLOUD}<span>Sign in to sync<small>Back up online and use any device</small></span></button><div class="hsep"></div>`;
-  const s=cloud.st, line=s.state==='syncing'?'Syncing…':s.state==='error'?esc(s.err):`Synced ${ago(s.last)}`;
-  return `<div class="hacct">${IC_CLOUD}<span><b>${cloud.username?'@'+esc(cloud.username):'Signed in'}</b><small class="${s.state==='error'?'neg':''}">${line}</small></span></div>
-    <div class="hrow"><button class="btn sm" data-act="acct-name">${cloud.username?'Edit username':'Pick username'}</button><button class="btn sm" data-act="acct-sync">Sync now</button></div><div class="hrow"><button class="btn sm ghost" data-act="acct-out">${S.confirm==='acct-out'?'Tap again to sign out':'Sign out'}</button></div><div class="hsep"></div>`;
+  if(!cloud.on()||!cloud.signedIn)return '';
+  const s=cloud.st, p=cloud.profile||{}, line=s.state==='syncing'?'Syncing…':s.state==='error'?esc(s.err):`Synced ${ago(s.last)}`;
+  return `<button class="hacct2" role="menuitem" data-act="acct-page">${avatarHTML(p,40)}<span><b>${esc(p.display_name||(cloud.username?'@'+cloud.username:'Your account'))}</b><small class="${s.state==='error'?'neg':''}">${line}</small></span><svg class="hchev2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="hsep"></div>`;
 }
 function renderAcct(){
   let root=$('#acct-root');
@@ -945,6 +1092,25 @@ function renderAcct(){
   const a=S.acct;
   if(!a){root.innerHTML='';if(!S.fd)document.body.classList.remove('sheet-open');return}
   const an=a.anim?' anim':'';a.anim=false;
+  if(a.step==='account'){const p=a.p, s=cloud.st, q=cloud.queued;
+    const body=a.del?`<div class="ac-del"><h3>Delete your account?</h3><p class="hint">This permanently deletes your account, your profile and every session saved to it, on every device. It can’t be undone. Download a backup first from the ⋯ menu if you might want them.</p>
+        <div class="err">${esc(a.err||'')}</div>
+        <button class="btn danger wide" data-act="ac-del-go" ${a.busy?'disabled':''}>${a.busy?'Deleting…':'Delete my account forever'}</button>
+        <button class="btn ghost wide" data-act="ac-del-cancel">Keep my account</button></div>`
+      :`${profileForm(p,'acct')}
+        <label class="pf-lab">Username<div class="acct-at"><span>@</span><input id="acct-name" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="optional" aria-label="Username" value="${esc(a.name??cloud.username??'')}"></div></label>
+        <label class="pf-lab">Email<input value="${esc(cloud.email)}" disabled aria-label="Email"></label>
+        <div class="err" id="acct-err">${esc(a.err||'')}</div>
+        <button class="gf-go" data-act="ac-save" ${a.busy?'disabled':''}>${a.busy?'Saving…':a.saved?'Saved ✓':'Save changes'}</button>
+        <div class="ac-sync"><span class="${s.state==='error'?'neg':''}">${s.state==='syncing'?'Syncing…':s.state==='error'?esc(s.err):`Synced ${ago(s.last)}`}</span><button class="btn sm" data-act="acct-sync">Sync now</button></div>
+        <button class="btn wide ac-out ${a.out?'danger':''}" data-act="ac-out">${a.out?(q?`${q} change${q===1?'':'s'} haven’t synced. Tap again to sign out anyway`:'Tap again to sign out'):'Sign out'}</button>
+        <p class="g-fine" style="text-align:center">Signing out removes your sessions from this phone. They stay safe in your account.</p>
+        <button class="tlink neg ac-delbtn" data-act="ac-del">Delete account</button>`;
+    root.innerHTML=`<div class="gf-scrim${an}" data-act="acct-close"></div>
+    <div class="gf-sheet acct ac-sheet${an}" role="dialog" aria-modal="true" aria-label="Your account"><div class="gf-grab"></div>
+      <div class="gf-head"><button class="gf-x" data-act="acct-close" aria-label="Close">×</button><b>Account</b><span style="min-width:44px"></span></div>
+      <div class="gf-body acct-body">${body}</div></div>`;
+    document.body.classList.add('sheet-open');return}
   root.innerHTML=`<div class="gf-scrim${an}" data-act="acct-close"></div>
   <div class="gf-sheet acct${an}" role="dialog" aria-modal="true" aria-label="Sign in">
     <div class="gf-grab"></div>
@@ -1013,6 +1179,19 @@ function afterSessionSaved(){
   let last=0;try{last=+localStorage.getItem('lonestar.nudge')||0}catch(e){}
   if(Date.now()-last>864e5){S.bkMsg='Session saved on this phone. Sign in from the ⋯ menu to back it up online.';try{localStorage.setItem('lonestar.nudge',Date.now())}catch(e){}}
 }
+async function acctDelete(){
+  const a=S.acct;a.busy=true;a.err='';renderAcct();
+  try{await cloud.deleteAccount();cloud.signOut();wipeLocal();S.acct=null;renderAcct();S.gate={step:'welcome',err:'',note:'Your account was deleted.'};renderGate();render()}
+  catch(e){a.busy=false;a.err=navigator.onLine===false?'You’re offline. Connect to delete your account.':'Couldn’t delete it: '+e.message;renderAcct()}
+}
+async function acctSaveAll(){
+  const a=S.acct;a.p.display_name=($('#pf-name')?.value||'').trim().replace(/\s+/g,' ');const un=($('#acct-name')?.value||'').trim().replace(/^@/,'');a.name=un;
+  if(!a.p.display_name){a.err='Add your name.';renderAcct();return}
+  if(un&&!/^[A-Za-z0-9._]{3,20}$/.test(un)){a.err='Usernames are 3–20 letters, numbers, dots or underscores.';renderAcct();return}
+  a.busy=true;a.err='';renderAcct();
+  try{await cloud.saveProfile(a.p);if(un!==(cloud.username||''))await cloud.setUsername(un);a.busy=false;a.saved=true;a.dirty=false;renderAcct();renderHeader()}
+  catch(e){a.busy=false;a.err=navigator.onLine===false?'You’re offline. Connect to save.':'Couldn’t save: '+e.message;renderAcct()}
+}
 async function acctSaveName(){
   const a=S.acct, el=$('#acct-name'), name=(el?el.value:'').trim().replace(/^@/,'');
   a.name=name;
@@ -1027,6 +1206,7 @@ function renderHeader(){
     (S.expMenu?`<div class="hmenu" role="menu">${acctMenu()}<button role="menuitem" data-act="exp-pick" aria-expanded="${!!S.expPick}">${IC_UP}<span>Export</span><svg class="hchev ${S.expPick?'open':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${S.expPick?`<div class="hexp"><button data-act="bk-json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v5M9.5 14.5 12 17l2.5-2.5"/></svg><b>Backup file</b></button><button data-act="bk-csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg><b>Spreadsheet</b></button></div>`:''}${S.canWrite?`<label role="menuitem" class="hmi">${IC_DN}<span>Import backup</span><input type="file" id="bk-file" accept=".json,application/json" hidden></label>`:''}<div class="hsep"></div><button role="menuitemcheckbox" aria-checked="${S.skyMove}" data-act="sky-move" class="htog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Moving background</span><span class="tgl ${S.skyMove?'on':''}" aria-hidden="true"></span></button></div>`:'');
 }
 function render(){
+  gateSync();
   const v=(location.hash||'#session').slice(1);
   S.view=VIEWS.some(x=>x[0]===v)?v:'session';
   const open=openSession();
@@ -1774,6 +1954,7 @@ document.addEventListener('click',ev=>{
   if(act!=='pick-game'&&S.delGame){S.delGame=null}
   if(act!=='ask'&&act!=='discard'&&act!=='del'&&act!=='p-del'&&act!=='acct-out')S.confirm=null;
   if(!['exp-menu','exp-pick','sky-move','acct-sync','acct-out'].includes(act))S.expMenu=false;
+  if(/^g-/.test(act)){gateHandle(act,b);return}
   switch(act){
     case 'exp-menu':S.expMenu=!S.expMenu;S.expPick=false;break;
     case 'exp-pick':S.expPick=!S.expPick;renderHeader();return;
@@ -1786,6 +1967,15 @@ document.addEventListener('click',ev=>{
     case 'bd-close':S.bdSheet=false;renderBdSheet();return;
     case 'bd-m':S.bdm=b.dataset.m;S.bdSheet=false;renderBdSheet();break;
     case 'role-set':{S.roleMenu=false;const ch=b.dataset.r!==S.role;if(ch){setRole(b.dataset.r);S.bd=null;S.editing=null;S.anim=true;S.flip=true}break}
+    case 'acct-page':{S.expMenu=false;const p=cloud.profile||{};S.acct={step:'account',p:{display_name:p.display_name||'',avatar:p.avatar||null,color:p.color||AV_COLORS[0]},name:cloud.username,anim:true};renderHeader();renderAcct();cloud.getProfile().then(x=>{if(x&&S.acct&&S.acct.step==='account'&&!S.acct.dirty){S.acct.p={...x};renderAcct()}}).catch(()=>{});return}
+    case 'pf-color':{const t=b.dataset.ctx==='gate'?S.gate.p:S.acct.p;t.color=b.dataset.c;t.avatar=null;if(b.dataset.ctx==='gate'){t.display_name=$('#pf-name')?.value??t.display_name;renderGate()}else{S.acct.dirty=true;S.acct.saved=false;t.display_name=$('#pf-name')?.value??t.display_name;S.acct.name=$('#acct-name')?.value??S.acct.name;renderAcct()}return}
+    case 'pf-nophoto':{const t=b.dataset.ctx==='gate'?S.gate.p:S.acct.p;t.avatar=null;if(b.dataset.ctx==='gate')renderGate();else{S.acct.dirty=true;S.acct.saved=false;renderAcct()}return}
+    case 'ac-save':acctSaveAll();return;
+    case 'ac-out':{const a=S.acct;if(!a.out){a.out=true;renderAcct();cloud.syncNow().then(()=>{if(S.acct===a)renderAcct()});return}
+      cloud.signOut();wipeLocal();S.acct=null;renderAcct();S.gate={step:'welcome'};S.bkMsg=null;renderGate();render();return}
+    case 'ac-del':S.acct.del=true;S.acct.err='';renderAcct();return;
+    case 'ac-del-cancel':S.acct.del=false;renderAcct();return;
+    case 'ac-del-go':acctDelete();return;
     case 'acct-open':S.expMenu=false;S.acct={step:'email',email:'',anim:true};renderHeader();renderAcct();return;
     case 'acct-close':S.acct=null;renderAcct();return;
     case 'acct-back':S.acct.step='email';S.acct.err='';S.acct.code='';renderAcct();return;
@@ -1793,7 +1983,7 @@ document.addEventListener('click',ev=>{
     case 'acct-name':S.expMenu=false;S.acct={step:'name',edit:true,name:cloud.username,anim:true};renderHeader();renderAcct();return;
     case 'acct-save-name':acctSaveName();return;
     case 'acct-verify':acctVerify();return;
-    case 'acct-sync':S.expMenu=true;cloud.sync();break;
+    case 'acct-sync':if(S.acct&&S.acct.step==='account'){cloud.sync().then(()=>renderAcct());renderAcct();return}S.expMenu=true;cloud.sync();break;
     case 'acct-out':if(S.confirm!=='acct-out'){S.confirm='acct-out';S.expMenu=true;break}S.confirm=null;cloud.signOut();S.expMenu=false;S.bkMsg='Signed out. Your sessions are still on this phone.';break;
     case 'sky-move':S.skyMove=!S.skyMove;try{localStorage.setItem('lonestar.sky',S.skyMove?'1':'0')}catch(e){}S.expMenu=true;break;
     case 'meta-open':S.metaOpen=true;break;
@@ -1916,6 +2106,10 @@ document.addEventListener('change',ev=>{
   if(el.dataset.act==='filter'){S.filter=el.value;render();return}
   if((el.dataset.act==='gf-from'||el.dataset.act==='gf-to')&&S.fd){gfDateChange(el);return}
   if(el.dataset.act==='g2'){S.g2=el.value;try{localStorage.setItem('lonestar.g2',el.value)}catch(e){}render();return}
+  if(el.id==='pf-file'&&el.files&&el.files[0]){const ctx=el.dataset.ctx,f=el.files[0];
+    photoToData(f).then(d=>{const t=ctx==='gate'?S.gate?.p:S.acct?.p;if(!t)return;t.display_name=$('#pf-name')?.value??t.display_name;t.avatar=d;
+      if(ctx==='gate')renderGate();else{S.acct.name=$('#acct-name')?.value??S.acct.name;S.acct.dirty=true;S.acct.saved=false;renderAcct()}})
+    .catch(()=>{S.msg='That photo couldn’t be opened. Try a different one.';render()});return}
   if(el.id==='bk-file'&&el.files&&el.files[0]){const f=el.files[0];S.expMenu=false;f.text().then(t=>{S.bkMsg=importBackup(t);render()});return}
   if(el.dataset.gamesel){
     const ctx=el.dataset.gamesel;
@@ -1957,7 +2151,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-28o';
+const BUILD='2026-12-28p';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
