@@ -1312,7 +1312,8 @@ function gfPStats(){/* nights and your net against each player, on the current s
 }
 function gfInit(name){return esc(String(name||'').trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase()||'?')}
 function gfPlayerRes(o,q){
-  const st=gfPStats(), raw=(q||'').trim(), ql=raw.toLowerCase();
+  const raw=(q||'').trim(), ql=raw.toLowerCase();if(!ql)return '';
+  const st=gfPStats();
   const hl=n=>{if(!ql)return esc(n);const i=n.toLowerCase().indexOf(ql);return i<0?esc(n):esc(n.slice(0,i))+`<mark>${esc(n.slice(i,i+ql.length))}</mark>`+esc(n.slice(i+ql.length))};
   let list=o.players.map(p=>({...p,...(st[p.id]||{n:0,net:0})}));
   if(ql)list=list.filter(p=>p.name.toLowerCase().includes(ql)).sort((a,b)=>(a.name.toLowerCase().startsWith(ql)?0:1)-(b.name.toLowerCase().startsWith(ql)?0:1)||b.n-a.n||a.name.localeCompare(b.name));
@@ -1889,7 +1890,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-27t';
+const BUILD='2026-12-27u';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
