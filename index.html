@@ -876,6 +876,7 @@ function viewSession(){
   const today=new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
   const play='<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg>';
   return `<div class="start">
+    ${S.past?`<div><button class="btn ghost sm" data-act="toggle-past">← Back</button></div>`:''}
     <div><div class="eyebrow">${today}</div><h1 class="st-title">Tonight’s game</h1></div>
     <div class="pills" role="radiogroup" aria-label="Game">${L.map(x=>`<button role="radio" aria-checked="${x===g}" class="pill ${x===g?'on':''}" data-act="pick-game" data-g="${esc(x)}">${esc(x)}</button>`).join('')}<button class="pill pill-add" data-act="add-game-start">+ Game</button></div>
     ${addGameRow('start')}
@@ -1473,7 +1474,7 @@ document.addEventListener('click',ev=>{
       S.sessions[ns.id]=ns;save('sessions',ns,0);S.ending=false;S.draft=null;S.addingGame=null;S.past=false;S.metaOpen=false;break}
     case 'pick-game':keepDraft();S.draft={...(S.draft||{}),game:b.dataset.g};S.addingGame=null;break;
     case 'add-game-start':keepDraft();S.addingGame='start';render();setTimeout(()=>$('#ng-name')?.focus(),0);return;
-    case 'toggle-past':keepDraft();S.past=!S.past;break;
+    case 'toggle-past':keepDraft();S.past=!S.past;window.scrollTo(0,0);break;
     case 'add':{
       if(isPlay(s)){
         const name=$('#add-name').value.replace(/\s+/g,' ').trim(), err=$('#add-err');
@@ -1581,7 +1582,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-27c';
+const BUILD='2026-12-27d';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
