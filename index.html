@@ -971,7 +971,8 @@ function renderAcct(){
   const f=root.querySelector('#acct-code')||root.querySelector('#acct-name')||root.querySelector('#acct-email');if(f&&!a.busy)setTimeout(()=>f.focus(),60);
 }
 /* big numbers shrink until they fit their card instead of pushing the page wider */
-function fitText(){document.querySelectorAll('.kpi b,.fr b,#g-total,.bd-lv,.rm-v,.sum b').forEach(el=>{el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&fs>12&&n++<30){fs-=1.5;el.style.fontSize=fs+'px'}})}
+function fitOne(el){if(el.dataset.fs0===undefined)el.dataset.fs0=el.style.fontSize||'';el.style.fontSize=el.dataset.fs0;let fs=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&fs>12&&n++<40){fs-=1.5;el.style.fontSize=fs+'px'}}
+function fitText(){document.querySelectorAll('.kpi b,.fr b,#g-total,.bd-lv,.rm-v,.sum b').forEach(fitOne)}
 function renderRole(){
   let root=$('#role-root');
   if(!root){root=document.createElement('div');root.id='role-root';document.body.appendChild(root)}
@@ -1538,10 +1539,10 @@ function drawCharts(){
   const c1=charts[charts.length-1], cv=$('#c1'), eye=$('#g-eye'), tot=$('#g-total'), ngt=$('#g-night');
   const base={eye:eye.textContent,tot:tot.textContent,cls:tot.className};
   function scrub(i){
-    if(i===null){eye.textContent=base.eye;tot.textContent=base.tot;tot.className=base.cls;ngt.innerHTML='&nbsp;';return}
+    if(i===null){eye.textContent=base.eye;tot.textContent=base.tot;tot.className=base.cls;ngt.innerHTML='&nbsp;';fitOne(tot);return}
     const v=i?cum[i-1]:0;
     eye.textContent=i?dfmt(pts[i-1].s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'})+' · total':'Start';
-    tot.textContent=money(v);tot.className='mono '+cls(v);
+    tot.textContent=money(v);tot.className='mono '+cls(v);fitOne(tot);
     ngt.innerHTML=i?`<span class="${cls(pts[i-1].v)}">${money(pts[i-1].v)}</span> that night${pts[i-1].s.game?' · '+esc(pts[i-1].s.game):''}`:'&nbsp;';
   }
   const end=()=>{c1.setActiveElements([]);c1.update('none');scrub(null)};
@@ -1956,7 +1957,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-28m';
+const BUILD='2026-12-28n';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
