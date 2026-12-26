@@ -1154,7 +1154,7 @@ function viewGraphs(){
   const total=pts.reduce((a,x)=>a+x.v,0), chips=gfChips(f);
   const title=f.player==='all'?(S.role==='play'?'Playing net':'Hosting net'):(f.persp==='house'?`Your net vs ${esc(p?.name)}`:`${esc(p?.name)}’s net`);
   return `<section class="card">
-    <div class="gf-top"><div style="min-width:0"><div class="eyebrow" id="g-eye">${title} · cumulative</div>
+    <div class="gf-top"><div style="min-width:0"><div class="eyebrow" id="g-eye">${title}</div>
       <b class="mono ${cls(total)}" id="g-total" style="font-size:34px;letter-spacing:-.03em;display:block;margin-top:4px">${money(total)}</b>
       <div class="g-night" id="g-night">&nbsp;</div></div>
       <button class="gf-btn ${chips.length?'on':''}" data-act="gf-open" aria-label="Filter${chips.length?`, ${chips.length} on`:''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter${chips.length?`<span class="gf-n">${chips.length}</span>`:''}</button></div>
@@ -1582,7 +1582,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-27e';
+const BUILD='2026-12-27f';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
