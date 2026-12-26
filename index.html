@@ -1061,6 +1061,8 @@ function renderGate(){
   root.innerHTML=`<div class="gate" role="dialog" aria-modal="true" aria-label="Sign in to Lonestar"><div class="g-in">${body}</div></div>`;
   const f=root.querySelector('#g-code')||(g.step==='welcome'&&!g.email?root.querySelector('#g-email'):null);if(f&&!g.busy)setTimeout(()=>f.focus(),80);
 }
+function goHome(){S.bd=null;S.editing=null;S.past=false;S.roleMenu=false;S.expMenu=false;S.acct=null;
+  if((location.hash||'#session')!=='#session'){try{history.replaceState(null,'','#session')}catch(e){location.hash='#session'}}window.scrollTo(0,0)}
 async function gateAfterSignIn(){
   const g=S.gate;
   const n=localCount(), linked=(()=>{try{return localStorage.getItem('lonestar.linked')}catch(e){return null}})();
@@ -1074,7 +1076,7 @@ async function gateFinish(){
   let p=null,ok=true;try{p=await cloud.getProfile()}catch(e){ok=false}
   g.busy=false;
   if(ok&&!p){S.needProfile=true;g.step='profile';g.p={display_name:cloud.username||'',color:AV_COLORS[0]};renderGate();return}
-  S.needProfile=false;S.gate=null;renderGate();render();
+  S.needProfile=false;S.gate=null;goHome();renderGate();render();
 }
 async function gateHandle(act,b){
   const g=S.gate;if(!g)return;
@@ -1094,7 +1096,7 @@ async function gateHandle(act,b){
   if(act==='g-profile'){const name=($('#pf-name')?.value||'').trim().replace(/\s+/g,' ');g.p.display_name=name;
     if(!name){g.err='Add your name.';renderGate();return}
     g.busy=true;g.err='';renderGate();
-    try{await cloud.saveProfile(g.p);S.needProfile=false;S.gate=null;renderGate();S.bkMsg=`Welcome, ${name.split(' ')[0]}!`;render()}
+    try{await cloud.saveProfile(g.p);S.needProfile=false;S.gate=null;goHome();renderGate();S.bkMsg=`Welcome, ${name.split(' ')[0]}!`;render()}
     catch(e){g.busy=false;g.err=navigator.onLine===false?'You’re offline. Connect to save your profile.':'Couldn’t save: '+e.message;renderGate()}
     return}
 }
@@ -1206,7 +1208,7 @@ async function acctSaveAll(){
   if(!a.p.display_name){a.err='Add your name.';renderAcct();return}
   if(un&&!/^[A-Za-z0-9._]{3,20}$/.test(un)){a.err='Usernames are 3–20 letters, numbers, dots or underscores.';renderAcct();return}
   a.busy=true;a.err='';renderAcct();
-  try{await cloud.saveProfile(a.p);if(un!==(cloud.username||''))await cloud.setUsername(un);a.busy=false;a.saved=true;a.dirty=false;renderAcct();renderHeader()}
+  try{await cloud.saveProfile(a.p);if(un!==(cloud.username||''))await cloud.setUsername(un);if(S.acct===a)S.acct=null;renderAcct();renderHeader();render()}
   catch(e){a.busy=false;a.err=navigator.onLine===false?'You’re offline. Connect to save.':'Couldn’t save: '+e.message;renderAcct()}
 }
 async function acctSaveName(){
@@ -2169,7 +2171,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-28q';
+const BUILD='2026-12-28r';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
