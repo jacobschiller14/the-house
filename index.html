@@ -841,7 +841,7 @@ function render(){
   const open=openSession();
   renderHeader();
   const rnet=r=>allClosed().filter(x=>(r==='play')===isPlay(x)).reduce((a,x)=>a+houseNet(x),0);
-  const rmenu=S.roleMenu?`<div class="rmenu" role="menu" aria-label="Show stats for">${[['host','Hosting','When you’re the house'],['play','Playing','At someone else’s table']].map(([r,t,d])=>{const v=rnet(r);return `<button role="menuitemradio" aria-checked="${S.role===r}" class="${S.role===r?'on':''}" data-act="role-set" data-r="${r}"><span class="rm-m"><b>${t}</b><small>${d}</small></span><span class="rm-v ${cls(v)}">${money(v)}</span><span class="rm-ck" aria-hidden="true">${S.role===r?'✓':''}</span></button>`}).join('')}</div>`:'';
+  const rmenu=S.roleMenu?`<div class="rmenu" role="menu" aria-label="Show stats for">${[['host','Hosting','When you’re the house'],['play','Playing','At someone else’s table']].map(([r,t,d])=>{const v=rnet(r);return `<button role="menuitemradio" aria-checked="${S.role===r}" class="${S.role===r?'on':''}" data-act="role-set" data-r="${r}"><span class="rm-m"><b>${t}</b></span><span class="rm-v ${cls(v)}">${money(v)}</span><span class="rm-ck" aria-hidden="true">${S.role===r?'✓':''}</span></button>`}).join('')}</div>`:'';
   $('#nav').innerHTML='<div class="seg">'+VIEWS.map(([k,l])=>k==='stats'
     ?`<button type="button" class="navb ${S.view===k?'on':''} ${S.roleMenu?'open':''}" data-act="role-menu" aria-haspopup="menu" aria-expanded="${!!S.roleMenu}" ${S.view===k?'aria-current="page"':''}>${NAVIC[k]}<span>${S.role==='play'?'Playing':'Hosting'}<i class="navcaret" aria-hidden="true"></i></span></button>`
     :`<a href="#${k}" class="${S.view===k?'on':''}" ${S.view===k?'aria-current="page"':''}>${NAVIC[k==='session'&&open?'live':k]}<span>${k==='session'?(open?'Live':'Home'):l}</span>${k==='session'&&open?'<span class="live-dot"></span>':''}</a>`).join('')+'</div>'+rmenu;
@@ -1582,7 +1582,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-27f';
+const BUILD='2026-12-27g';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
