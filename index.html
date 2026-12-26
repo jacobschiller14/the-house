@@ -61,7 +61,7 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86
 .hbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:999px;padding:7px 12px;font-family:inherit;font-size:13px;font-weight:500;line-height:1;cursor:pointer;min-height:34px}
 label.hbtn{flex-direction:row;margin:0}
 .hbtn svg{width:15px;height:15px;flex:none}
-.hmenu{position:absolute;right:0;top:calc(100% + 8px);background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:6px;display:flex;flex-direction:column;min-width:240px;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:10}
+.hmenu{position:absolute;right:0;top:calc(100% + 8px);background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:6px;display:flex;flex-direction:column;width:min(290px,calc(100vw - 32px));box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:10}
 .hdots{width:38px;padding:0;justify-content:center}
 .hdots svg{width:18px;height:18px}
 .hmenu .hmi{display:flex;cursor:pointer;border-radius:9px;padding:10px 12px;font-size:14px;font-weight:500;color:var(--text)}
@@ -203,6 +203,11 @@ nav .navb span{display:flex;align-items:center;gap:3px}
 .navcaret{display:inline-block;width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-bottom:4px solid currentColor;margin-top:-1px;transition:transform .15s}
 nav .navb.open .navcaret{transform:rotate(180deg)}
 .brand{position:relative}
+.hchev{width:16px;height:16px;margin-left:auto;color:var(--muted);transition:transform .15s;flex:none}
+.hchev.open{transform:rotate(180deg)}
+.hexp{display:flex;gap:8px;padding:2px 12px 10px 44px}
+.hexp button{flex:1;border:1px solid var(--line2);background:none;color:var(--text);border-radius:999px;padding:9px 10px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.hexp button:active{border-color:var(--accent);color:var(--accent)}
 .hlogo{background:none;border:0;padding:6px 4px 6px 6px;margin:-6px 0 -6px -6px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:2px;color:var(--accent);-webkit-tap-highlight-color:transparent}
 .hlogo:active,.hlogo.open{background:rgba(240,163,95,.12)}
 .hlogo .hcaret{width:12px;height:12px;transition:transform .15s}
@@ -1000,7 +1005,7 @@ async function acctSaveName(){
 function renderHeader(){
   const el=$('#hact');if(!el)return;
   el.innerHTML=`<button class="hbtn hdots" data-act="exp-menu" aria-label="Backup and export" aria-expanded="${S.expMenu?'true':'false'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`+
-    (S.expMenu?`<div class="hmenu" role="menu">${acctMenu()}<button role="menuitem" data-act="bk-json">${IC_UP}<span>Back up<small>Save a backup file to restore later</small></span></button><button role="menuitem" data-act="bk-csv">${IC_UP}<span>Export spreadsheet<small>CSV for Excel, Sheets or Numbers</small></span></button>${S.canWrite?`<label role="menuitem" class="hmi">${IC_DN}<span>Import backup<small>Load a backup file</small></span><input type="file" id="bk-file" accept=".json,application/json" hidden></label>`:''}<div class="hsep"></div><button role="menuitemcheckbox" aria-checked="${S.skyMove}" data-act="sky-move" class="htog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Moving background<small>${S.skyMove?'Stars drift and twinkle':'Frozen, saves a little battery'}</small></span><span class="tgl ${S.skyMove?'on':''}" aria-hidden="true"></span></button></div>`:'');
+    (S.expMenu?`<div class="hmenu" role="menu">${acctMenu()}<button role="menuitem" data-act="exp-pick" aria-expanded="${!!S.expPick}">${IC_UP}<span>Export</span><svg class="hchev ${S.expPick?'open':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${S.expPick?`<div class="hexp"><button data-act="bk-json">Backup file</button><button data-act="bk-csv">Spreadsheet</button></div>`:''}${S.canWrite?`<label role="menuitem" class="hmi">${IC_DN}<span>Import backup</span><input type="file" id="bk-file" accept=".json,application/json" hidden></label>`:''}<div class="hsep"></div><button role="menuitemcheckbox" aria-checked="${S.skyMove}" data-act="sky-move" class="htog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Moving background</span><span class="tgl ${S.skyMove?'on':''}" aria-hidden="true"></span></button></div>`:'');
 }
 function render(){
   const v=(location.hash||'#session').slice(1);
@@ -1745,9 +1750,10 @@ document.addEventListener('click',ev=>{
   const act=b.dataset.act, s=curSession(b), i=+b.dataset.i;
   if(act!=='pick-game'&&S.delGame){S.delGame=null}
   if(act!=='ask'&&act!=='discard'&&act!=='del'&&act!=='p-del'&&act!=='acct-out')S.confirm=null;
-  if(!['exp-menu','sky-move','acct-sync','acct-out'].includes(act))S.expMenu=false;
+  if(!['exp-menu','exp-pick','sky-move','acct-sync','acct-out'].includes(act))S.expMenu=false;
   switch(act){
-    case 'exp-menu':S.expMenu=!S.expMenu;break;
+    case 'exp-menu':S.expMenu=!S.expMenu;S.expPick=false;break;
+    case 'exp-pick':S.expPick=!S.expPick;renderHeader();return;
     case 'role-flip':{setRole(S.role==='play'?'host':'play');S.bd=null;S.editing=null;S.anim=true;S.flip=true;const st=S.role==='play'?'Playing':'Hosting';S.toast=st;clearTimeout(S.toastT);S.toastT=setTimeout(()=>{S.toast=null;const t=$('#rtoast');if(t)t.remove()},1400);break}
     case 'role-menu':S.roleMenu=!S.roleMenu;break;
     case 'bd-open':S.bd=b.dataset.k;S.bdYears=null;S.anim=true;window.scrollTo(0,0);break;
@@ -1928,7 +1934,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-28c';
+const BUILD='2026-12-28d';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
