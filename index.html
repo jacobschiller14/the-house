@@ -336,16 +336,28 @@ body.sheet-open{overflow:hidden}
 .gf-tile{border:0;border-radius:12px;background:var(--gfbox);color:var(--text);font-family:inherit;font-size:14px;font-weight:600;padding:13px 10px;cursor:pointer;line-height:1.25;text-align:center;overflow:hidden;text-overflow:ellipsis}
 .gf-tiles.seven .gf-tile{padding:12px 0;font-size:13px}
 .gf-tile.on{background:var(--accent);color:var(--onaccent)}
-.gf-psearch{display:flex;flex-direction:row;align-items:center;gap:10px;font-size:inherit;background:var(--gfbox);border-radius:14px;padding:0 14px;cursor:text}
-.gf-psearch svg{width:18px;height:18px;color:var(--muted);flex:none}
-.gf-psearch input{flex:1;min-width:0;border:0!important;background:none!important;padding:15px 0!important;border-radius:0;font-size:16px;color:var(--text);outline:none;box-shadow:none}
-#gf-pres{margin-top:6px}
-.gf-pr{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-radius:12px;padding:9px 6px;color:var(--text);font:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer}
-.gf-pr:active{background:var(--gfbox)}
-.gf-pnone{font-size:14px;color:var(--muted);padding:10px 6px}
-.gf-psel{display:flex;align-items:center;gap:12px;background:var(--gfbox);border:1px solid var(--accent);border-radius:14px;padding:10px 10px 10px 12px}
-.gf-psel b{flex:1;font-size:15px;font-weight:600}
-.gf-px{width:30px;height:30px;border-radius:50%;border:0;background:var(--line2);color:var(--text);font-size:18px;line-height:1;cursor:pointer}
+.gf-psearch{display:flex;flex-direction:row;align-items:center;gap:10px;font-size:inherit;background:var(--gfbox);border:1px solid transparent;border-radius:14px;padding:0 6px 0 14px;cursor:text;transition:border-color .15s,box-shadow .15s}
+.gf-psearch:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(240,163,95,.14)}
+.gf-psearch svg{width:18px;height:18px;color:var(--muted);flex:none;transition:color .15s}
+.gf-psearch:focus-within svg{color:var(--accent)}
+.gf-psearch input{flex:1;min-width:0;border:0!important;background:none!important;padding:15px 0!important;border-radius:0;font-size:16px;color:var(--text);outline:none;box-shadow:none!important}
+.gf-pclr{width:30px;height:30px;border-radius:50%;border:0;background:var(--line2);color:var(--text);font-size:17px;line-height:1;cursor:pointer;flex:none}
+.gf-plab{font-size:12px;color:var(--muted);font-weight:500;margin:14px 2px 6px}
+.gf-plist{background:var(--gfbox);border-radius:14px;overflow:hidden}
+.gf-pr{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:1px solid var(--line2);padding:11px 14px;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.gf-pr:first-child{border-top:0}
+.gf-pr:active{background:rgba(240,163,95,.10)}
+.gf-av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--accent);background:rgba(240,163,95,.12);box-shadow:inset 0 0 0 1px rgba(240,163,95,.35)}
+.gf-av.on{background:var(--accent);color:var(--onaccent);box-shadow:0 0 14px rgba(240,163,95,.45)}
+.gf-pm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gf-pm b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gf-pm small{font-size:12px;color:var(--muted)}
+.gf-pm mark{background:none;color:var(--accent)}
+.gf-pv{font-size:13px;font-weight:600;flex:none}
+.gf-pnone{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);padding:14px 4px}
+.gf-pnone span{color:var(--accent);font-size:16px}
+.gf-psel{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(240,163,95,.16),rgba(240,163,95,.04));border:1px solid var(--accent);border-radius:14px;padding:12px 10px 12px 12px}
+.gf-px{width:30px;height:30px;border-radius:50%;border:0;background:var(--line2);color:var(--text);font-size:18px;line-height:1;cursor:pointer;flex:none}
 .gf-tsec .gf-sub{font-size:13px;color:var(--muted);margin:14px 0 8px}
 .gf-tsec+.gf-sec{border-top:1px solid var(--line2)}
 .gf-quick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
@@ -1295,20 +1307,30 @@ function gfSlide(el,commit){
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.gfs)gfSlide(e.target,false)});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.gfs)gfSlide(e.target,true)});
 /* ---- filter sheet: player by search ---- */
+function gfPStats(){/* nights and your net against each player, on the current side */
+  const m={};closedSessions().forEach(s=>pEntries(s).forEach(e=>{const n=pNet(e);if(n===null)return;const r=m[e.pid]||(m[e.pid]={n:0,net:0});r.n++;r.net-=n}));return m;
+}
+function gfInit(name){return esc(String(name||'').trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase()||'?')}
 function gfPlayerRes(o,q){
-  q=(q||'').trim().toLowerCase();if(!q)return '';
-  const m=o.players.filter(p=>p.name.toLowerCase().includes(q)).sort((a,b)=>(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)||a.name.localeCompare(b.name)).slice(0,8);
-  return m.length?m.map(p=>`<button class="gf-pr" data-act="gf-pick" data-v="${p.id}">${av(p.name)}<span>${esc(p.name)}</span></button>`).join(''):`<div class="gf-pnone">No players named “${esc(q)}”</div>`;
+  const st=gfPStats(), raw=(q||'').trim(), ql=raw.toLowerCase();
+  const hl=n=>{if(!ql)return esc(n);const i=n.toLowerCase().indexOf(ql);return i<0?esc(n):esc(n.slice(0,i))+`<mark>${esc(n.slice(i,i+ql.length))}</mark>`+esc(n.slice(i+ql.length))};
+  let list=o.players.map(p=>({...p,...(st[p.id]||{n:0,net:0})}));
+  if(ql)list=list.filter(p=>p.name.toLowerCase().includes(ql)).sort((a,b)=>(a.name.toLowerCase().startsWith(ql)?0:1)-(b.name.toLowerCase().startsWith(ql)?0:1)||b.n-a.n||a.name.localeCompare(b.name));
+  else list=list.sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
+  const shown=list.slice(0,ql?8:5);
+  if(!shown.length)return `<div class="gf-pnone"><span>☆</span>No one named “${esc(raw)}” at your table</div>`;
+  return `<div class="gf-plab">${ql?`${list.length} match${list.length===1?'':'es'}`:(S.role==='play'?'Your hosts':'Your regulars')}</div><div class="gf-plist">${shown.map(p=>`<button class="gf-pr" data-act="gf-pick" data-v="${p.id}"><span class="gf-av">${gfInit(p.name)}</span><span class="gf-pm"><b>${hl(p.name)}</b><small>${nights(p.n)}</small></span><span class="gf-pv ${cls(p.net)}">${money(p.net)}</span></button>`).join('')}</div>`;
 }
 function gfPlayerSec(d,o){
   const p=d.player!=='all'&&(o.players.find(x=>x.id===d.player)||{id:d.player,name:S.players[d.player]?.name||'Player'});
-  const sel=p?`<div class="gf-psel">${av(p.name)}<b>${esc(p.name)}</b><button class="gf-px" data-act="gf-player" data-v="all" aria-label="Remove player filter">×</button></div>
+  const st=p&&(gfPStats()[p.id]||{n:0,net:0});
+  const sel=p?`<div class="gf-psel"><span class="gf-av on">${gfInit(p.name)}</span><span class="gf-pm"><b>${esc(p.name)}</b><small>${nights(st.n)} · <span class="${cls(st.net)}">${money(st.net)}</span> to you</small></span><button class="gf-px" data-act="gf-player" data-v="all" aria-label="Remove player filter">×</button></div>
 `:'';
   return `<div class="gf-tsec"><div class="gf-big">Player${p?'<span class="gf-tn">1</span>':''}</div>${sel}
-    ${p?'':`<label class="gf-psearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gf-pq" type="search" placeholder="Search players" value="${esc(S.fdQ||'')}" autocomplete="off" aria-label="Search players" enterkeyhint="search"></label>
+    ${p?'':`<label class="gf-psearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gf-pq" type="text" placeholder="Search your players" value="${esc(S.fdQ||'')}" autocomplete="off" aria-label="Search players" enterkeyhint="search"><button class="gf-pclr" data-act="gf-pclr" aria-label="Clear search" ${S.fdQ?'':'hidden'}>×</button></label>
     <div id="gf-pres">${gfPlayerRes(o,S.fdQ)}</div>`}</div>`;
 }
-document.addEventListener('input',e=>{if(e.target.id==='gf-pq'&&S.fd){S.fdQ=e.target.value;const r=$('#gf-pres');if(r)r.innerHTML=gfPlayerRes(gfOptions(),S.fdQ)}});
+document.addEventListener('input',e=>{if(e.target.id==='gf-pq'&&S.fd){S.fdQ=e.target.value;const r=$('#gf-pres');if(r)r.innerHTML=gfPlayerRes(gfOptions(),S.fdQ);const c=$('.gf-pclr');if(c)c.hidden=!S.fdQ}});
 document.addEventListener('keydown',e=>{if(e.target.id==='gf-pq'&&e.key==='Enter'){e.preventDefault();const f=$('#gf-pres .gf-pr');if(f)f.click()}});
 function renderSheet(){
   let root=$('#gf-root');
@@ -1713,6 +1735,7 @@ document.addEventListener('click',ev=>{
     case 'sky-move':S.skyMove=!S.skyMove;try{localStorage.setItem('lonestar.sky',S.skyMove?'1':'0')}catch(e){}S.expMenu=true;break;
     case 'meta-open':S.metaOpen=true;break;
     case 'meta-close':S.metaOpen=false;break;
+    case 'gf-pclr':{S.fdQ='';const q=$('#gf-pq');if(q){q.value='';q.focus()}const r=$('#gf-pres');if(r)r.innerHTML=gfPlayerRes(gfOptions(),'');b.hidden=true;return}
     case 'gf-pick':S.fd.player=b.dataset.v;S.fdQ='';renderSheet();return;
     case 'gf-open':S.fdQ='';S.ft=b.dataset.t||'gf';S.fd=JSON.parse(JSON.stringify(S[S.ft]));S.fdAnim=true;renderSheet();return;
     case 'gf-cancel':S.fd=null;renderSheet();return;
@@ -1866,7 +1889,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-27s';
+const BUILD='2026-12-27t';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
