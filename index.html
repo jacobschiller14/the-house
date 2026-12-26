@@ -316,6 +316,24 @@ body.sheet-open{overflow:hidden}
 .kpi.hero{grid-column:1/-1;padding:22px 22px 14px;position:relative;overflow:hidden}
 .kpi.hero b{font-size:56px;font-weight:300;letter-spacing:-.045em;margin:6px 0 4px}
 .spark{display:block;width:100%;height:64px;margin-top:10px}
+.cs{position:relative;margin-top:14px}
+.cs svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cs-zero{stroke:var(--line2);stroke-dasharray:1 6;stroke-linecap:round}
+.cs-line{fill:none;stroke:#9fd6cf;stroke-opacity:.45;stroke-width:1.2;stroke-linejoin:round}
+.cs i,.cs-now,.cs-tag{position:absolute}
+.cs-dust{background:#dff3ee;border-radius:50%}
+.cs-first{width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:#9fd6cf}
+.cs-star{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#ffe2c4;box-shadow:0 0 6px 1px rgba(255,214,160,.75);animation:cstw 3.6s ease-in-out infinite}
+.cs-star.lo{width:4px;height:4px;margin:-2px 0 0 -2px;background:#f3a59d;box-shadow:0 0 6px 1px rgba(240,106,95,.6)}
+@keyframes cstw{50%{opacity:.5}}
+.cs-now{width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:radial-gradient(circle,rgba(240,163,95,.35),transparent 70%);display:grid;place-items:center}
+.cs-now svg{width:24px;height:24px;fill:#ffd9a8;filter:drop-shadow(0 0 4px rgba(255,200,140,.9));animation:csnow 3s ease-in-out infinite}
+@keyframes csnow{50%{transform:scale(.8)}}
+.cs-tag{font-size:11px;font-weight:600;white-space:nowrap;transform:translateX(-50%)}
+.cs-tag.l{transform:translateX(-4px)}.cs-tag.r{transform:translateX(calc(-100% + 4px))}
+.cs-tag.pos{color:var(--pos)}.cs-tag.neg{color:var(--neg)}
+.cs-foot{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:8px}
+@media (prefers-reduced-motion:reduce){.cs-star,.cs-now svg{animation:none}}
 .tag{display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;font-family:var(--display);letter-spacing:-.01em}
 .tag.pos{background:var(--posbg)} .tag.neg{background:var(--negbg)}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -464,6 +482,27 @@ const tfmt=ms=>new Date(ms).toLocaleTimeString(undefined,{hour:'numeric',minute:
 const clone=o=>JSON.parse(JSON.stringify(o));
 const av=name=>`<span class="av" aria-hidden="true">${esc(String(name||'').trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase()||'?')}</span>`;
 const tag=n=>`<span class="tag ${cls(n)}">${money(n)}</span>`;
+/* Stats hero chart: each session is a star joined by thin lines, a bright star for today, peak and low marked */
+function constellation(list){
+  const vals=cumul(list);if(vals.length<2)return '';
+  const h=136,pt=20,pb=28,n=vals.length,min=Math.min(0,...vals),max=Math.max(0,...vals),rg=max-min||1;
+  const X=i=>2+i/(n-1)*96, Y=v=>pt+(h-pt-pb)*(1-(v-min)/rg);
+  const d=vals.map((v,i)=>(i?'L':'M')+X(i).toFixed(2)+' '+Y(v).toFixed(1)).join(' ');
+  let seed=n*9301+Math.round(Math.abs(vals[n-1]))%997;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const dust=Array.from({length:34},()=>`<i class="cs-dust" style="left:${(rnd()*100).toFixed(1)}%;top:${(rnd()*h).toFixed(0)}px;opacity:${(.15+rnd()*.35).toFixed(2)};width:${rnd()<.3?2:1}px;height:${rnd()<.3?2:1}px"></i>`).join('');
+  const stars=vals.map((v,i)=>{if(!i||i===n-1)return '';const win=v-vals[i-1]>=0;
+    return `<i class="cs-star ${win?'':'lo'}" style="left:${X(i).toFixed(2)}%;top:${Y(v).toFixed(1)}px;animation-delay:${(-rnd()*4).toFixed(1)}s"></i>`}).join('');
+  const hi=vals.indexOf(Math.max(...vals)), lo=vals.indexOf(Math.min(...vals));
+  const tag=(i,txt,c,up)=>{const x=X(i),al=x>80?'r':x<20?'l':'c';return `<span class="cs-tag ${al} ${c}" style="left:${x.toFixed(2)}%;top:${(Y(vals[i])+(up?-24:10)).toFixed(1)}px">${txt}</span>`};
+  const tags=(vals[hi]>0&&hi>0?tag(hi,'Peak '+money(vals[hi]),'pos',true):'')+(vals[lo]<0?tag(lo,'Low '+money(vals[lo]),'neg',false):'');
+  const wins=list.filter(x=>houseNet(x)>0).length, short={month:'short',day:'numeric'};
+  return `<div class="cs" aria-hidden="true" style="height:${h}px">${dust}
+    <svg viewBox="0 0 100 ${h}" preserveAspectRatio="none"><line x1="0" x2="100" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" class="cs-zero" vector-effect="non-scaling-stroke"/>
+    <path d="${d}" class="cs-line" vector-effect="non-scaling-stroke"/></svg>
+    <i class="cs-first" style="left:${X(0)}%;top:${Y(0).toFixed(1)}px"></i>${stars}
+    <span class="cs-now" style="left:${X(n-1)}%;top:${Y(vals[n-1]).toFixed(1)}px"><svg viewBox="-12 -12 24 24"><path d="M0 -12 L2 -2 L12 0 L2 2 L0 12 L-2 2 L-12 0 L-2 -2 Z"/></svg></span>${tags}</div>
+  <div class="cs-foot"><span>${dfmt(list[0].startedAt,short)}</span><span>${nights(list.length)} · ${wins} win${wins===1?'':'s'}</span><span>${dfmt(list[list.length-1].startedAt,short)}</span></div>`;
+}
 function spark(vals,h=64){
   if(vals.length<2)return '';
   const W=600,min=Math.min(0,...vals),max=Math.max(0,...vals),rg=max-min||1,p=4;
@@ -1278,7 +1317,7 @@ function playerList(prow,idle,unused){
 function viewStats(){
   const list=inRange(closedSessions()), st=computeStats(list);
   if(!st.n)return `<section class="card"><div class="empty">${S.role==='play'?'No playing sessions yet. When you start a session, pick Playing, and your stats show up here.':'No hosted sessions yet. Stats show up after your first session ends.'}</div></section>`;
-  const k=(label,val,sub,c='',hero='')=>`<div class="kpi ${hero}"><small>${label}</small><b class="${c}">${val}</b>${sub?`<span>${sub}</span>`:''}${hero?spark(cumul(list)):''}</div>`;
+  const k=(label,val,sub,c='',hero='')=>`<div class="kpi ${hero}"><small>${label}</small><b class="${c}">${val}</b>${sub?`<span>${sub}</span>`:''}${hero?constellation(list):''}</div>`;
   const perHour=st.hours?st.total/st.hours:0, avg=st.total/st.n;
   const players={};
   list.forEach(s=>{const h=(s.endedAt-s.startedAt)/36e5;pEntries(s).forEach(e=>{const n=pNet(e);if(n===null)return;
@@ -1581,7 +1620,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-27h';
+const BUILD='2026-12-27i';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
