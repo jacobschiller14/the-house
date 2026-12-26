@@ -116,8 +116,7 @@ label.hbtn{flex-direction:row;margin:0}
 .bd-mr{position:relative;display:flex;align-items:center;gap:12px;padding:10px;border-radius:9px;margin-bottom:2px}
 .bd-mr>*{position:relative}.bd-mr b{font-size:14px;font-weight:600}.bd-mr span{font-size:12px;color:var(--muted)}
 .bd-mr.none b{color:var(--muted);font-weight:500}
-.bd-mr .bd-fill{position:absolute;left:0;top:0;bottom:0;border-radius:9px;opacity:.12}
-.bd-fill.pos{background:var(--pos)}.bd-fill.neg{background:var(--neg)}.bd-fill.acc{background:var(--accent)}
+.bd-mr.alt{background:var(--panel2)}
 .muted{color:var(--muted)}
 .bd-loc{padding:14px 16px}
 .bd-lh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
@@ -1300,14 +1299,12 @@ function viewBreakdown(){
   rows.forEach(r=>(years[r.y]||(years[r.y]=[])).push(r));
   const yk=Object.keys(years).sort((a,b)=>b-a), open=S.bdYears||{[yk[0]]:true};
   const sh={month:'short',day:'numeric'};
-  const mx=Math.max(1e-9,...Object.values(g).map(v=>Math.abs(bdAgg(v)[m])));
   return head+bar+yk.map(y=>{
     const items=years[y].flatMap(r=>g[r.k]||[]), ya=bdFmt(bdAgg(items),m), isOpen=!!open[y];
     const body=isOpen?years[y].map((r,i)=>{const it=g[r.k], a=it?bdAgg(it):null, f=bdFmt(a,m);
       if(kind==='week'){const e=new Date(+r.d+6*864e5);
         return `<div class="bd-wr ${i%2?'':'alt'}"><b>Week ${bdWeekNo(r.d)}</b><span>${dfmt(r.d,sh)} – ${dfmt(e,sh)}</span><em class="${f.c}">${f.t}</em></div>`}
-      const w=a?Math.abs(a[m])/mx*100:0, bc=(m==='net'||m==='avg'||m==='nph')?(a&&a[m]<0?'neg':'pos'):'acc';
-      return `<div class="bd-mr ${a?'':'none'}">${a?`<i class="bd-fill ${bc}" style="width:${w.toFixed(0)}%"></i>`:''}<b>${MONTHS[r.mo]}</b><span>${a?nights(a.n):''}</span><em class="${f.c}">${f.t}</em></div>`}).join(''):'';
+      return `<div class="bd-mr ${i%2?'':'alt'} ${a?'':'none'}"><b>${MONTHS[r.mo]}</b><span>${a?nights(a.n):''}</span><em class="${f.c}">${f.t}</em></div>`}).join(''):'';
     return `<section class="card bd-year"><button class="bd-yh" data-act="bd-year" data-y="${y}" aria-expanded="${isOpen}"><b>${y}</b><em class="${ya.c}">${ya.t}</em>${IC_CHEV}</button>${body}</section>`}).join('');
 }
 function renderBdSheet(){
@@ -1760,7 +1757,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-27l';
+const BUILD='2026-12-27m';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
