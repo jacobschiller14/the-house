@@ -307,12 +307,37 @@ body.sheet-open{overflow:hidden}
 .gf-grab{width:40px;height:5px;border-radius:9px;background:var(--line2);margin:10px auto 4px}
 .gf-head{display:flex;align-items:center;justify-content:space-between;padding:4px 14px 8px}
 .gf-head b{font-size:18px;font-weight:600}
+.gf-x svg,.gf-ok svg{width:26px;height:26px}
+.gf-x{color:var(--text)!important;display:grid;place-items:center start}
+.gf-ok{background:none;border:0;color:var(--accent);min-width:44px;min-height:40px;display:grid;place-items:center end;cursor:pointer}
+.gf-ok:disabled{opacity:.35;cursor:default}
+.gf-topsec{padding:4px 0 14px;--gfbox:rgba(255,255,255,.07)}
+.gf-clear{width:100%;border:0;border-radius:14px;background:var(--gfbox);color:var(--text);font-family:inherit;font-size:16px;font-weight:500;padding:16px;cursor:pointer}
+.gf-clear:disabled{color:var(--faint);cursor:default}
+.gf-count{text-align:center;font-size:14px;color:var(--text);margin:16px 0 18px}
+.gf-big{font-size:17px;font-weight:600;margin-bottom:6px}
+.gf-slider{position:relative;height:40px;margin:0 -2px}
+.gf-trk{position:absolute;left:14px;right:14px;top:50%;height:4px;margin-top:-2px;border-radius:4px;background:var(--line2)}
+.gf-trk i{position:absolute;top:0;bottom:0;left:calc(var(--lo)*100%);right:calc((1 - var(--hi))*100%);background:var(--accent);border-radius:4px}
+.gf-slider input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;background:transparent;border:0;-webkit-appearance:none;appearance:none;pointer-events:none;outline:none;z-index:2}
+.gf-slider input::-webkit-slider-runnable-track{height:40px;background:transparent;border:0}
+.gf-slider input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:6px;border-radius:50%;background:var(--accent);border:0;box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:auto;cursor:grab}
+.gf-slider input::-moz-range-track{background:transparent;border:0}
+.gf-slider input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--accent);border:0;box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:auto;cursor:grab}
+.gf-slider input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(240,163,95,.35)}
+.gf-dboxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.gf-dbox{position:relative;display:block;background:var(--gfbox);border-radius:14px;padding:15px 14px;font-size:16px;font-weight:500;color:var(--text);cursor:pointer}
+.gf-dbox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
+.gf-quick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
+.gf-quick button{border:0;border-radius:10px;background:var(--gfbox);color:var(--text);font-family:inherit;font-size:14px;font-weight:600;padding:11px 0;cursor:pointer}
+.gf-quick button.on{background:var(--accent);color:var(--onaccent)}
 .gf-x,.gf-reset{background:none;border:0;color:var(--muted);font-family:inherit;cursor:pointer;min-width:44px;min-height:40px}
 .gf-x{font-size:26px;line-height:1;text-align:left}
 .gf-reset{font-size:14px;text-align:right}
 .gf-body{overflow-y:auto;padding:0 20px 10px;-webkit-overflow-scrolling:touch}
 .gf-sec{padding:14px 0 6px;border-top:1px solid var(--line2)}
 .gf-sec:first-child{border-top:0}
+.gf-topsec+.gf-sec{border-top:1px solid var(--line2)}
 .gf-h{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
 .gf-sub{font-size:12px;color:var(--muted);margin:12px 0 8px}
 .gf-pills{display:flex;gap:6px;flex-wrap:wrap}
@@ -1194,13 +1219,61 @@ function gfDateChange(el){
 function gfDateCommit(el){
   if(!S.fd)return;
   const k=el.dataset.act==='gf-from'?'from':'to';
-  const v=el._picked||!el._wasEmpty?el.value:'';
-  if(v===(S.fd.range==='custom'?S.fd[k]:''))return;
-  S.fd[k]=v;S.fd.range=(S.fd.from||S.fd.to)?'custom':'all';renderSheet();
+  const v=el.value;if(!v)return;
+  const E=gfEff(S.fd);if(v===E[k])return;
+  S.fd.from=E.from;S.fd.to=E.to;S.fd[k]=v;
+  if(S.fd.from>S.fd.to){if(k==='from')S.fd.to=v;else S.fd.from=v}
+  if(S.fd.from===E.B.a)S.fd.from='';if(S.fd.to===E.B.b)S.fd.to='';
+  S.fd.range=(S.fd.from||S.fd.to)?'custom':'all';renderSheet();
 }
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='acct-email'){e.preventDefault();acctSend()}else if(e.target.id==='acct-code'){e.preventDefault();acctVerify()}else if(e.target.id==='acct-name'){e.preventDefault();acctSaveName()}});
 document.addEventListener('focusin',e=>{const el=e.target;if(el.matches&&el.matches('[data-act=gf-from],[data-act=gf-to]'))gfDateFocus(el)});
 document.addEventListener('focusout',e=>{const el=e.target;if(el.matches&&el.matches('[data-act=gf-from],[data-act=gf-to]')){if(!el._picked&&el._wasEmpty)el.value='';gfDateCommit(el)}});
+
+/* ---- filter sheet top: clear all, live count, date slider, date boxes, quick ranges ---- */
+const QRANGES=[['all','MAX'],['ytd','YTD'],['1y','1Y'],['6m','6M'],['3m','3M'],['1m','1M']];
+const isoDay=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const dayT=iso=>new Date(iso+'T12:00').getTime();
+const longD=iso=>dfmt(dayT(iso),{month:'short',day:'numeric',year:'numeric'});
+function gfBounds(){const all=closedSessions();if(!all.length){const t=isoDay(Date.now());return {a:t,b:t,D:0}}
+  const a=isoDay(all[0].startedAt), b=isoDay(all[all.length-1].startedAt);return {a,b,D:Math.round((dayT(b)-dayT(a))/864e5)}}
+function gfEff(d){const B=gfBounds();
+  if(d.range==='custom')return {from:d.from||B.a,to:d.to||B.b,B};
+  const [cut]=gfRange(d);let from=B.a;if(cut>-Infinity){const c=isoDay(cut);if(c>from)from=c}if(from>B.b)from=B.b;
+  return {from,to:B.b,B};
+}
+function gfTop(d,n,N){
+  const E=gfEff(d), B=E.B, lo=Math.round((dayT(E.from)-dayT(B.a))/864e5), hi=Math.round((dayT(E.to)-dayT(B.a))/864e5);
+  const any=gfChips(d,true).length>0;
+  const slider=B.D>0?`<div class="gf-slider" style="--lo:${lo/B.D};--hi:${hi/B.D}"><div class="gf-trk"><i></i></div>
+      <input type="range" data-gfs="lo" min="0" max="${B.D}" value="${lo}" aria-label="Earliest session date" style="z-index:${lo>=B.D-1?3:2}">
+      <input type="range" data-gfs="hi" min="0" max="${B.D}" value="${hi}" aria-label="Latest session date"></div>`:'';
+  const box=(k,v,l)=>`<label class="gf-dbox"><span id="gf-d-${k}">${longD(v)}</span><input type="date" data-act="gf-${k}" value="${v}" min="${B.a}" max="${isoDay(Date.now())}" aria-label="${l}"></label>`;
+  return `<div class="gf-topsec">
+    <button class="gf-clear" data-act="gf-dreset" ${any?'':'disabled'}>Clear all filters</button>
+    <p class="gf-count" id="gf-count">Chosen filters will show ${n}/${N} session${N===1?'':'s'}</p>
+    <div class="gf-big">Sessions between</div>
+    ${slider}
+    <div class="gf-dboxes">${box('from',E.from,'From date')}${box('to',E.to,'To date')}</div>
+    <div class="gf-quick">${QRANGES.map(([k,l])=>`<button class="${d.range===k?'on':''}" data-act="gf-range" data-v="${k}" aria-pressed="${d.range===k}">${l}</button>`).join('')}</div>
+  </div>`;
+}
+function gfSlide(el,commit){
+  if(!S.fd)return;const wrap=el.closest('.gf-slider'), [L,H]=wrap.querySelectorAll('input');
+  let lo=+L.value,hi=+H.value;if(lo>hi){if(el===L){lo=hi;L.value=lo}else{hi=lo;H.value=hi}}
+  const B=gfBounds(), iso=x=>isoDay(dayT(B.a)+x*864e5);
+  wrap.style.setProperty('--lo',lo/B.D);wrap.style.setProperty('--hi',hi/B.D);
+  L.style.zIndex=lo>=B.D-1?3:2;
+  const f=lo===0&&hi===B.D?{range:'all',from:'',to:''}:{range:'custom',from:lo===0?'':iso(lo),to:hi===B.D?'':iso(hi)};
+  Object.assign(S.fd,f);
+  if(commit){renderSheet();return}
+  $('#gf-d-from').textContent=longD(iso(lo));$('#gf-d-to').textContent=longD(iso(hi));
+  const n=gfList(S.fd).length,N=closedSessions().length;$('#gf-count').textContent=`Chosen filters will show ${n}/${N} session${N===1?'':'s'}`;
+  const ok=document.querySelector('.gf-ok');if(ok)ok.disabled=!n;
+  document.querySelectorAll('.gf-quick button').forEach(b=>{b.classList.toggle('on',b.dataset.v===S.fd.range)});
+}
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.gfs)gfSlide(e.target,false)});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.gfs)gfSlide(e.target,true)});
 function renderSheet(){
   let root=$('#gf-root');
   if(!root){root=document.createElement('div');root.id='gf-root';document.body.appendChild(root)}
@@ -1217,9 +1290,9 @@ function renderSheet(){
   root.innerHTML=`<div class="gf-scrim${an}" data-act="gf-cancel"></div>
   <div class="gf-sheet${an}" role="dialog" aria-modal="true" aria-label="Filter">
     <div class="gf-grab"></div>
-    <div class="gf-head"><button class="gf-x" data-act="gf-cancel" aria-label="Close">×</button><b>Filter</b><button class="gf-reset" data-act="gf-dreset">Reset</button></div>
+    <div class="gf-head"><button class="gf-x" data-act="gf-cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>Filters</b><button class="gf-ok" data-act="gf-apply" aria-label="Apply filters" ${n?'':'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></button></div>
     <div class="gf-body">
-      ${sec('Time','',chipset(GRANGES,d.range,'gf-range')+`<div class="gf-dates">${[['from','From'],['to','To']].map(([k,l])=>{const v=d.range==='custom'?d[k]:'';return `<label class="gf-date ${v?'set':''}"><small>${l}</small><span class="gf-dv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>${v?dfmt(new Date(v+'T12:00').getTime(),{month:'short',day:'numeric',year:'numeric'}):(k==='from'?'Any date':'Today')}</span><input type="date" data-act="gf-${k}" value="${v}" aria-label="${l} date">${v?`<button class="gf-dx" data-act="gf-dclear" data-k="${k}" aria-label="Clear ${l} date">×</button>`:''}</label>`}).join('')}</div>`)}
+      ${gfTop(d,n,N)}
       ${o.games.length>1?sec('Game',d.games.length,o.games.map(g=>ck(d.games.includes(g),g,'gf-game',g)).join('')):''}
       ${o.locs.length>1?sec('Location',d.locs.length,o.locs.map(l=>ck(d.locs.includes(l),l,'gf-loc',l)).join('')):''}
       ${sec('Night of the week',d.days.length,[0,1,2,3,4,5,6].map(i=>ck(d.days.includes(i),DAYN[i].slice(0,-1),'gf-day',i)).join(''))}
@@ -1227,7 +1300,6 @@ function renderSheet(){
       ${sec('Player',d.player!=='all'?1:'',ck(d.player==='all','Everyone','gf-player','all',`<span class="av">ALL</span>`)+o.players.map(p=>ck(d.player===p.id,p.name,'gf-player',p.id,av(p.name))).join('')
         +(d.player!=='all'&&(S.ft||'gf')==='gf'?`<div class="gf-sub">Show as</div>`+chipset([['house','Your view'],['player','Their view']],d.persp,'gf-persp'):''))}
     </div>
-    <div class="gf-foot"><button class="gf-go" data-act="gf-apply" ${n?'':'disabled'}>${n?`Show ${n} of ${N} session${N===1?'':'s'}`:'No sessions match'}</button></div>
   </div>`;
   document.body.classList.add('sheet-open');
   const nb=root.querySelector('.gf-body'); if(nb)nb.scrollTop=st;
