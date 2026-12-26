@@ -544,7 +544,7 @@ body.homefit .go-t{font-size:clamp(20px,3.1lvh,26px)}
 <body>
 <header>
   <div class="hwrap">
-    <div class="brand"><svg class="logo" aria-hidden="true" width="22" height="22" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="33" fill="none" stroke="var(--accent)" stroke-width="8" stroke-dasharray="8.3 12.4"/><path d="M50 32.8L54.3 44.9L67.1 45.2L56.9 53.1L60.6 65.4L50 58.1L39.4 65.4L43.1 53.1L32.9 45.2L45.7 44.9Z" fill="var(--accent)"/></svg><span class="bname">Lonestar</span><span id="hrole"></span></div>
+    <div class="brand"><svg class="logo" aria-hidden="true" width="26" height="26" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="33" fill="none" stroke="var(--accent)" stroke-width="8" stroke-dasharray="8.3 12.4"/><text id="logo-l" x="50" y="52" text-anchor="middle" dominant-baseline="central" fill="var(--accent)" font-family="Inter Tight, Inter, system-ui, sans-serif" font-size="40" font-weight="800">H</text></svg><span class="bname">Lonestar</span><span id="hrole"></span></div>
     <div class="hact" id="hact"></div>
   </div>
 </header>
@@ -986,6 +986,7 @@ function render(){
   renderHeader();
   const rnet=r=>allClosed().filter(x=>(r==='play')===isPlay(x)).reduce((a,x)=>a+houseNet(x),0);
   const rmenu=S.roleMenu?`<div class="rmenu" role="menu" aria-label="Show stats for">${[['host','Hosting','When you’re the house'],['play','Playing','At someone else’s table']].map(([r,t,d])=>{const v=rnet(r);return `<button role="menuitemradio" aria-checked="${S.role===r}" class="${S.role===r?'on':''}" data-act="role-set" data-r="${r}"><span class="rm-m"><b>${t}</b></span><span class="rm-v ${cls(v)}">${money(v)}</span><span class="rm-ck" aria-hidden="true">${S.role===r?'✓':''}</span></button>`}).join('')}</div>`:'';
+  const ll=$('#logo-l');if(ll)ll.textContent=S.role==='play'?'P':'H';
   const hr=$('#hrole');if(hr)hr.innerHTML=`<button type="button" class="hrole ${S.roleMenu?'open':''}" data-act="role-menu" aria-haspopup="menu" aria-expanded="${!!S.roleMenu}" aria-label="Showing ${S.role==='play'?'playing':'hosting'} stats. Switch">${S.role==='play'?'Playing':'Hosting'}<svg class="hcaret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${rmenu}`;
   $('#nav').innerHTML='<div class="seg">'+VIEWS.map(([k,l])=>`<a href="#${k}" class="${S.view===k?'on':''}" ${S.view===k?'aria-current="page"':''}>${NAVIC[k==='session'&&open?'live':k]}<span>${k==='session'?(open?'Live':'Home'):l}</span>${k==='session'&&open?'<span class="live-dot"></span>':''}</a>`).join('')+'</div>';
   const tot=allClosed().reduce((a,s)=>a+houseNet(s),0);
@@ -1893,7 +1894,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-27w';
+const BUILD='2026-12-27x';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
