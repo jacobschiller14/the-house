@@ -185,6 +185,7 @@ button.pf-pic{background:none;border:0;padding:0;border-radius:50%}
 .pf-col{width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;padding:0;box-shadow:0 0 0 2px transparent;transition:box-shadow .15s}
 .pf-col.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px currentColor;color:var(--text)}
 .ac-sheet{max-height:88vh!important}
+.gf-go.saved,.gf-go.saved:disabled{background:var(--posbg);color:var(--pos);opacity:1;box-shadow:inset 0 0 0 1px rgba(111,207,151,.35)}
 .ac-sheet .pf-lab input{background:var(--bg);border:1px solid var(--line2)} .ac-sheet .pf-lab input:focus{border-color:var(--accent)}
 .ac-sync{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 12px;padding:12px 14px;border-radius:12px;background:var(--panel2);font-size:13px;color:var(--muted)}
 .ac-sync .neg{color:var(--neg)}
@@ -591,6 +592,7 @@ body.homefit .go-t{font-size:clamp(20px,3.1lvh,26px)}
 .orbit.o1{width:129%;animation:orbA 26s linear infinite;animation-delay:-3s}
 .orbit.o2{width:129%;animation:orbA 26s linear infinite;animation-delay:-16s;border-color:transparent}
 .orbit.o3{width:150%;animation:orbB 44s linear infinite;animation-delay:-30s}
+.orbit.still{animation-play-state:paused}
 @keyframes orbA{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 @keyframes orbB{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(-360deg)}}
 .planet{position:absolute;left:50%;top:0;border-radius:50%;transform:translate(-50%,-50%);display:block;overflow:hidden}
@@ -1120,7 +1122,7 @@ function renderAcct(){
         <label class="pf-lab">Username<div class="acct-at"><span>@</span><input id="acct-name" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="optional" aria-label="Username" value="${esc(a.name??cloud.username??'')}"></div></label>
         <label class="pf-lab">Email<input value="${esc(cloud.email)}" disabled aria-label="Email"></label>
         <div class="err" id="acct-err">${esc(a.err||'')}</div>
-        <button class="gf-go" data-act="ac-save" ${a.busy?'disabled':''}>${a.busy?'Saving…':a.saved?'Saved ✓':'Save changes'}</button>
+        <button class="gf-go ${a.saved?'saved':''}" data-act="ac-save" ${a.busy||a.saved?'disabled':''}>${a.busy?'Saving…':a.saved?'Changes Saved!':'Save changes'}</button>
         <div class="ac-sync"><span class="${s.state==='error'?'neg':''}">${s.state==='syncing'?'Syncing…':s.state==='error'?esc(s.err):`Synced ${ago(s.last)}`}</span><button class="btn sm" data-act="acct-sync">Sync now</button></div>
         <button class="btn wide ac-out ${a.out?'danger':''}" data-act="ac-out">${a.out?(q?`${q} change${q===1?'':'s'} haven’t synced. Tap again to sign out anyway`:'Tap again to sign out'):'Sign out'}</button>
         <p class="g-fine" style="text-align:center">Signing out removes your sessions from this phone. They stay safe in your account.</p>
@@ -1208,7 +1210,7 @@ async function acctSaveAll(){
   if(!a.p.display_name){a.err='Add your name.';renderAcct();return}
   if(un&&!/^[A-Za-z0-9._]{3,20}$/.test(un)){a.err='Usernames are 3–20 letters, numbers, dots or underscores.';renderAcct();return}
   a.busy=true;a.err='';renderAcct();
-  try{await cloud.saveProfile(a.p);if(un!==(cloud.username||''))await cloud.setUsername(un);if(S.acct===a)S.acct=null;renderAcct();renderHeader();render()}
+  try{await cloud.saveProfile(a.p);if(un!==(cloud.username||''))await cloud.setUsername(un);a.busy=false;a.saved=true;a.dirty=false;renderAcct();renderHeader()}
   catch(e){a.busy=false;a.err=navigator.onLine===false?'You’re offline. Connect to save.':'Couldn’t save: '+e.message;renderAcct()}
 }
 async function acctSaveName(){
@@ -1279,7 +1281,7 @@ function viewSession(){
       <label style="grid-column:1/-1">Location<input id="f-loc" placeholder="e.g. My place" value="${esc(S.draft?.loc??(last?.location||''))}"></label></div>
       <div id="past-err" class="err"></div>
       <p class="hint">No clock runs. You'll add players and their buy-ins and cash-outs on the next screen.</p></section>`:''}
-    <div class="st-go"><div class="go-sys"><div class="orbit o1" aria-hidden="true" style="animation-delay:${orbD(26,3)}s"><i class="planet p-teal"></i></div><div class="orbit o2" aria-hidden="true" style="animation-delay:${orbD(26,16)}s"><i class="planet p-red"></i></div><div class="orbit o3" aria-hidden="true" style="animation-delay:${orbD(44,30)}s"><i class="planet p-band"></i></div><button class="go" data-act="start" data-g="${esc(g)}"><span class="go-t">${S.past?'Log session':'Start session'}</span></button></div></div>
+    <div class="st-go"><div class="go-sys"><div class="orbit o1${S.skyMove?'':' still'}" aria-hidden="true" style="animation-delay:${orbD(26,3)}s"><i class="planet p-teal"></i></div><div class="orbit o2${S.skyMove?'':' still'}" aria-hidden="true" style="animation-delay:${orbD(26,16)}s"><i class="planet p-red"></i></div><div class="orbit o3${S.skyMove?'':' still'}" aria-hidden="true" style="animation-delay:${orbD(44,30)}s"><i class="planet p-band"></i></div><button class="go" data-act="start" data-g="${esc(g)}"><span class="go-t">${S.past?'Log session':'Start session'}</span></button></div></div>
     <button class="linkbtn" data-act="toggle-past">${S.past?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Start now instead':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>Log a past night'}</button>
   </div>`;
 }
@@ -1517,7 +1519,12 @@ document.addEventListener('focusout',e=>{const el=e.target;if(el.matches&&el.mat
 
 /* ---- filter sheet top: clear all, live count, date slider, date boxes, quick ranges ---- */
 /* planets keep their place across redraws: start each orbit where the clock says it should be */
-const orbD=(dur,off)=>-(((performance.now()/1000)+off)%dur).toFixed(3);
+/* planet clock: stops while Moving background is off, then carries on from the same spot */
+const orbClock={paused:0,at:null};
+function orbT(){return (orbClock.at!==null?orbClock.at:performance.now())-orbClock.paused}
+function orbSet(move){const n=performance.now();if(!move&&orbClock.at===null)orbClock.at=n;else if(move&&orbClock.at!==null){orbClock.paused+=n-orbClock.at;orbClock.at=null}}
+if(!S.skyMove)orbSet(false);
+const orbD=(dur,off)=>-(((orbT()/1000)+off)%dur).toFixed(3);
 const QRANGES=[['all','MAX'],['ytd','YTD'],['1y','1Y'],['6m','6M'],['3m','3M'],['1m','1M']];
 const isoDay=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const dayT=iso=>new Date(iso+'T12:00').getTime();
@@ -2005,7 +2012,7 @@ document.addEventListener('click',ev=>{
     case 'acct-verify':acctVerify();return;
     case 'acct-sync':if(S.acct&&S.acct.step==='account'){cloud.sync().then(()=>renderAcct());renderAcct();return}S.expMenu=true;cloud.sync();break;
     case 'acct-out':if(S.confirm!=='acct-out'){S.confirm='acct-out';S.expMenu=true;break}S.confirm=null;cloud.signOut();S.expMenu=false;S.bkMsg='Signed out. Your sessions are still on this phone.';break;
-    case 'sky-move':S.skyMove=!S.skyMove;try{localStorage.setItem('lonestar.sky',S.skyMove?'1':'0')}catch(e){}S.expMenu=true;break;
+    case 'sky-move':S.skyMove=!S.skyMove;orbSet(S.skyMove);try{localStorage.setItem('lonestar.sky',S.skyMove?'1':'0')}catch(e){}S.expMenu=true;break;
     case 'meta-open':S.metaOpen=true;break;
     case 'meta-close':S.metaOpen=false;break;
     case 'gf-pclr':{S.fdQ='';const q=$('#gf-pq');if(q){q.value='';q.focus()}const r=$('#gf-pres');if(r)r.innerHTML=gfPlayerRes(gfOptions(),'');b.hidden=true;return}
@@ -2147,6 +2154,8 @@ document.addEventListener('change',ev=>{
   }
 });
 document.addEventListener('input',ev=>{
+  if((ev.target.id==='pf-name'||ev.target.id==='acct-name')&&S.acct&&S.acct.step==='account'){const a=S.acct;a.dirty=true;a.err='';
+    if(a.saved){a.saved=false;const bt=document.querySelector('[data-act=ac-save]');if(bt){bt.disabled=false;bt.classList.remove('saved');bt.textContent='Save changes'}}return}
   const el=ev.target;
   if(el.id==='add-name'||el.id==='add-amt'){const e=$('#add-err');if(e)e.textContent='';if(el.id==='add-name'){S.dropIx=0;openDrop()}return}
   if(el.id==='h-q'){S.hq=el.value;const l=$('#hist-list');if(l)l.innerHTML=histList();return}
@@ -2171,7 +2180,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-28r';
+const BUILD='2026-12-28s';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
