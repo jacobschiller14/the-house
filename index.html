@@ -1803,7 +1803,9 @@ document.addEventListener('click',ev=>{
       S.sessions[ns.id]=ns;save('sessions',ns,0);S.ending=false;S.draft=null;S.addingGame=null;S.past=false;S.metaOpen=false;break}
     case 'pick-game':{const g=b.dataset.g, L=gamesList();keepDraft();S.addingGame=null;
       if(!b.classList.contains('on')){S.delGame=null;S.draft={...(S.draft||{}),game:g};break}
-      if(S.delGame!==g){S.delGame=L.length>1?g:null;if(L.length<=1){S.note='You need at least one game.';setTimeout(()=>{S.note=null;softRender()},2000)}break}
+      if(S.delGame!==g){const used=Object.values(S.sessions).filter(x=>(x.game||'')===g).length;
+        const why=L.length<=1?'You need at least one game.':used?`“${g}” has ${used} saved session${used===1?'':'s'}, so it can’t be deleted.`:'';
+        S.delGame=why?null:g;if(why){S.note=why;clearTimeout(S.noteT);S.noteT=setTimeout(()=>{S.note=null;softRender()},2500)}break}
       const N=L.filter(x=>x!==g);S.games={id:'games',list:N};save('config',S.games,0);S.delGame=null;S.draft={...(S.draft||{}),game:N[0]};break}
     case 'add-game-start':keepDraft();S.addingGame='start';render();setTimeout(()=>$('#ng-name')?.focus(),0);return;
     case 'toggle-past':keepDraft();S.past=!S.past;window.scrollTo(0,0);break;
@@ -1914,7 +1916,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-28a';
+const BUILD='2026-12-28b';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
