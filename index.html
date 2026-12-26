@@ -328,6 +328,15 @@ body.sheet-open{overflow:hidden}
 .gf-dboxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .gf-dbox{position:relative;display:block;background:var(--gfbox);border-radius:14px;padding:15px 14px;font-size:16px;font-weight:500;color:var(--text);cursor:pointer}
 .gf-dbox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
+.gf-tsec{padding:16px 0 6px;border-top:1px solid var(--line2);--gfbox:rgba(255,255,255,.07)}
+.gf-tsec .gf-big{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.gf-tn{font-size:12px;font-weight:700;background:var(--accent);color:var(--onaccent);border-radius:999px;min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center}
+.gf-tiles{display:grid;gap:8px}
+.gf-tiles.two{grid-template-columns:1fr 1fr}.gf-tiles.four{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.gf-tiles.seven{grid-template-columns:repeat(7,1fr);gap:6px}
+.gf-tile{border:0;border-radius:12px;background:var(--gfbox);color:var(--text);font-family:inherit;font-size:14px;font-weight:600;padding:13px 10px;cursor:pointer;line-height:1.25;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.gf-tiles.seven .gf-tile{padding:12px 0;font-size:13px}
+.gf-tile.on{background:var(--accent);color:var(--onaccent)}
+.gf-tsec+.gf-sec{border-top:1px solid var(--line2)}
 .gf-quick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
 .gf-quick button{border:0;border-radius:10px;background:var(--gfbox);color:var(--text);font-family:inherit;font-size:14px;font-weight:600;padding:11px 0;cursor:pointer}
 .gf-quick button.on{background:var(--accent);color:var(--onaccent)}
@@ -1285,6 +1294,8 @@ function renderSheet(){
   const o=gfOptions(), n=gfList(d).length, N=closedSessions().length;
   const ck=(on,label,act,val,extra='')=>`<button class="gf-opt ${on?'on':''}" data-act="${act}" data-v="${esc(String(val))}" role="checkbox" aria-checked="${on}">${extra}<span class="gf-l">${esc(label)}</span><span class="gf-box" aria-hidden="true">${on?'✓':''}</span></button>`;
   const sec=(t,count,inner)=>`<div class="gf-sec"><div class="gf-h">${t}${count?`<span class="gf-n">${count}</span>`:''}</div>${inner}</div>`;
+  const tile=(on,label,act,val)=>`<button class="gf-tile ${on?'on':''}" data-act="${act}" data-v="${esc(String(val))}" aria-pressed="${on}">${esc(label)}</button>`;
+  const tsec=(t,count,cols,inner)=>`<div class="gf-tsec"><div class="gf-big">${t}${count?`<span class="gf-tn">${count}</span>`:''}</div><div class="gf-tiles ${cols}">${inner}</div></div>`;
   const chipset=(items,on,act)=>`<div class="gf-pills">${items.map(([k,l])=>`<button class="${on===k?'on':''}" data-act="${act}" data-v="${k}" aria-pressed="${on===k}">${l}</button>`).join('')}</div>`;
   const an=S.fdAnim?' anim':'';S.fdAnim=false;
   root.innerHTML=`<div class="gf-scrim${an}" data-act="gf-cancel"></div>
@@ -1293,10 +1304,10 @@ function renderSheet(){
     <div class="gf-head"><button class="gf-x" data-act="gf-cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>Filters</b><button class="gf-ok" data-act="gf-apply" aria-label="Apply filters" ${n?'':'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></button></div>
     <div class="gf-body">
       ${gfTop(d,n,N)}
-      ${o.games.length>1?sec('Game',d.games.length,o.games.map(g=>ck(d.games.includes(g),g,'gf-game',g)).join('')):''}
-      ${o.locs.length>1?sec('Location',d.locs.length,o.locs.map(l=>ck(d.locs.includes(l),l,'gf-loc',l)).join('')):''}
-      ${sec('Night of the week',d.days.length,[0,1,2,3,4,5,6].map(i=>ck(d.days.includes(i),DAYN[i].slice(0,-1),'gf-day',i)).join(''))}
-      ${o.sizes.length>1?sec('Table size',d.sizes.length,o.sizes.map(z=>ck(d.sizes.includes(z),z+' player'+(z===1?'':'s'),'gf-size',z)).join('')):''}
+      ${o.games.length>1?tsec('Games',d.games.length,'two',o.games.map(g=>tile(d.games.includes(g),g,'gf-game',g)).join('')):''}
+      ${o.locs.length>1?tsec('Venues',d.locs.length,'two',o.locs.map(l=>tile(d.locs.includes(l),l,'gf-loc',l)).join('')):''}
+      ${o.sizes.length>1?tsec('Table size',d.sizes.length,'four',o.sizes.map(z=>tile(d.sizes.includes(z),z+(z===1?' player':' players'),'gf-size',z)).join('')):''}
+      ${tsec('Day of week',d.days.length,'seven',[0,1,2,3,4,5,6].map(i=>tile(d.days.includes(i),DAYN[i].slice(0,3),'gf-day',i)).join(''))}
       ${sec('Player',d.player!=='all'?1:'',ck(d.player==='all','Everyone','gf-player','all',`<span class="av">ALL</span>`)+o.players.map(p=>ck(d.player===p.id,p.name,'gf-player',p.id,av(p.name))).join('')
         +(d.player!=='all'&&(S.ft||'gf')==='gf'?`<div class="gf-sub">Show as</div>`+chipset([['house','Your view'],['player','Their view']],d.persp,'gf-persp'):''))}
     </div>
@@ -1828,7 +1839,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-27o';
+const BUILD='2026-12-27p';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
