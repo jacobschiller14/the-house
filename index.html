@@ -211,6 +211,7 @@ nav .navb.open .navcaret{transform:rotate(180deg)}
 .hexp button b{font-size:13.5px;font-weight:600}
 .hexp button small{font-size:11px;color:var(--muted)}
 .hexp button:active{background:rgba(240,163,95,.18);border-color:var(--accent)}
+.banner.toast{background:#2b1a18!important;border:1px solid rgba(240,106,95,.55)!important;color:#ffb3ab;display:flex;align-items:center;justify-content:space-between;gap:10px;position:fixed;left:16px;right:16px;top:calc(var(--hh,90px) + 6px);z-index:45;max-width:560px;margin:0 auto;box-shadow:0 12px 34px rgba(0,0,0,.5);animation:rise .2s ease both}
 .hlogo{background:none;border:0;padding:6px 4px 6px 6px;margin:-6px 0 -6px -6px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:2px;color:var(--accent);-webkit-tap-highlight-color:transparent}
 .hlogo:active,.hlogo.open{background:rgba(240,163,95,.12)}
 .hlogo .hcaret{width:12px;height:12px;transition:transform .15s}
@@ -425,9 +426,11 @@ body.sheet-open{overflow:hidden}
 .dot.w i{background:var(--posbg);color:var(--pos)} .dot.l i{background:var(--negbg);color:var(--neg)}
 .dot small{font-size:10.5px;color:var(--muted);white-space:nowrap}
 .frs{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:16px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.fr{background:var(--panel);padding:11px 13px;display:flex;flex-direction:column;gap:2px}
+.fr{background:var(--panel);padding:11px 13px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .fr span{font-size:11.5px;color:var(--muted)}
 .fr b{font-family:var(--display);font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0}
+.kpis>*,.sum>*{min-width:0}
+.kpi b,.fr b,.sum b,#g-total{white-space:nowrap;overflow:hidden;max-width:100%}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
 .kpi small{display:block;font-size:12px;color:var(--muted);font-weight:500}
@@ -484,7 +487,8 @@ td.n,th.n{text-align:right;font-family:var(--display)}
 .empty{color:var(--muted);padding:36px 0;text-align:center}
 .endpanel{border-color:var(--line2)}
 .card:has(.combo){position:relative;z-index:3}
-.combo{position:relative}
+.combo{position:static}
+.add{position:relative}
 .combo input{width:100%}
 .drop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:6px;box-shadow:0 12px 32px -8px rgba(0,0,0,.18);max-height:320px;overflow-y:auto}
 .drop-h{font-size:11.5px;color:var(--muted);padding:6px 10px 4px}
@@ -529,6 +533,7 @@ body.homefit .go-t{font-size:clamp(20px,3.1lvh,26px)}
 @keyframes bhSpin{to{transform:rotate(360deg)}}
 .go-sys{position:relative;display:grid;place-items:center}
 .st-go{overflow-x:clip}
+@media (orientation:landscape) and (max-height:520px){body.homefit .go{width:clamp(80px,21lvh,130px);height:clamp(80px,21lvh,130px)}body.homefit .go-t{font-size:15px}.orbit.o3{display:none}.orbit.o1,.orbit.o2{width:122%}}
 .orbit{position:absolute;left:50%;top:50%;aspect-ratio:1;border-radius:50%;border:1px solid rgba(159,214,207,.12);transform:translate(-50%,-50%);pointer-events:none;z-index:0}
 .orbit.o1{width:129%;animation:orbA 26s linear infinite;animation-delay:-3s}
 .orbit.o2{width:129%;animation:orbA 26s linear infinite;animation-delay:-16s;border-color:transparent}
@@ -608,6 +613,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
+const amt=v=>Math.max(0,Math.round(num(v)*100)/100);/* money typed by the user: never negative, cents at most */
 const money=(n,sign=true)=>{n=Math.round(n*100)/100;const a='$'+Math.abs(n).toLocaleString(undefined,Number.isInteger(n)?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2});return n<0?'-'+a:(sign&&n>0?'+'+a:a)};
 const cls=n=>n>0?'pos':n<0?'neg':'';
 const toLocalInput=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
@@ -679,6 +685,10 @@ function inRange(list){
 
 /* ---------- storage (claude db, or in-memory preview) ---------- */
 const pending={},timers={},chains={};
+/* save anything still waiting the moment the app is closed or sent to the background */
+function flushAll(){Object.keys(pending).forEach(k=>{clearTimeout(timers[k]);try{flush(k)}catch(e){}})}
+window.addEventListener('pagehide',flushAll);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAll()});
 function save(col,obj,delay=450){
   const key=col+'/'+obj.id;
   pending[key]={col,obj:clone(obj)};
@@ -958,6 +968,8 @@ function renderAcct(){
   document.body.classList.add('sheet-open');
   const f=root.querySelector('#acct-code')||root.querySelector('#acct-name')||root.querySelector('#acct-email');if(f&&!a.busy)setTimeout(()=>f.focus(),60);
 }
+/* big numbers shrink until they fit their card instead of pushing the page wider */
+function fitText(){document.querySelectorAll('.kpi b,.fr b,#g-total,.bd-lv,.rm-v,.sum b').forEach(el=>{el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&fs>12&&n++<30){fs-=1.5;el.style.fontSize=fs+'px'}})}
 function renderRole(){
   let root=$('#role-root');
   if(!root){root=document.createElement('div');root.id='role-root';document.body.appendChild(root)}
@@ -1033,14 +1045,14 @@ function render(){
   if(S.update)html+=`<div class="banner">A new version of the app is ready. <button class="btn sm" data-act="update">Load it</button></div>`;
   if(S.note)html+=`<div class="banner">${esc(S.note)}</div>`;
   if(S.bkMsg)html+=`<div class="banner">${esc(S.bkMsg)} <button class="btn sm ghost" data-act="bk-dismiss">OK</button></div>`;
-  if(S.msg)html+=`<div class="banner bad">${esc(S.msg)} <button class="btn sm ghost" data-act="dismiss">Dismiss</button></div>`;
+  if(S.msg){html+=`<div class="banner bad toast" role="alert">${esc(S.msg)} <button class="btn sm ghost" data-act="dismiss">OK</button></div>`;clearTimeout(S.msgT);const m=S.msg;S.msgT=setTimeout(()=>{if(S.msg===m){S.msg=null;const t=document.querySelector('.banner.toast');if(t)t.remove()}},5000)}
   if(S.mode==='loading')html+=`<div class="empty">Loading your book…</div>`;
   else html+=({session:viewSession,graphs:viewGraphs,stats:viewStats,history:viewHistory}[S.view])();
   $('#app').innerHTML=html;
   renderSheet();
   space(S.mode!=='loading');
   document.body.classList.toggle('homefit',S.view==='session'&&!open&&!S.past&&!S.addingGame&&S.mode!=='loading');
-  fitVars();
+  fitVars();fitText();
   $('#app').classList.toggle('anim',!!S.anim);S.anim=false;
   if(!S.canWrite)$('#app').querySelectorAll('input,select,button[data-act]:not([data-act=range]):not([data-act=persp]):not([data-act=dismiss]):not([data-act=back]):not([data-act=open])').forEach(el=>el.disabled=true);
   if(S.view==='graphs'&&!S.bd&&S.mode!=='loading')drawCharts();
@@ -1691,7 +1703,9 @@ function dropKey(ev){
   if(ev.key==='Escape'){closeDrop();return true}
   return false;
 }
-document.addEventListener('focusin',ev=>{if(ev.target.id==='add-name'){S.dropIx=0;openDrop()}});
+/* after adding a player the box stays ready for the next name, but the saved list waits until you type or tap it */
+document.addEventListener('focusin',ev=>{if(ev.target.id==='add-name'){if(S.dropHold){S.dropHold=false;return}S.dropIx=0;openDrop()}});
+document.addEventListener('pointerdown',ev=>{if(ev.target.id==='add-name'&&document.activeElement===ev.target){S.dropIx=0;openDrop()}});
 document.addEventListener('focusout',ev=>{if(ev.target.id==='add-name')setTimeout(()=>{if(document.activeElement?.id!=='add-name')closeDrop()},120)});
 document.addEventListener('mousedown',ev=>{const o=ev.target.closest('[data-pick]');if(o){ev.preventDefault();pick(+o.dataset.pick)}});
 document.addEventListener('mousemove',ev=>{const o=ev.target.closest('[data-pick]');if(o&&+o.dataset.pick!==S.dropIx){S.dropIx=+o.dataset.pick;document.querySelectorAll('#pl-drop .opt').forEach((x,i)=>x.classList.toggle('on',i===S.dropIx))}});
@@ -1747,7 +1761,7 @@ function setGame(ctx,g){
 }
 function curSession(el){const r=el.closest('[data-sid]');return r?S.sessions[r.dataset.sid]:null}
 document.addEventListener('click',ev=>{
-  const na=ev.target.closest('nav a');if(na&&S.bd&&na.getAttribute('href')==='#'+S.view){S.bd=null;S.anim=true;render();window.scrollTo(0,0);return}
+  const na=ev.target.closest('nav a');if(na&&(S.bd||S.editing||S.past)&&na.getAttribute('href')==='#'+S.view){ev.preventDefault();S.bd=null;S.editing=null;if(S.view==='session')S.past=false;S.anim=true;render();window.scrollTo(0,0);return}
   const b=ev.target.closest('[data-act]');
   if(!b&&S.expMenu&&!ev.target.closest('.hmenu')){S.expMenu=false;renderHeader();return}
   if(S.roleMenu&&(!b||!['role-menu','role-set'].includes(b.dataset.act))){S.roleMenu=false;if(!b){render();return}}
@@ -1840,13 +1854,13 @@ document.addEventListener('click',ev=>{
         let p=(b.dataset.pid&&S.players[b.dataset.pid])||Object.values(S.players).find(x=>x.name.toLowerCase()===name.toLowerCase());
         if(!p){p={id:uid(),name,createdAt:Date.now()};S.players[p.id]=p;save('players',p,0)}
         s.hostPid=p.id;s.hostName=p.name;save('sessions',s,0);break}
-      const name=$('#add-name').value.trim(), amt=num($('#add-amt').value), err=$('#add-err');
+      const name=$('#add-name').value.trim(), amt=Math.max(0,Math.round(num($('#add-amt').value)*100)/100), err=$('#add-err');
       if(!name){err.textContent='Enter a player name.';return}
       let p=(b.dataset.pid&&S.players[b.dataset.pid])||Object.values(S.players).find(x=>x.name.toLowerCase()===name.toLowerCase());
       if(p&&(s.entries||[]).some(e=>e.pid===p.id)){err.textContent=p.name+' is already in this session. Use the +buttons for rebuys.';return}
       if(!p){p={id:uid(),name,createdAt:Date.now()};S.players[p.id]=p;save('players',p,0)}
       s.entries=[...(s.entries||[]),{pid:p.id,name:p.name,buyIn:amt,cashOut:null}];s.lastBuyIn=amt;
-      save('sessions',s,0);render();setTimeout(()=>{const n=$('#add-name');n&&n.focus()},0);return}
+      save('sessions',s,0);render();S.dropHold=true;setTimeout(()=>{const n=$('#add-name');n&&n.focus()},0);return}
     case 'p-add':{
       const inp=$('#np-name'),name=(inp?.value||'').replace(/\s+/g,' ').trim(),err=$('#np-err');
       if(!name){err.textContent='Enter a name.';return}
@@ -1922,13 +1936,13 @@ document.addEventListener('input',ev=>{
   if(el.id==='np-name'||el.id==='rn-name'){const e=$(el.id==='np-name'?'#np-err':'#rn-err');if(e)e.textContent='';return}
   if(el.dataset.pf){
     const s=curSession(el); if(!s)return;
-    if(el.dataset.pf==='cashOut')s.cashOut=el.value.trim()===''?null:num(el.value); else s.buyIn=num(el.value);
+    if(el.dataset.pf==='cashOut')s.cashOut=el.value.trim()===''?null:amt(el.value); else s.buyIn=amt(el.value);
     save('sessions',s);refreshNumbers();if(S.ending)softRender();return}
   if(el.dataset.f){
     const s=curSession(el); if(!s)return; const e=s.entries[+el.dataset.i];
-    if(el.dataset.f==='cashOut')e.cashOut=el.value.trim()===''?null:num(el.value);
-    else e.buyIn=num(el.value);
-    save('sessions',s);refreshNumbers();
+    if(el.dataset.f==='cashOut')e.cashOut=el.value.trim()===''?null:amt(el.value);
+    else e.buyIn=amt(el.value);
+    save('sessions',s);refreshNumbers();if(S.ending)softRender();
   }
   if(el.dataset.meta==='location'){const s=curSession(el);if(s){s.location=el.value;save('sessions',s)}}
 });
@@ -1940,7 +1954,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-28h';
+const BUILD='2026-12-28l';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
