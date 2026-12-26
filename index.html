@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Lonestar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
 :root{
@@ -23,10 +23,10 @@
   --pos:#6fcf97; --neg:#f06a5f; --posbg:rgba(111,207,151,.13); --negbg:rgba(240,106,95,.14); --warn:#f0a35f;
   --grid:rgba(232,238,236,.06); --line-c:#f0a35f; --fill:rgba(240,163,95,.13); --shadow:none;
   --glow:rgba(240,163,95,.28);
-  --display:'Inter Tight',Inter,system-ui,sans-serif; --mono:var(--display);
+  --display:'Space Grotesk',system-ui,sans-serif; --mono:var(--display);
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}
 .mono{font-family:var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .pos{color:var(--pos)} .neg{color:var(--neg)} .muted{color:var(--muted)}
@@ -283,16 +283,16 @@ input[type=datetime-local]{color-scheme:light dark}
 .pf input{width:100%;font-family:var(--display);font-weight:500}
 .quick{display:flex;gap:4px;margin-top:2px}
 .pnet{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:-.01em;flex:none}
-.pnet small{font-family:Inter,sans-serif;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0}
-.pnet .inplay{font-family:Inter,sans-serif;font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);border-radius:999px;padding:3px 9px}
+.pnet small{font-family:inherit;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0}
+.pnet .inplay{font-family:inherit;font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);border-radius:999px;padding:3px 9px}
 .add.top{margin-top:8px;padding-top:0;border-top:0;margin-bottom:4px}
 .add.host,.add.host{grid-template-columns:1fr auto!important}.add.host .btn{grid-column:auto!important}
 .sum.three{grid-template-columns:repeat(3,1fr)!important}
 .metaline{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--muted);font-family:inherit;font-size:13px;text-align:left;cursor:pointer}
 .metaline span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .metaline b{color:var(--accent);font-weight:600;flex:none}
-.pnet small{display:block;font-family:Inter;font-weight:400;font-size:11.5px;color:var(--muted);letter-spacing:0}
-.inplay{font-family:Inter;font-weight:500;font-size:12px;color:var(--muted);background:var(--panel2);padding:4px 10px;border-radius:999px;letter-spacing:0}
+.pnet small{display:block;font-family:inherit;font-weight:400;font-size:11.5px;color:var(--muted);letter-spacing:0}
+.inplay{font-family:inherit;font-weight:500;font-size:12px;color:var(--muted);background:var(--panel2);padding:4px 10px;border-radius:999px;letter-spacing:0}
 .add{display:grid;grid-template-columns:1fr 110px auto;gap:10px;align-items:end;margin-top:12px;padding-top:16px;border-top:1px solid var(--line)}
 .warn{color:var(--warn);font-size:13px;margin-top:12px}
 .err{color:var(--neg);font-size:13px;margin-top:10px}
@@ -583,7 +583,7 @@ input,select,textarea{font-size:max(16px,1em)}
 <body>
 <header>
   <div class="hwrap">
-    <div class="brand"><button type="button" id="hlogo" class="hlogo" data-act="role-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Switch between hosting and playing"><svg class="logo" aria-hidden="true" width="26" height="26" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="33" fill="none" stroke="var(--accent)" stroke-width="8" stroke-dasharray="8.3 12.4"/><text id="logo-l" x="50" y="52" text-anchor="middle" dominant-baseline="central" fill="var(--accent)" font-family="Inter Tight, Inter, system-ui, sans-serif" font-size="40" font-weight="800">H</text></svg><svg class="hcaret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="bname">Lonestar</span><span id="hrole"></span></div>
+    <div class="brand"><button type="button" id="hlogo" class="hlogo" data-act="role-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Switch between hosting and playing"><svg class="logo" aria-hidden="true" width="26" height="26" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="33" fill="none" stroke="var(--accent)" stroke-width="8" stroke-dasharray="8.3 12.4"/><text id="logo-l" x="50" y="52" text-anchor="middle" dominant-baseline="central" fill="var(--accent)" font-family="Space Grotesk, system-ui, sans-serif" font-size="40" font-weight="800">H</text></svg><svg class="hcaret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="bname">Lonestar</span><span id="hrole"></span></div>
     <div class="hact" id="hact"></div>
   </div>
 </header>
@@ -1527,7 +1527,7 @@ function drawCharts(){
   const pts=series(); if(!pts.length)return;
   let run=0; const cum=pts.map(x=>run+=x.v);
   const labels=pts.map(x=>dfmt(x.s.startedAt));
-  const css=getComputedStyle(document.documentElement),V=k=>css.getPropertyValue(k).trim();Chart.defaults.color=V('--muted');Chart.defaults.borderColor=V('--grid');Chart.defaults.font.family='Inter';
+  const css=getComputedStyle(document.documentElement),V=k=>css.getPropertyValue(k).trim();Chart.defaults.color=V('--muted');Chart.defaults.borderColor=V('--grid');Chart.defaults.font.family="'Space Grotesk', system-ui, sans-serif";
   const grid={color:V('--grid')},noBorder={display:false}, tick={callback:v=>money(v,false)};
   const tip={callbacks:{title:i=>dfmt(pts[i[0].dataIndex].s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'}),label:c=>' '+money(c.parsed.y)}};
   const ctx=$('#c1').getContext('2d');
@@ -1957,7 +1957,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-28n';
+const BUILD='2026-12-28o';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
