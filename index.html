@@ -245,7 +245,7 @@ main.anim>*{animation:rise .35s ease both}
 .between{justify-content:space-between}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);font-weight:500}
-input,select{background:var(--panel2);border:1px solid transparent;border-radius:12px;padding:11px 13px;font-size:15px;outline:none;min-width:0;-webkit-appearance:none;appearance:none;transition:border-color .15s,background .15s}
+input,select{background:var(--panel2);border:1px solid transparent;border-radius:12px;padding:11px 13px;font-size:16px;outline:none;min-width:0;-webkit-appearance:none;appearance:none;transition:border-color .15s,background .15s}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 13px) 52%;background-size:4px 4px;background-repeat:no-repeat;padding-right:32px}
 input:focus,select:focus{border-color:var(--accent);background:var(--panel)}
 input::placeholder{color:var(--faint)}
@@ -576,6 +576,8 @@ body.homefit .go-t{font-size:clamp(20px,3.1lvh,26px)}
   .kpi b{font-size:22px}
   .card{padding:18px;border-radius:18px}
 }
+/* iPhone zooms into any text box under 16px and can stay zoomed; keep every box at 16px or more */
+input,select,textarea{font-size:max(16px,1em)}
 </style>
 </head>
 <body>
@@ -1954,7 +1956,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-28l';
+const BUILD='2026-12-28m';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
