@@ -240,6 +240,8 @@ input[type=datetime-local]{color-scheme:light dark}
 .hint{color:var(--muted);font-size:13px;margin:14px 0 0;line-height:1.5}
 .chips{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent)}
 .hbar{display:flex;gap:10px;align-items:center;padding:10px}
+.hbar2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px;font-size:13px;color:var(--muted);font-weight:500}
+.hbar2 .gf-btn{padding:9px 14px}
 .hsearch{flex:1;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-width:0}
 .hsearch svg{width:16px;height:16px;color:var(--muted);flex:none}
 .hsearch input{border:0;background:none;padding:11px 0;width:100%;min-width:0;outline:none;box-shadow:none}
@@ -1420,17 +1422,18 @@ function viewHistory(){
   S.editing=null;
   if(!closedSessions().length)return `<section class="card"><div class="empty">${S.role==='play'?'No playing sessions yet. When you start a session, pick Playing.':'No hosted sessions yet.'}</div></section>`;
   const chips=gfChips(S.hf,true);
-  return `<section class="card hbar"><div class="hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="h-q" type="search" placeholder="Search sessions" value="${esc(S.hq||'')}" aria-label="Search sessions" autocomplete="off"></div>
-    <button class="gf-btn ${chips.length?'on':''}" data-act="gf-open" data-t="hf" aria-label="Filter${chips.length?`, ${chips.length} on`:''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${chips.length?`<span class="gf-n">${chips.length}</span>`:''}</button></section>
+  const shown=gfList(S.hf), nShown=shown.length, tShown=shown.reduce((a,x)=>a+houseNet(x),0);
+  return `<div class="hbar2"><span>${nShown} session${nShown===1?'':'s'}${chips.length&&nShown?` · <b class="${cls(tShown)}">${money(tShown)}</b>`:''}</span>
+    <button class="gf-btn ${chips.length?'on':''}" data-act="gf-open" data-t="hf" aria-label="Filter${chips.length?`, ${chips.length} on`:''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${chips.length?`<span class="gf-n">${chips.length}</span>`:''}</button></div>
     ${chips.length?`<div class="gf-chips" style="margin:-4px 0 12px">${chips.map(([k,l])=>`<button class="gf-chip" data-act="gf-clear" data-t="hf" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
     <div id="hist-list">${histList()}</div>`;
 }
 function histList(){
-  const q=(S.hq||'').trim().toLowerCase();
+  const q='';
   const list=gfList(S.hf).reverse().filter(s=>!q||[s.game,s.location,isPlay(s)?'playing played':'hosting hosted',dfmt(s.startedAt,{month:'long',day:'numeric',year:'numeric'}),...pEntries(s).map(e=>S.players[e.pid]?.name||pn(e))].join(' ').toLowerCase().includes(q));
   if(!list.length)return `<section class="card"><div class="empty">No sessions match.</div></section>`;
   const tot=list.reduce((a,s)=>a+houseNet(s),0);
-  return `${q||gfChips(S.hf,true).length?`<div class="hcount">${list.length} session${list.length===1?'':'s'} · <b class="${cls(tot)}">${money(tot)}</b></div>`:''}<section class="card" style="padding:10px">${list.map(s=>{const n=houseNet(s);return `<div class="hist" data-act="open" data-id="${s.id}">
+  return `<section class="card" style="padding:10px">${list.map(s=>{const n=houseNet(s);return `<div class="hist" data-act="open" data-id="${s.id}">
     <div class="d"><b>${new Date(s.startedAt).getDate()}</b><small>${dfmt(s.startedAt,{month:'short'})}</small></div>
     <div class="m"><div>${esc(s.game||'Session')}${s.location?` · <span class="muted" style="font-weight:500">${esc(s.location)}</span>`:''}</div>
     <small>${tfmt(s.startedAt)}–${tfmt(s.endedAt)} · ${dur(s.endedAt-s.startedAt)} · ${isPlay(s)?(s.hostPid?'At '+esc(S.players[s.hostPid]?.name||s.hostName||'')+'’s':'Playing'):`${(s.entries||[]).length} player${(s.entries||[]).length===1?'':'s'}`}</small></div>
@@ -1620,7 +1623,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-27i';
+const BUILD='2026-12-27j';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
