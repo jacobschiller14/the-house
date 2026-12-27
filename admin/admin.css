@@ -31,6 +31,8 @@ input,select{min-height:44px;font-size:16px;background:var(--panel2);border:1px 
 .chev{color:var(--muted)}
 .badge{display:inline-block!important;font-size:12px!important;border-radius:999px;padding:2px 9px;background:rgba(245,200,98,.13);color:var(--warn)!important}
 .badge.live{background:rgba(74,222,128,.13);color:var(--pos)!important}
+.badge.off{background:rgba(242,106,106,.13);color:var(--neg)!important}
+.btn.danger{border-color:rgba(242,106,106,.45);color:var(--neg)}.acts{display:flex;gap:10px;flex-wrap:wrap}#access p{margin:0 0 12px;overflow-wrap:anywhere}#access .err{margin:8px 0 0}#access .err:empty{display:none}
 .head{display:flex;gap:16px;align-items:center}.head .av{width:64px;height:64px;font-size:24px;flex:none}.head h1{font-size:22px;margin:0;overflow-wrap:anywhere}.head p{margin:2px 0 0;color:var(--muted);overflow-wrap:anywhere;font-size:14px}
 details{border-top:1px solid var(--line)}details:first-of-type{border-top:0}
 summary{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 2px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
@@ -39,4 +41,5 @@ table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:14px}th{colo
 .gate{max-width:380px;margin:12vh auto 0;padding:0 20px;text-align:center}.gate img{width:84px;height:84px;border-radius:20px}.gate .logo{margin:16px 0 26px;font-size:20px}.gate .logo span{display:block;margin:6px 0 0}
 .gate label{display:block;text-align:left;font-size:14px;margin:0 0 14px;color:var(--muted)}.gate label input{width:100%;margin-top:6px;color:var(--text)}
 .err{color:var(--neg);font-size:14px;min-height:20px;margin:12px 0 0}.empty{color:var(--muted);text-align:center;padding:26px 0;margin:0}
-@media(max-width:560px){.top .btn{padding:0 14px;font-size:14px}.top .logo span{display:block;margin:0}.tiles{grid-template-columns:1fr 1fr}.bars{gap:4px}}
+@media(max-width:560px){.tools{flex-wrap:wrap}.tools input{flex:1 0 100%}.tools select{flex:1;min-width:0}.top .btn{padding:0 14px;font-size:14px}.top .logo span{display:block;margin:0}.tiles{grid-template-columns:1fr 1fr}.bars{gap:4px}}
+.badge+.badge{margin-left:6px}

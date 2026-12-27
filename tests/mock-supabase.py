@@ -2,7 +2,8 @@
 import json,time,uuid,sys
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlparse,parse_qs
-USERS={}; TOK={}; ROWS={}; CODES={}; META={}; PROF={}; PW={}; PEND={}; RCODE={}; SENT=[]
+USERS={}; TOK={}; ROWS={}; CODES={}; META={}; PROF={}; PW={}; PEND={}; RCODE={}; SENT=[]; BAN=set()
+PID=lambda e:str(uuid.uuid5(uuid.NAMESPACE_DNS,e))  # id of a sign-up that hasn't entered its code
 class H(BaseHTTPRequestHandler):
     def _h(self,code=200,body=None):
         self.send_response(code);self.send_header('Access-Control-Allow-Origin','*');self.send_header('Access-Control-Allow-Headers','*');self.send_header('Access-Control-Allow-Methods','*')
@@ -45,6 +46,7 @@ class H(BaseHTTPRequestHandler):
             uid=USERS.setdefault(e,str(uuid.uuid4()));return self.session(uid,e)
         if u.path=='/auth/v1/token' and parse_qs(u.query).get('grant_type')==['password']:
             e=b['email'].lower()
+            if e in PEND and PID(e) in BAN:return self._h(400,{'code':400,'error_code':'user_banned','msg':'User is banned'})
             if e in PEND and PEND[e]==b.get('password'):return self._h(400,{'error_code':'email_not_confirmed','msg':'Email not confirmed'})
             if e not in USERS or PW.get(e)!=b.get('password'):return self._h(400,{'error_code':'invalid_credentials','msg':'Invalid login credentials'})
             return self.session(USERS[e],e)
@@ -66,18 +68,23 @@ class H(BaseHTTPRequestHandler):
             for t,i in list(TOK.items()):
                 if i==uid:del TOK[t]
             return self._h(204)
-        if u.path in('/rest/v1/rpc/admin_accounts','/rest/v1/rpc/admin_account'):
-            uid=self.user();mail={i:e for e,i in USERS.items()}
+        if u.path in('/rest/v1/rpc/admin_accounts','/rest/v1/rpc/admin_account','/rest/v1/rpc/admin_set_active'):
+            uid=self.user();mail={**{i:e for e,i in USERS.items()},**{PID(e):e for e in PEND}}
             if not uid:return self._h(401,{'message':'JWT'})
             if mail.get(uid)!='boss@test.com':return self._h(403,{'code':'42501','message':'Not an admin'})
+            if u.path.endswith('admin_set_active'):
+                i=b['account']
+                if not b['active'] and i in USERS.values():return self._h(400,{'code':'P0001','message':'Only sign-ups that never entered their code can be deactivated.'})
+                BAN.discard(i) if b['active'] else BAN.add(i)
+                return self._h(204)
             now=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime());docs=lambda i:[{'col':k[1],'id':k[2],'data':v['data'],'updated_at':v['updated_at']} for k,v in ROWS.items() if k[0]==i and not v.get('deleted')]
-            base=lambda i:{'id':i,'email':mail[i],'created_at':now,'last_sign_in_at':now,'confirmed':True,'name':PROF.get(i,{}).get('display_name'),'color':PROF.get(i,{}).get('color')}
+            base=lambda i:{'id':i,'email':mail[i],'created_at':now,'last_sign_in_at':now,'confirmed':i in USERS.values(),'name':PROF.get(i,{}).get('display_name'),'color':PROF.get(i,{}).get('color'),'deactivated':i in BAN,'admin':mail[i]=='boss@test.com','last_active':now if i in USERS.values() else None}
             if u.path.endswith('admin_account'):
                 i=b['account'];return self._h(200,{**base(i),'avatar':PROF.get(i,{}).get('avatar'),'docs':docs(i)} if i in mail else None)
             out=[]
             for i in mail:
                 s=[d['data'] for d in docs(i) if d['col']=='sessions' and d['data'].get('status')=='closed']
-                out.append({**base(i),'last_active':now,'hosted':len(s),'played':0,'live':0,'players':0,'host_net':sum(float(e['buyIn'])-float(e['cashOut']) for x in s for e in x.get('entries',[])),'play_net':0})
+                out.append({**base(i),'hosted':len(s),'played':0,'live':0,'players':0,'host_net':sum(float(e['buyIn'])-float(e['cashOut']) for x in s for e in x.get('entries',[])),'play_net':0})
             return self._h(200,{'accounts':out,'sessions':[{'t':d['data']['startedAt'],'g':d['data'].get('game'),'r':'host'} for i in mail for d in docs(i) if d['col']=='sessions']})
         if u.path=='/rest/v1/docs':
             uid=self.user()
@@ -109,7 +116,7 @@ class H(BaseHTTPRequestHandler):
             return self._h(200,[PROF[uid]] if uid in PROF else [])
         if u.path=='/_reset':
             for d in (USERS,TOK,ROWS,CODES,META,PROF,PW,PEND,RCODE):d.clear()
-            SENT.clear()
+            SENT.clear();BAN.clear()
             return self._h(200,{})
         if u.path=='/_dump':return self._h(200,{'rows':{f'{k[0][:6]}/{k[1]}/{k[2]}':v for k,v in ROWS.items()},'prof':PROF,'users':USERS,'pw':PW,'sent':SENT})
         self._h(404,{})

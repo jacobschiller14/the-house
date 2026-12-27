@@ -92,7 +92,7 @@ async function gateHandle(act,b){
   const off=()=>navigator.onLine===false?'You’re offline. Connect to the internet and try again.':null;
   const okEmail=()=>{if(/^\S+@\S+\.\S+$/.test(g.email||''))return true;g.err='Enter a valid email.';renderGate();return false};
   const step=(st,extra)=>{Object.assign(g,{step:st,err:'',busy:false,confirm:false,note:'',pwKeep:''},extra||{});renderGate()};
-  const run=async(fn)=>{g.busy=true;g.err='';renderGate();try{await fn()}catch(e){g.busy=false;g.err=off()||g.fail(e);renderGate()}};
+  const run=async(fn)=>{g.busy=true;g.err='';renderGate();try{await fn()}catch(e){g.busy=false;g.err=off()||(e.code==='user_banned'||/user is banned/i.test(e.message)?'This account has been deactivated. Check your email for typos, or create an account.':g.fail(e));renderGate()}};
   if(act==='g-to-signup'){rv();step('signup',{pwKeep:g.pwKeep});return}
   if(act==='g-forgot'){rv();step('forgot');return}
   if(act==='g-back'){rv();step(g.step==='code'?(g.mode==='recovery'?'forgot':'signup'):'welcome');return}

@@ -22,6 +22,22 @@ const post=(p,b,t)=>fetch(M+p,{method:'POST',headers:{'Content-Type':'applicatio
     await p.fill('#q','joe@');ok(await p.locator('.row').count()===1,'search does not filter');
     await p.click('.row');await p.waitForSelector('details');await p.click('summary');const x=await p.textContent('main');ok(x.includes('+$35')&&x.includes('Sam <b>x</b>')&&x.includes('Al')&&x.includes('-$60'),'account details wrong');await wide('account');
     ok(await p.evaluate(()=>!window.PWN&&!document.querySelector('main img[src=x]')),'a name was run as HTML');
+    /* deactivate: only sign-ups that never entered the code; can be cancelled and undone; blocks sign-in; leaves the main list */
+    ok(!await p.locator('[data-a=ask]').count()&&!await p.locator('#access').isVisible(),'a confirmed account offers Deactivate');
+    ok(/never entered/.test((await post('/rest/v1/rpc/admin_set_active',{account:I['joe@test.com'],active:false},T['boss@test.com'])).message),'a confirmed account can be deactivated');
+    const TY='sam@gmial.con',login=()=>post('/auth/v1/token?grant_type=password',{email:TY,password:'password1'});await post('/auth/v1/signup',{email:TY,password:'password1'});
+    {const x=(await post('/rest/v1/rpc/admin_accounts',{},T['boss@test.com'])).accounts.find(a=>a.email===TY);await post('/rest/v1/rpc/admin_set_active',{account:x.id,active:true},T['boss@test.com'])}
+    await p.goBack();await p.waitForTimeout(200);await p.fill('#q','');await p.click('[data-a=refresh]');await p.waitForTimeout(500);
+    await p.selectOption('#show','code');ok(await p.locator('.row').count()===1&&(await p.textContent('#list')).includes(TY),'never-entered-code filter wrong');await wide('filter');
+    await p.click('.row');await p.waitForSelector('[data-a=ask]');await p.click('[data-a=ask]');await wide('confirm');
+    await p.click('[data-a=ask-no]');ok(await p.locator('[data-a=ask]').count()===1&&(await login()).error_code==='email_not_confirmed','cancel did not cancel');
+    await p.click('[data-a=ask]');await p.click('[data-a=set]');await p.waitForTimeout(500);ok(/Reactivate account/.test(await p.textContent('#access')),'not shown as deactivated');ok((await login()).error_code==='user_banned','deactivated account can still sign in');await wide('deactivated');
+    {const c2=await b.newContext({viewport:{width:w,height:h}});await c2.addInitScript(m=>{window.LONESTAR_CLOUD={url:m,key:'k'}},M);const g=await c2.newPage();await g.goto('http://localhost:8765/index.html');await g.waitForTimeout(600);await g.fill('#g-email',TY);await g.fill('#g-pw','password1');await g.click('[data-act=g-signin]');await g.waitForTimeout(600);ok(/has been deactivated/.test(await g.textContent('#gate-root')),'the app does not explain a deactivated account');await c2.close()}
+    await p.goBack();await p.waitForTimeout(200);ok(await p.locator('.row').count()===0,'deactivated still under never entered code');await p.selectOption('#show','all');ok(await p.locator('.row').count()===2,'deactivated still in the main list');
+    await p.selectOption('#show','off');ok(await p.locator('.row').count()===1,'deactivated filter wrong');
+    await p.click('.row');await p.waitForSelector('[data-a=ask]');await p.click('[data-a=ask]');await p.click('[data-a=set]');await p.waitForTimeout(500);ok(/Deactivate account/.test(await p.textContent('#access'))&&(await login()).error_code==='email_not_confirmed','reactivate did not work');
+    ok((await post('/rest/v1/rpc/admin_set_active',{account:I['boss@test.com'],active:false},T['joe@test.com'])).code==='42501','non-admin can deactivate');
+    await post('/rest/v1/rpc/admin_set_active',{account:(await post('/rest/v1/rpc/admin_accounts',{},T['boss@test.com'])).accounts.find(a=>a.email===TY).id,active:false},T['boss@test.com']);await p.click('[data-a=refresh]');await p.waitForTimeout(500);
     await p.goBack();await p.waitForTimeout(200);ok(await p.locator('#q').count()===1,'back does not return to the list');
     await p.reload();await p.waitForTimeout(500);ok(await p.locator('.row').count()===2,'not remembered after reload');
     await p.click('[data-a=out]');await p.waitForTimeout(200);await p.reload();await p.waitForTimeout(300);ok(await p.locator('#pw').count()===1,'still signed in after Sign out');await c.close()}
