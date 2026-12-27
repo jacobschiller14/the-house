@@ -16,7 +16,7 @@ function viewSession(){
       <label style="grid-column:1/-1">Location<input id="f-loc" placeholder="e.g. My place" value="${esc(S.draft?.loc??(last?.location||''))}"></label></div>
       <div id="past-err" class="err"></div>
       <p class="hint">No clock runs. You'll add players and their buy-ins and cash-outs on the next screen.</p></section>`:''}
-    <div class="st-go"><i class="earth" aria-hidden="true"></i><div class="go-sys"><i class="station" aria-hidden="true">${IC_STATION}</i><button class="go" data-act="start" data-g="${esc(g)}"><span class="go-t">${S.past?'Log session':'Start session'}</span></button></div></div>
+    <div class="st-go"><div class="go-sys"><i class="station" aria-hidden="true">${IC_STATION}</i><button class="go" data-act="start" data-g="${esc(g)}"><span class="go-t">${S.past?'Log session':'Start session'}</span></button></div></div>
     <button class="linkbtn" data-act="toggle-past">${S.past?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Start now instead':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>Log a past night'}</button>
   </div>`;
 }

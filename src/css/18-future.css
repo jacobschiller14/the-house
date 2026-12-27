@@ -44,10 +44,7 @@ input:focus,select:focus{box-shadow:0 0 0 3px rgba(var(--acc-rgb),.15),0 0 18px 
 input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:0}
 @media (max-width:360px){.kpi small,.fr span{white-space:normal}}
 
-/* Home: Earth rising in the corner, the orbiting station, the lift-off rocket */
-.earth{position:absolute;left:-64px;bottom:-26px;width:160px;height:160px;border-radius:50%;pointer-events:none;z-index:0;opacity:.92;
-  background:radial-gradient(circle at 64% 28%,rgba(255,255,255,.22),transparent 32%),radial-gradient(ellipse 34% 14% at 52% 38%,rgba(220,235,255,.28),transparent 70%),radial-gradient(ellipse 22% 10% at 70% 52%,rgba(220,235,255,.2),transparent 70%),radial-gradient(ellipse 26% 20% at 62% 62%,rgba(96,150,120,.4),transparent 70%),radial-gradient(ellipse 18% 14% at 40% 28%,rgba(96,150,120,.32),transparent 70%),radial-gradient(circle at 62% 30%,#5d92d8,#25528f 42%,#0d2347 74%,#060c18);
-  box-shadow:inset 34px -30px 50px rgba(3,5,10,.55),0 0 36px 6px rgba(110,160,255,.2)}
+/* Home: the orbiting station, the lift-off rocket */
 .station{position:absolute;left:50%;top:50%;width:44px;height:18px;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 0 4px rgba(var(--acc-rgb),.35))}
 .station svg{display:block}
 .st-blink{animation:stBlink 1.4s steps(2) infinite}
