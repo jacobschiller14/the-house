@@ -1,7 +1,7 @@
 const path=require('path'),T=__dirname,OUTROOT=path.join(T,'out'),NM=path.join(T,'node_modules');
 const CHROME=process.env.CHROME||'/usr/bin/google-chrome';
 const fontRoute=require('./lib/fontroute.js');
-/* Parallax bug hunt: many user scenarios + edge-case data. node hunt.js */
+/* Lunality bug hunt: many user scenarios + edge-case data. node hunt.js */
 const {chromium}=require('playwright');
 const APP=process.env.APP||'http://localhost:8765/index.html';
 const OUT=path.join(OUTROOT,'hunt');const fs=require('fs');fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});

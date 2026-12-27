@@ -1,4 +1,4 @@
-# Parallax
+# Lunality
 
 Track what you win and lose at table games, whether you're hosting (the house) or playing. Live site: https://jacobschiller14.github.io/the-house/
 

@@ -1,6 +1,6 @@
 {
-  "name": "Parallax",
-  "short_name": "Parallax",
+  "name": "Lunality",
+  "short_name": "Lunality",
   "description": "Track sessions, player nets and house profit for your home game.",
   "start_url": "./",
   "scope": "./",

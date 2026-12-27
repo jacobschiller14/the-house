@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#08090a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Parallax">
+<meta name="apple-mobile-web-app-title" content="Lunality">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>Parallax</title>
+<title>Lunality</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
@@ -660,7 +660,7 @@ input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spaci
 <body>
 <header>
   <div class="hwrap">
-    <div class="brand"><button type="button" id="hlogo" class="hlogo" data-act="role-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Switch between hosting and playing"><svg class="logo" aria-hidden="true" width="26" height="26" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="33" fill="none" stroke="var(--accent)" stroke-width="8" stroke-dasharray="8.3 12.4"/><text id="logo-l" x="50" y="52" text-anchor="middle" dominant-baseline="central" fill="var(--accent)" font-family="Orbitron, Space Grotesk, sans-serif" font-size="38" font-weight="800">H</text></svg><svg class="hcaret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="bname">Parallax</span><span id="hrole"></span></div>
+    <div class="brand"><button type="button" id="hlogo" class="hlogo" data-act="role-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Switch between hosting and playing"><svg class="logo" aria-hidden="true" width="26" height="26" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="33" fill="none" stroke="var(--accent)" stroke-width="8" stroke-dasharray="8.3 12.4"/><text id="logo-l" x="50" y="52" text-anchor="middle" dominant-baseline="central" fill="var(--accent)" font-family="Orbitron, Space Grotesk, sans-serif" font-size="38" font-weight="800">H</text></svg><svg class="hcaret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="bname">Lunality</span><span id="hrole"></span></div>
     <div class="hact" id="hact"></div>
   </div>
 </header>
@@ -1084,10 +1084,10 @@ function renderGate(){
   const em=(auto)=>`<label class="pf-lab">Email<input id="g-email" name="email" type="email" inputmode="email" autocomplete="${auto||'username'}" autocapitalize="none" spellcheck="false" placeholder="you@email.com" value="${esc(g.email||'')}"></label>`;
   const err=`<div class="err" id="g-err" role="alert">${esc(g.err||'')}</div>`;
   const go=(act,label,busy)=>`<button type="submit" class="gf-go" data-act="${act}" ${g.busy?'disabled':''}>${g.busy?busy:label}</button>`;
-  if(g.step==='welcome')body=`${logo}<h1>Parallax</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
+  if(g.step==='welcome')body=`${logo}<h1>Lunality</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','current-password','Password',g.pwKeep)}${err}${go('g-signin','Sign in','Signing in…')}</form>
     <button class="tlink g-alt" data-act="g-forgot">Forgot password?</button>
-    <div class="g-or"><span>New to Parallax?</span></div>
+    <div class="g-or"><span>New to Lunality?</span></div>
     <button class="btn wide g-new" data-act="g-to-signup">Create an account</button>
     <p class="g-fine" style="text-align:center">Made your account before passwords? Tap Forgot password to set one.</p>`;
   else if(g.step==='signup')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Create your account</h2><p class="g-tag">We’ll email you a 8-digit code to confirm it’s you.</p>
@@ -1105,8 +1105,8 @@ function renderGate(){
     <p class="g-fine">Start fresh removes them from this phone only. Anything already in your account stays.</p>`}
   else if(g.step==='profile')body=`<h2>Set up your profile</h2><p class="g-tag">Add your name and a photo. You can change these anytime.</p>
     ${profileForm(g.p,'gate')}<div class="err" id="g-err">${esc(g.err||'')}</div>
-    <button class="gf-go" data-act="g-profile" ${g.busy?'disabled':''}>${g.busy?'Saving…':'Start using Parallax'}</button>`;
-  root.innerHTML=`<div class="gate" role="dialog" aria-modal="true" aria-label="Sign in to Parallax"><div class="g-in">${body}</div></div>`;
+    <button class="gf-go" data-act="g-profile" ${g.busy?'disabled':''}>${g.busy?'Saving…':'Start using Lunality'}</button>`;
+  root.innerHTML=`<div class="gate" role="dialog" aria-modal="true" aria-label="Sign in to Lunality"><div class="g-in">${body}</div></div>`;
   const f=root.querySelector('#g-code')||(g.step==='newpw'?root.querySelector('#g-pw'):null)||(['signup','forgot'].includes(g.step)&&!g.email?root.querySelector('#g-email'):null);if(f&&!g.busy)setTimeout(()=>f.focus(),80);
 }
 function goHome(){S.bd=null;S.editing=null;S.past=false;S.roleMenu=false;S.expMenu=false;S.acct=null;
@@ -2022,7 +2022,7 @@ document.addEventListener('click',ev=>{
       p.name=name;save('players',p,0);S.renaming=null;S.rnDraft=null;break}
     case 'p-cancel':S.renaming=null;S.rnDraft=null;break;
     case 'bk-json':case 'bk-csv':{const j=act==='bk-json',d=new Date().toISOString().slice(0,10);
-      download(j?`parallax-backup-${d}.json`:`parallax-${d}.csv`,j?JSON.stringify(backupObj(),null,1):csvText(),j?'application/json':'text/csv').then(r=>{
+      download(j?`lunality-backup-${d}.json`:`lunality-${d}.csv`,j?JSON.stringify(backupObj(),null,1):csvText(),j?'application/json':'text/csv').then(r=>{
         S.bkMsg=r==='saved'?(j?'Backup saved.':'CSV saved. It opens in Excel, Google Sheets or Numbers.'):r==='declined'?'Download cancelled.':'Couldn’t download here. Open the app in a normal browser tab and try again.';render()});return}
     case 'p-del':remove('players',b.dataset.id);S.confirm=null;S.renaming=null;S.rnDraft=null;S.popen=null;break;
     case 'host-clear':s.hostPid=null;s.hostName='';save('sessions',s,0);break;
@@ -2107,7 +2107,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-29d';
+const BUILD='2026-12-29e';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
