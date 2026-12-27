@@ -76,7 +76,7 @@ document.addEventListener('click',ev=>{
         if(en>Date.now()+6e4){err.textContent='The end time can’t be in the future. Use Start session for a game that’s still going.';return}
         keepDraft();S.roleAsk={g:b.dataset.g,st,en,loc:($('#f-loc')?.value||'').trim(),anim:true}}
       else{
-        /* read the button again at the end: if they left Home, signed out or switched to a past night during the launch, don't open the sheet */
+        /* the screen is locked during the launch; still, only open if Home is showing */
         launchRocket(()=>{const n=$('.go');if(!n||S.past||S.gate||S.acct||S.roleAsk)return;S.roleAsk={g:n.dataset.g,anim:true};renderRole()});return}
       renderRole();return}
     case 'role-close':S.roleAsk=null;renderRole();return;
@@ -205,4 +205,6 @@ document.addEventListener('keydown',ev=>{
   if(ev.target.id==='rn-name'){if(ev.key==='Enter'){ev.preventDefault();$('[data-act=p-rename]')?.click()}else if(ev.key==='Escape'){$('[data-act=p-cancel]')?.click()}return}
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
-window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{
+  if(launching){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture during a launch: stay on Home */
+  S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});

@@ -645,6 +645,8 @@ input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spaci
 .st-blink{animation:stBlink 1.4s steps(2) infinite}
 @keyframes stBlink{50%{opacity:.15}}
 .launch{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+body.launching nav .seg,body.launching .hact{opacity:.35}
+nav .seg,.hact{transition:opacity .25s}
 .launch .puff{position:absolute;border-radius:50%;opacity:0;will-change:transform,opacity;background:radial-gradient(circle at 42% 36%,rgba(246,249,253,.95),rgba(196,206,219,.7) 42%,rgba(150,163,180,0) 70%)}
 .launch .ignite{position:absolute;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0 7%,rgba(120,180,255,.95) 20%,rgba(70,130,235,.5) 42%,transparent 70%)}
 .rocket{position:absolute;filter:drop-shadow(0 0 8px rgba(var(--acc-rgb),.45))}
@@ -1060,12 +1062,14 @@ requestAnimationFrame(stationFrame);
    and only then done() runs (which opens Hosting or Playing). With motion off, done() runs straight away.
    It sits on top of the page rather than inside it, so a redraw halfway through can't wipe it. Extra taps while it runs do nothing. */
 let launching=false;
+/* while it runs the tabs, header and page can't be tapped; they come back the moment the sheet opens */
+function launchLock(on){launching=on;document.body.classList.toggle('launching',on);for(const s of ['header','#nav','#app']){const e=document.querySelector(s);if(e)e.inert=on}}
 const LAUNCH={ignite:200,smoke:620,lift:1250,fly:950,open:2150};
 function launchRocket(done){
   if(launching)return;
   const go=document.querySelector('.go');
   if(!go||!S.skyMove||RM.matches||!go.animate){done();return}
-  launching=true;
+  launchLock(true);
   const m=go.getBoundingClientRect(),R=m.width/2,k=Math.max(.6,R/110),x0=m.left+R,y0=m.top+3*k,rise=y0+90*k,rnd=(a,b)=>a+Math.random()*(b-a);
   const box=document.createElement('div');box.className='launch';box.setAttribute('aria-hidden','true');document.body.appendChild(box);
   const puff=(x,y,size,dx,dy,delay,dur,op)=>{const e=document.createElement('i');e.className='puff';
@@ -1088,7 +1092,7 @@ function launchRocket(done){
   r.animate(fly,{duration:LAUNCH.fly,delay:LAUNCH.lift,fill:'forwards'});
   const fl=r.querySelector('.rk-flame');
   fl.animate([{transform:'scale(0)',opacity:0},{transform:'scale(.7,.45)',opacity:1,offset:.3},{transform:'scale(.9,.7)',opacity:1,offset:.65},{transform:'scale(1.1,1.25)',opacity:1}],{duration:LAUNCH.lift+250-LAUNCH.ignite,delay:LAUNCH.ignite,fill:'both'});
-  setTimeout(()=>{launching=false;done()},LAUNCH.open);
+  setTimeout(()=>{launchLock(false);done()},LAUNCH.open);
   setTimeout(()=>box.remove(),3700)}
 function ago(t){if(!t)return 'not yet';const s=(Date.now()-t)/1000;return s<45?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' hr ago':dfmt(t)}
 /* ---- accounts: required sign-in, profile, account page ---- */
@@ -2030,7 +2034,7 @@ document.addEventListener('click',ev=>{
         if(en>Date.now()+6e4){err.textContent='The end time can’t be in the future. Use Start session for a game that’s still going.';return}
         keepDraft();S.roleAsk={g:b.dataset.g,st,en,loc:($('#f-loc')?.value||'').trim(),anim:true}}
       else{
-        /* read the button again at the end: if they left Home, signed out or switched to a past night during the launch, don't open the sheet */
+        /* the screen is locked during the launch; still, only open if Home is showing */
         launchRocket(()=>{const n=$('.go');if(!n||S.past||S.gate||S.acct||S.roleAsk)return;S.roleAsk={g:n.dataset.g,anim:true};renderRole()});return}
       renderRole();return}
     case 'role-close':S.roleAsk=null;renderRole();return;
@@ -2159,9 +2163,11 @@ document.addEventListener('keydown',ev=>{
   if(ev.target.id==='rn-name'){if(ev.key==='Enter'){ev.preventDefault();$('[data-act=p-rename]')?.click()}else if(ev.key==='Escape'){$('[data-act=p-cancel]')?.click()}return}
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
-window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{
+  if(launching){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture during a launch: stay on Home */
+  S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-29k';
+const BUILD='2026-12-29l';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

@@ -56,12 +56,14 @@ requestAnimationFrame(stationFrame);
    and only then done() runs (which opens Hosting or Playing). With motion off, done() runs straight away.
    It sits on top of the page rather than inside it, so a redraw halfway through can't wipe it. Extra taps while it runs do nothing. */
 let launching=false;
+/* while it runs the tabs, header and page can't be tapped; they come back the moment the sheet opens */
+function launchLock(on){launching=on;document.body.classList.toggle('launching',on);for(const s of ['header','#nav','#app']){const e=document.querySelector(s);if(e)e.inert=on}}
 const LAUNCH={ignite:200,smoke:620,lift:1250,fly:950,open:2150};
 function launchRocket(done){
   if(launching)return;
   const go=document.querySelector('.go');
   if(!go||!S.skyMove||RM.matches||!go.animate){done();return}
-  launching=true;
+  launchLock(true);
   const m=go.getBoundingClientRect(),R=m.width/2,k=Math.max(.6,R/110),x0=m.left+R,y0=m.top+3*k,rise=y0+90*k,rnd=(a,b)=>a+Math.random()*(b-a);
   const box=document.createElement('div');box.className='launch';box.setAttribute('aria-hidden','true');document.body.appendChild(box);
   const puff=(x,y,size,dx,dy,delay,dur,op)=>{const e=document.createElement('i');e.className='puff';
@@ -84,5 +86,5 @@ function launchRocket(done){
   r.animate(fly,{duration:LAUNCH.fly,delay:LAUNCH.lift,fill:'forwards'});
   const fl=r.querySelector('.rk-flame');
   fl.animate([{transform:'scale(0)',opacity:0},{transform:'scale(.7,.45)',opacity:1,offset:.3},{transform:'scale(.9,.7)',opacity:1,offset:.65},{transform:'scale(1.1,1.25)',opacity:1}],{duration:LAUNCH.lift+250-LAUNCH.ignite,delay:LAUNCH.ignite,fill:'both'});
-  setTimeout(()=>{launching=false;done()},LAUNCH.open);
+  setTimeout(()=>{launchLock(false);done()},LAUNCH.open);
   setTimeout(()=>box.remove(),3700)}
