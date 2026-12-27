@@ -4,7 +4,7 @@ function space(on){
   if(!skyEl&&on){
     skyEl=document.createElement('div');skyEl.id='sky';skyEl.setAttribute('aria-hidden','true');
     const W=Math.max(innerWidth,420),H=Math.max(innerHeight,860),rnd=(a,b)=>a+Math.random()*(b-a);
-    const col=()=>Math.random()<.18?'255,226,196':Math.random()<.3?'223,243,238':'255,255,255';
+    const col=()=>Math.random()<.18?'205,247,255':Math.random()<.3?'226,214,255':'255,255,255';
     const field=(n,spread,alpha)=>{const out=[];for(let i=0;i<n;i++){const x=rnd(0,W)|0,y=rnd(0,H)|0,c=col(),a=rnd(alpha[0],alpha[1]).toFixed(2);out.push(`${x}px ${y}px 0 ${spread}px rgba(${c},${a})`,`${x}px ${y+H}px 0 ${spread}px rgba(${c},${a})`)}return out.join(',')};
     let tw='';for(let i=0;i<24;i++){const x=rnd(1,99).toFixed(1),y=rnd(0,H)|0,d=rnd(2.6,6).toFixed(1),dl=rnd(0,6).toFixed(1),s=[1.6,2,2.4][i%3];
       for(const dy of [0,H])tw+=`<i style="left:${x}%;top:${y+dy}px;width:${s}px;height:${s}px;animation-duration:${d}s;animation-delay:${dl}s"></i>`}

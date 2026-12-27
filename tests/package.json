@@ -5,5 +5,8 @@
   "dependencies": {
     "@fontsource/space-grotesk": "^5.2.0",
     "chart.js": "4.4.1"
+  },
+  "devDependencies": {
+    "@fontsource/orbitron": "^6.0.0"
   }
 }

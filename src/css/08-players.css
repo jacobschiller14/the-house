@@ -11,7 +11,7 @@
 .pl-sort button.on{background:var(--accent);color:var(--onaccent)}
 .pl{border-top:1px solid var(--line)}
 .pl:first-child{border-top:0}
-.pl.open{background:rgba(240,163,95,.045);margin:0 -18px;padding:0 18px;border-radius:0}
+.pl.open{background:rgba(var(--acc-rgb),.045);margin:0 -18px;padding:0 18px;border-radius:0}
 .pl-h{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:inherit;font-family:inherit;text-align:left;padding:11px 0;cursor:pointer;min-height:56px}
 .pl-h .av{width:34px;height:34px;font-size:11px}
 .pl-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
