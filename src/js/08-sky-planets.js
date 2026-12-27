@@ -52,7 +52,37 @@ function stationFrame(){
     el.style.zIndex=front?3:0;el.style.opacity=front?1:.65}
   requestAnimationFrame(stationFrame)}
 requestAnimationFrame(stationFrame);
-/* rocket: lifts off the moon when Start is tapped (skipped when motion is off) */
-function launchRocket(){
-  if(!S.skyMove||RM.matches)return;const sys=document.querySelector('.go-sys');if(!sys)return;
-  const r=document.createElement('i');r.className='rocket';r.setAttribute('aria-hidden','true');r.innerHTML=IC_ROCKET;sys.appendChild(r);setTimeout(()=>r.remove(),1500)}
+/* Start sequence: the rocket appears on top of the moon, the engine lights, smoke rolls down both sides, it lifts off,
+   and only then done() runs (which opens Hosting or Playing). With motion off, done() runs straight away.
+   It sits on top of the page rather than inside it, so a redraw halfway through can't wipe it. Extra taps while it runs do nothing. */
+let launching=false;
+const LAUNCH={ignite:200,smoke:620,lift:1250,fly:950,open:2150};
+function launchRocket(done){
+  if(launching)return;
+  const go=document.querySelector('.go');
+  if(!go||!S.skyMove||RM.matches||!go.animate){done();return}
+  launching=true;
+  const m=go.getBoundingClientRect(),R=m.width/2,k=Math.max(.6,R/110),x0=m.left+R,y0=m.top+3*k,rise=y0+90*k,rnd=(a,b)=>a+Math.random()*(b-a);
+  const box=document.createElement('div');box.className='launch';box.setAttribute('aria-hidden','true');document.body.appendChild(box);
+  const puff=(x,y,size,dx,dy,delay,dur,op)=>{const e=document.createElement('i');e.className='puff';
+    e.style.cssText=`left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px`;box.appendChild(e);
+    e.animate([{transform:'translate(0,0) scale(.25)',opacity:0},{opacity:op,offset:.18},{opacity:op*.75,offset:.55},{transform:`translate(${dx}px,${dy}px) scale(1.5)`,opacity:0}],{duration:dur,delay,easing:'cubic-bezier(.15,.6,.4,1)',fill:'both'})};
+  /* smoke at the pad: rolls outward and follows the curve of the moon */
+  for(let i=0;i<38;i++){const s=i%2?1:-1,d=rnd(12,92)*k,drop=R-Math.sqrt(Math.max(0,R*R-Math.min(d,R*.92)**2));
+    puff(x0+s*rnd(0,7)*k,y0+rnd(-3,3)*k,rnd(28,50)*k,s*d,drop-rnd(0,14)*k,LAUNCH.smoke+i*26,rnd(1000,1600),rnd(.55,.85))}
+  /* trail left behind on the way up */
+  const up=p=>-rise*Math.pow(p,2.3);
+  for(let i=1;i<=34;i++){const p=Math.pow(i/35,1/2.3);puff(x0+rnd(-3,3)*k,y0+up(p),rnd(18,30)*k,rnd(-9,9)*k,rnd(4,20)*k,LAUNCH.lift+p*LAUNCH.fly,rnd(700,1000),.42)}
+  const gl=document.createElement('i');gl.className='ignite';gl.style.cssText=`left:${x0-48*k}px;top:${y0-44*k}px;width:${96*k}px;height:${96*k}px`;box.appendChild(gl);
+  gl.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1)',offset:.22},{opacity:.7,transform:'scale(.85)',offset:.4},{opacity:1,transform:'scale(1.15)',offset:.75},{opacity:0,transform:'scale(1.4)'}],{duration:1500,delay:LAUNCH.ignite,fill:'both'});
+  const r=document.createElement('i');r.className='rocket';r.innerHTML=IC_ROCKET;
+  r.style.cssText=`left:${x0}px;top:${y0}px;width:${34*k}px;height:${68*k}px;margin:${-52*k}px 0 0 ${-17*k}px`;box.appendChild(r);
+  r.animate([{opacity:0,transform:`translateY(${14*k}px) scale(.6)`},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out',fill:'backwards'});
+  const shake=[];for(let i=0;i<=16;i++)shake.push({transform:i===16?'none':`translateX(${(i%2?1:-1)*(.4+i*.07)*k}px)`});
+  r.animate(shake,{duration:LAUNCH.lift-LAUNCH.ignite,delay:LAUNCH.ignite});
+  const fly=[];for(let i=0;i<=14;i++)fly.push({transform:`translateY(${up(i/14).toFixed(1)}px)`});
+  r.animate(fly,{duration:LAUNCH.fly,delay:LAUNCH.lift,fill:'forwards'});
+  const fl=r.querySelector('.rk-flame');
+  fl.animate([{transform:'scale(0)',opacity:0},{transform:'scale(.7,.45)',opacity:1,offset:.3},{transform:'scale(.9,.7)',opacity:1,offset:.65},{transform:'scale(1.1,1.25)',opacity:1}],{duration:LAUNCH.lift+250-LAUNCH.ignite,delay:LAUNCH.ignite,fill:'both'});
+  setTimeout(()=>{launching=false;done()},LAUNCH.open);
+  setTimeout(()=>box.remove(),3700)}

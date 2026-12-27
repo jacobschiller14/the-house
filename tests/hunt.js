@@ -39,7 +39,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await pg.route(/fonts\.(googleapis|gstatic)\.com/,fontRoute);await pg.route(/supabase/,r=>r.abort());
     await pg.goto(APP);await pg.waitForTimeout(600);pg._ctx=ctx;return pg}
   const go=async(pg,h)=>{await pg.evaluate(h=>{location.hash=h},h);await pg.waitForTimeout(400)};
-  const tap=async(pg,sel,l)=>{try{await pg.click(sel,{timeout:2500});await pg.waitForTimeout(120);return true}catch(e){const why=(e.message.split('\n').find(x=>/intercepts|disabled|not visible|waiting for locator/.test(x))||'').trim().slice(0,110);bad('could not tap '+(l||sel)+' — '+why);await pg.screenshot({path:OUT+'/FAIL-'+cur+'-'+Date.now()+'.png'}).catch(()=>{});return false}};
+  const tap=async(pg,sel,l)=>{try{await pg.click(sel,{timeout:6000});await pg.waitForTimeout(120);return true}catch(e){const why=(e.message.split('\n').find(x=>/intercepts|disabled|not visible|waiting for locator/.test(x))||'').trim().slice(0,110);bad('could not tap '+(l||sel)+' — '+why);await pg.screenshot({path:OUT+'/FAIL-'+cur+'-'+Date.now()+'.png'}).catch(()=>{});return false}};
   const has=async(pg,sel)=>(await pg.locator(sel).count())>0;
   let shots=0;const shot=async(pg,n)=>{await pg.waitForTimeout(250);await pg.screenshot({path:`${OUT}/${String(++shots).padStart(3,'0')}-${cur}-${n}.png`})};
   async function sane(pg,where){
@@ -126,8 +126,13 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await go(pg,'#stats');await sane(pg,'stats while live');
     await go(pg,'#session');await tap(pg,'[data-act=ask][data-k=discard]');await tap(pg,'[data-act=discard]');
     if(await pg.evaluate(()=>Object.values(S.sessions).some(s=>s.status==='open')))bad('discard did not remove session');
+    // leave Home during the launch: the sheet must not pop up on another tab
+    await go(pg,'#session');await pg.click('.go');await pg.waitForTimeout(400);await go(pg,'#stats');await pg.waitForTimeout(2300);if(await pg.locator('.role-opt').count())bad('start sheet opened on Stats after leaving Home mid-launch');
     // double tap start
-    await go(pg,'#session');await pg.dblclick('.go');await pg.waitForTimeout(300);const o=await pg.locator('.role-opt').count();
+    await go(pg,'#session');await pg.dblclick('.go');await pg.waitForTimeout(600);
+    if(await pg.locator('.role-opt').count())bad('Hosting or Playing opened before the rocket lifted off');if(await pg.locator('.launch').count()!==1)bad('double tap did not start exactly one launch');
+    await pg.waitForTimeout(2400);const o=await pg.locator('.role-opt').count();if(o!==2)bad('Hosting or Playing did not open after the launch: '+o);
+    await pg.waitForTimeout(1200);if(await pg.locator('.launch').count())bad('launch not cleaned up');
     if(o)await pg.locator('[data-act=role-pick][data-r=host]').dblclick();await pg.waitForTimeout(300);
     const nOpen=await pg.evaluate(()=>Object.values(S.sessions).filter(s=>s.status==='open').length);if(nOpen>1)bad('double tap created '+nOpen+' live sessions');
     await pg._ctx.close()});

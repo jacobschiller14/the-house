@@ -38,7 +38,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
   const shot=async(pg,name,full)=>{await pg.waitForTimeout(350);await pg.screenshot({path:`${OUT}/${String(++n).padStart(2,'0')}-${name}.png`,fullPage:!!full})};
   const check=async(pg,name,full=true)=>{await overlaps(pg,name);await shot(pg,name,full)};
   const go=async(pg,h)=>{await pg.evaluate(h=>{location.hash=h},h);await pg.waitForTimeout(450)};
-  const click=async(pg,sel,label)=>{try{await pg.click(sel,{timeout:3000})}catch(e){bad(`could not tap ${label||sel}`)}};
+  const click=async(pg,sel,label)=>{try{await pg.click(sel,{timeout:6000})}catch(e){bad(`could not tap ${label||sel}`)}};
   require('fs').rmSync(OUT,{recursive:true,force:true});require('fs').mkdirSync(OUT,{recursive:true});
   // 1. Home fits on 3 phones
   for(const [w,h] of [[375,667],[390,844],[430,932],[844,390]]){const pg=await page(w,h);await go(pg,'#session');

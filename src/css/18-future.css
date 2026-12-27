@@ -49,15 +49,18 @@ input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spaci
 .station svg{display:block}
 .st-blink{animation:stBlink 1.4s steps(2) infinite}
 @keyframes stBlink{50%{opacity:.15}}
-.rocket{position:absolute;left:50%;top:-6px;width:22px;height:44px;margin-left:-11px;z-index:4;pointer-events:none;filter:drop-shadow(0 0 6px rgba(var(--acc-rgb),.5));animation:rkUp 1.3s cubic-bezier(.55,0,.85,.35) forwards}
-.rocket svg{display:block}
-.rk-flame{transform-origin:50% 70%;animation:rkFlame .12s ease-in-out infinite alternate}
-@keyframes rkUp{0%{transform:translateY(24px) scale(.5);opacity:0}14%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-75vh) scale(1);opacity:0}}
-@keyframes rkFlame{to{transform:scaleY(1.35);opacity:.75}}
+.launch{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.launch .puff{position:absolute;border-radius:50%;opacity:0;will-change:transform,opacity;background:radial-gradient(circle at 42% 36%,rgba(246,249,253,.95),rgba(196,206,219,.7) 42%,rgba(150,163,180,0) 70%)}
+.launch .ignite{position:absolute;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0 7%,rgba(120,180,255,.95) 20%,rgba(70,130,235,.5) 42%,transparent 70%)}
+.rocket{position:absolute;filter:drop-shadow(0 0 8px rgba(var(--acc-rgb),.45))}
+.rocket svg{display:block;overflow:visible}
+.rk-flame{transform-origin:17px 45px;transform:scale(0)}
+.rk-flick{transform-origin:17px 45px;animation:rkFlame .09s ease-in-out infinite alternate}
+@keyframes rkFlame{to{transform:scaleY(1.22);opacity:.85}}
 #sky.still~main .st-blink{animation-play-state:paused}
 
 /* live session: a small glowing moon instead of the green dot, and a soft ice glow on the card */
 .lmoon{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 32%,#f4f7fb,#a9b2bd 60%,#7d8691);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.14),0 0 10px 2px rgba(var(--acc-rgb),.55);animation:lmGlow 2.4s ease-in-out infinite}
 @keyframes lmGlow{50%{box-shadow:0 0 0 5px rgba(var(--acc-rgb),.06),0 0 16px 4px rgba(var(--acc-rgb),.75)}}
 .card.live-card{border-color:rgba(var(--acc-rgb),.3);box-shadow:inset 0 1px 0 rgba(var(--hi-rgb),.1),0 0 0 1px rgba(var(--acc-rgb),.06),0 0 44px rgba(var(--acc-rgb),.13)}
-@media (prefers-reduced-motion:reduce){.st-blink,.lmoon,.rk-flame{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.st-blink,.lmoon,.rk-flick{animation:none!important}}

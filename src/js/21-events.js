@@ -75,8 +75,10 @@ document.addEventListener('click',ev=>{
         if(en<=st){err.textContent='The end time has to be after the start time.';return}
         if(en>Date.now()+6e4){err.textContent='The end time can’t be in the future. Use Start session for a game that’s still going.';return}
         keepDraft();S.roleAsk={g:b.dataset.g,st,en,loc:($('#f-loc')?.value||'').trim(),anim:true}}
-      else S.roleAsk={g:b.dataset.g,anim:true};
-      launchRocket();renderRole();return}
+      else{
+        /* read the button again at the end: if they left Home, signed out or switched to a past night during the launch, don't open the sheet */
+        launchRocket(()=>{const n=$('.go');if(!n||S.past||S.gate||S.acct||S.roleAsk)return;S.roleAsk={g:n.dataset.g,anim:true};renderRole()});return}
+      renderRole();return}
     case 'role-close':S.roleAsk=null;renderRole();return;
     case 'role-pick':{
       const ra=S.roleAsk;if(!ra)return;S.roleAsk=null;renderRole();
