@@ -1,0 +1,15 @@
+:root{
+  color-scheme:dark;
+  --bg:#0c1212; --panel:#162020; --panel2:#213030; --line:#233131; --line2:#3c4f4f;
+  --text:#e8eeec; --muted:#8e9a98; --faint:#55635f; --accent:#f0a35f; --onaccent:#141b1b;
+  --pos:#6fcf97; --neg:#f06a5f; --posbg:rgba(111,207,151,.13); --negbg:rgba(240,106,95,.14); --warn:#f0a35f;
+  --grid:rgba(232,238,236,.06); --line-c:#f0a35f; --fill:rgba(240,163,95,.13); --shadow:none;
+  --glow:rgba(240,163,95,.28);
+  --display:'Space Grotesk',system-ui,sans-serif; --mono:var(--display);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .muted{color:var(--muted)}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .6s ease}

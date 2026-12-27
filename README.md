@@ -1,49 +1,83 @@
-# The House
+# Lonestar
 
-A minimal session tracker for hosting table games as the house. Start a session, log each player's buy-ins and cash-outs, and the app adds up your house net (the negative of all player nets combined).
+Track what you win and lose at table games, whether you're hosting (the house) or playing. Live site: https://jacobschiller14.github.io/the-house/
 
-- **Session** – live timer, players with buy-in / rebuy / cash-out, house net as you go
-- **Graphs** – cumulative house net, net per session, filter by player (house view or player view)
-- **Stats** – net per hour, average net per session, profitability (% winning sessions), hold %, best/worst session, streak, per-player table
-- **History** – every finished session, editable
-- **Players** – saved players (they show up in a dropdown when you seat someone), rename, backup/export
+## How the code is laid out
 
-Games default to Blackjack and Ultimate Texas Hold'em; add more with "+ Add a game…" in the game dropdown.
+The site is one file, `index.html`, but **you never edit it directly**. It's built from the pieces in `src/`:
 
-It's a single `index.html` with no build step and no server.
+```
+src/shell.html      the page skeleton (head, header, nav); @@CSS@@ and @@JS@@ mark where the pieces go
+src/css/NN-*.css    styles, joined in number order
+src/js/NN-*.js      code, joined in number order into one script
+tools/build.js      joins them into index.html
+tools/lint.js       static checks (see below)
+tests/              browser checks, a stand-in Supabase server, sample data
+```
 
-## Where your data lives
+Order matters. JS files run top to bottom as one script, so a file can use anything defined in a lower-numbered file. In CSS, when two rules tie, the higher-numbered file wins.
 
-Data is saved in the browser's local storage, **on that device only**. Clearing your browser data or deleting the home-screen app erases it.
+| JS file | What's in it |
+|---|---|
+| 01-state | the app state `S`, games list, Hosting/Playing switch |
+| 02-helpers-math | formatting, money, dates, the stats chart, net math for hosting vs playing |
+| 03-storage | saving to the phone (debounced), flush on close |
+| 04-cloud | Supabase: password sign-in, sign-up/reset codes, profile, sync, delete account |
+| 05-backup | backup file, spreadsheet export, import |
+| 06-load | startup (`init`), loading saved data |
+| 07-icons | SVG icons |
+| 08-sky-planets | moving background, stars, home planets and their clock |
+| 09-accounts-ui | welcome / sign-in / sign-up / reset screens, profile form, Account page |
+| 10-fit-role | big numbers that shrink to fit, the H/P token menu |
+| 11-account-actions | Account page actions: save, change password, delete |
+| 12-render | header and the main `render()` |
+| 13-live-session | Home and live session: editor, players, close-out panel |
+| 14-graph-filters-data | filter state, the data series behind Graphs, date boxes |
+| 15-filter-sheet | the Filters sheet |
+| 16-breakdown | Graphs → By week / month / location |
+| 17-graphs | the Graphs page and chart drawing |
+| 18-stats | the Stats page, player cards |
+| 19-player-picker | saved-player dropdown when adding someone |
+| 20-players-history | the History page |
+| 21-events | every tap, change and key handler (the big `switch(act)`) |
+| 22-auto-update | `BUILD` version and the update check |
 
-- Use **Players → Backup → Export backup** regularly. You get a `.json` file.
-- **Import backup** loads that file into any copy of the app (another phone, a laptop), merging it with what's there.
-- **Export CSV** gives every player-entry row for Excel, Google Sheets or Numbers.
+CSS files are named for the screen they style.
 
-## Put it on GitHub Pages (free)
+## Making a change
 
-1. Create a new repository on GitHub, e.g. `the-house`. It can be public or private (Pages on a private repo needs a paid GitHub plan).
-2. Upload these files to the repo root: `index.html`, `manifest.webmanifest`, `icon-180.png`, `icon-192.png`, `icon-512.png`, `README.md`.
-   - On github.com: **Add file → Upload files**, drag them in, **Commit changes**.
-   - Or from a terminal in this folder:
-     ```bash
-     git init
-     git add .
-     git commit -m "The House"
-     git branch -M main
-     git remote add origin https://github.com/<your-username>/the-house.git
-     git push -u origin main
-     ```
-3. In the repo: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch `main`, folder `/ (root)`, **Save**.
-4. After a minute your app is live at `https://<your-username>.github.io/the-house/`.
+1. Edit the file in `src/` for the part you're changing.
+2. `node tools/build.js` to rebuild `index.html`.
+3. `bash tests/check.sh` runs everything. `bash tests/check.sh quick` runs build and lint only.
+4. Bump `BUILD` in `src/js/22-auto-update.js` so phones pick up the new version.
+5. Commit and push. The hooks in `.githooks/` run the checks for you: a commit is blocked if `index.html` is out of date or lint fails, and a push is blocked unless every check passes. Turn the hooks on once per clone with `git config core.hooksPath .githooks`.
 
-## Add it to your phone
+Rules that keep one change from breaking another:
 
-- **iPhone (Safari):** open the Pages link → Share → **Add to Home Screen**.
-- **Android (Chrome):** open the link → ⋮ menu → **Add to Home screen** / **Install app**.
+- **Prefix class names with the screen** (`gf-` filters, `bd-` breakdown, `pf-`/`ac-` account, `g-` sign-in, `pl-` players). A short generic name like `.pl` is how the planets once restyled the player cards. Lint fails if a class gets its own base rule in two files.
+- **Every button uses `data-act="name"`**, handled in `21-events.js` (`case 'name':`) or in `gateHandle` for `g-` sign-in actions. Lint fails if a button's action has no handler.
+- **Read values from the screen before re-rendering.** `render()` and `renderAcct()` replace the markup, so typed text is lost unless you save it into `S` first.
+- **Keep every text box at 16px or more.** iPhone zooms into anything smaller.
+- **Don't edit `index.html`, and don't search-and-replace across files.** Change the one place you mean.
 
-On iPhone, the home-screen app keeps its own storage, separate from Safari. Do your logging from the home-screen icon so all your sessions are in one place.
+## What the checks cover
 
-## Moving data from the claude.ai version
+`tools/lint.js`
+- the joined script parses
+- no name declared twice (a second `function x` would silently replace the first)
+- every `data-act` has a handler
+- no CSS class gets its own base rule in two files
+- every `#id` the code looks up exists in some markup
+- one `BUILD` line, with the update matcher intact
+- `index.html` matches `src/`
+- warnings for unused functions, handlers and CSS
 
-Open the claude.ai version → **Players → Backup → Export backup**, then in the GitHub version use **Import backup** with that file.
+`tests/` (needs Playwright and Google Chrome; `cd tests && npm install` once)
+- `accounts.js`: sign-up, codes, sign-in, wrong password, forgot password, profile and photo, Account page, change password, keep/start fresh, two phones, sign out, expired sign-in, delete account, offline, screen sizes. Runs against `mock-supabase.py`.
+- `hunt.js`: 14 groups of user scenarios on normal, empty, single-session, losing and odd data, looking for NaN, overflow, sideways scrolling, small text boxes, lost edits and JS errors.
+- `regress.js`: walks every screen with sample data and on an empty app, and checks that Home fits on small, large and sideways phones.
+- `screens.js` + `compare.py`: pixel snapshots with a frozen clock. `check.sh` lists every screen that looks different from the live version, so unintended visual changes stand out.
+
+## Data
+
+Sessions are saved on the phone first and synced to Supabase (`docs` table, one row per player, session or setting) when signed in. Profiles live in `profiles`. Row-level security limits every user to their own rows. Codes are 8 digits and use the Confirm signup and Reset Password email templates (`{{ .Token }}`).

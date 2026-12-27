@@ -1,0 +1,24 @@
+#sky.on{opacity:1}
+header{transition:background .2s}
+body:not(.scrolled) header{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.scrolled header{background:color-mix(in srgb,var(--bg) 45%,transparent)}
+main{position:relative;z-index:1}
+#sky .neb{position:absolute;inset:-15%;will-change:transform}
+#sky .n1{background:radial-gradient(48% 30% at 50% 56%,rgba(240,163,95,.22),transparent 70%),radial-gradient(60% 40% at 26% 66%,rgba(193,117,78,.14),transparent 75%);animation:nebA 46s ease-in-out infinite}
+#sky .n2{background:radial-gradient(42% 28% at 88% 10%,rgba(70,135,130,.30),transparent 70%),radial-gradient(36% 24% at 78% 50%,rgba(120,70,60,.14),transparent 75%),radial-gradient(34% 22% at 8% 22%,rgba(60,79,79,.30),transparent 70%);animation:nebB 64s ease-in-out infinite}
+@keyframes nebA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-3%,2.5%) scale(1.07)}}
+@keyframes nebB{0%,100%{transform:translate(0,0) scale(1);opacity:.85}50%{transform:translate(3%,-2%) scale(1.1);opacity:1}}
+#sky .lay{position:absolute;left:0;top:0;width:100%;will-change:transform;animation:skyUp 200s linear infinite}
+@keyframes skyUp{from{transform:translateY(0)}to{transform:translateY(calc(var(--h) * -1))}}
+#sky .dots{position:absolute;left:0;top:0;width:1px;height:1px;border-radius:50%;background:transparent}
+#sky .lay i{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 6px 1px rgba(255,255,255,.55);opacity:.15;animation:twk 4s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:.12;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+#sky .shoot{position:absolute;width:130px;height:1.5px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,0));transform:rotate(-24deg);transform-origin:left center;opacity:0;animation:shoot 1.4s ease-out forwards}
+@keyframes shoot{0%{opacity:0;translate:0 0}12%{opacity:1}100%{opacity:0;translate:-300px 135px}}
+@media (prefers-reduced-motion:reduce){#sky *,.go::before,.go::after{animation:none!important}}
+#sky.still *{animation-play-state:paused!important}
+.hmenu .htog{display:flex;align-items:center;gap:10px;width:100%}
+.tgl{margin-left:auto;width:38px;height:22px;border-radius:999px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line2);position:relative;flex:none;transition:background .15s}
+.tgl::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.tgl.on{background:var(--accent)}
+.tgl.on::after{transform:translateX(16px)}

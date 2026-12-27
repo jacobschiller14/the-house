@@ -1,0 +1,15 @@
+@media (max-width:680px){
+  .prow{grid-template-columns:1fr 1fr;align-items:start}
+  .pname{grid-column:1/-1}
+  
+  .timer{font-size:48px}
+  .sum{grid-template-columns:1fr 1fr}
+  .add{grid-template-columns:1fr 90px}
+  .add .btn{grid-column:1/-1}
+  .kpi.hero b{font-size:44px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .frs{grid-template-columns:1fr 1fr}
+  .kpi.form .row{flex-direction:column}
+  .kpi b{font-size:22px}
+  .card{padding:18px;border-radius:18px}
+}

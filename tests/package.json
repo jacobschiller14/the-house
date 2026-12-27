@@ -1,0 +1,9 @@
+{
+  "name": "lonestar-tests",
+  "private": true,
+  "description": "Browser checks for Lonestar. Run: bash tests/check.sh (needs Playwright and Google Chrome).",
+  "dependencies": {
+    "@fontsource/space-grotesk": "^5.2.0",
+    "chart.js": "4.4.1"
+  }
+}

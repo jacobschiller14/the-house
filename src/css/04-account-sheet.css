@@ -1,0 +1,8 @@
+.acct-body{padding:6px 20px 22px}
+.acct-body input{width:100%;font-size:17px;margin-bottom:6px}
+.acct-code{text-align:center;letter-spacing:.4em;font-family:var(--display);font-size:26px!important;font-weight:600}
+.acct-body .gf-go{margin-top:12px}
+.acct-at{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line2);border-radius:14px;padding:0 14px}
+.acct-at:focus-within{border-color:var(--accent)}
+.acct-at span{color:var(--muted);font-size:17px;font-weight:600}
+.acct-at input{border:0!important;background:transparent!important;padding:12px 0;margin:0;outline:none;box-shadow:none;flex:1;min-width:0}

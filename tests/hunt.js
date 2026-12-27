@@ -1,0 +1,253 @@
+const path=require('path'),T=__dirname,OUTROOT=path.join(T,'out'),NM=path.join(T,'node_modules');
+const CHROME=process.env.CHROME||'/usr/bin/google-chrome';
+const fontRoute=require('./lib/fontroute.js');
+/* Lonestar bug hunt: many user scenarios + edge-case data. node hunt.js */
+const {chromium}=require('playwright');
+const APP=process.env.APP||'http://localhost:8765/index.html';
+const OUT=path.join(OUTROOT,'hunt');const fs=require('fs');fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
+const found=[];let cur='';const bad=m=>{const t=`[${cur}] ${m}`;if(!found.includes(t)){found.push(t);console.log('  ✗',t)}};
+const H=36e5,D=864e5;
+function seed(kind){
+  const now=Date.now(),P={},Sx={};let k=0;
+  const pl=(n)=>{const id='p'+(++k);P[id]={id,name:n,createdAt:0};return id};
+  const ss=(o)=>{const id='s'+(++k);Sx[id]={id,status:'closed',game:'Blackjack',location:'Dorm',entries:[],lastBuyIn:100,createdAt:0,...o};return id};
+  if(kind==='normal'){const a=pl('Alex'),b=pl('Bea'),c=pl('Cy');
+    for(let i=0;i<8;i++){const st=now-(40-i*5)*D;ss({startedAt:st,endedAt:st+3*H,game:i%2?'Blackjack':"Ultimate Texas Hold'em",location:['Dorm','ZBT','My place'][i%3],entries:[{pid:a,name:'Alex',buyIn:100,cashOut:60+i*10},{pid:b,name:'Bea',buyIn:50,cashOut:i%3?0:120},{pid:c,name:'Cy',buyIn:200,cashOut:150}]})}
+    ss({role:'play',startedAt:now-10*D,endedAt:now-10*D+2*H,hostPid:a,hostName:'Alex',buyIn:100,cashOut:180,location:"Alex's"});}
+  if(kind==='single'){const a=pl('Solo');ss({startedAt:now-2*D,endedAt:now-2*D+H,entries:[{pid:a,name:'Solo',buyIn:100,cashOut:40}]})}
+  if(kind==='losses'){const a=pl('Lucky');for(let i=0;i<4;i++){const st=now-(10-i)*D;ss({startedAt:st,endedAt:st+2*H,entries:[{pid:a,name:'Lucky',buyIn:100,cashOut:150+i*20}]})}}
+  if(kind==='weird'){const a=pl('A very long player name that keeps going and going'),b=pl('Ünïcødé 名字 🃏'),c=pl('<b>html</b>');
+    ss({startedAt:now-400*D,endedAt:now-400*D+2*H,location:'A really really long venue name for testing overflow ok',entries:[{pid:a,name:P[a].name,buyIn:1000000,cashOut:0}]});
+    ss({startedAt:now-30*D,endedAt:now-30*D,entries:[{pid:b,name:P[b].name,buyIn:12.345,cashOut:0.1}]});           // zero length
+    ss({startedAt:now-5*D+23*H,endedAt:now-4*D+2*H,entries:[{pid:c,name:P[c].name,buyIn:50,cashOut:null}]});      // legacy null cashout, past midnight
+    ss({startedAt:now-3*D,endedAt:now-3*D+H,entries:[]});                                                          // no players
+    ss({role:'play',startedAt:now-2*D,endedAt:now-2*D+H,buyIn:0,cashOut:0,hostPid:null,hostName:''});
+    ss({startedAt:now-700*D,endedAt:now-700*D+H,game:'Deleted game',location:'',entries:[{pid:a,name:P[a].name,buyIn:20,cashOut:25}]});}
+  return {players:P,sessions:Sx,games:null};
+}
+const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.getItem('__nosign')){localStorage.setItem('lonestar.auth',JSON.stringify({access_token:'x.eyJzdWIiOiJ0ZXN0In0.x',refresh_token:'r',exp:9e15,email:'test@example.com',username:'',uid:'test'}));localStorage.setItem('lonestar.profile',JSON.stringify({display_name:'Test Player',color:'#f0a35f'}));localStorage.setItem('lonestar.linked','test')}};
+(async()=>{
+  const b=await chromium.launch({executablePath:CHROME});
+  async function open(data,{w=390,h=844,touch=false,role}={}){
+    const ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch,acceptDownloads:true});
+    if(data!==undefined)await ctx.addInitScript(([d,r])=>{if(!localStorage.getItem('__seeded')){localStorage.clear();if(d)localStorage.setItem('thehouse.v1',JSON.stringify(d));if(r)localStorage.setItem('lonestar.role',r);localStorage.setItem('__seeded','1')}},[data,role||null]);
+    await ctx.addInitScript(SIGNED_IN);
+    const pg=await ctx.newPage();
+    pg.on('pageerror',e=>bad('JS error: '+e.message));
+    pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load|ERR_|net::/.test(m.text()))bad('console: '+m.text().slice(0,140))});
+    await pg.route('**/chart.umd*',r=>r.fulfill({path:path.join(NM,'chart.js/dist/chart.umd.js')}));
+    await pg.route(/fonts\.(googleapis|gstatic)\.com/,fontRoute);await pg.route(/supabase/,r=>r.abort());
+    await pg.goto(APP);await pg.waitForTimeout(600);pg._ctx=ctx;return pg}
+  const go=async(pg,h)=>{await pg.evaluate(h=>{location.hash=h},h);await pg.waitForTimeout(400)};
+  const tap=async(pg,sel,l)=>{try{await pg.click(sel,{timeout:2500});await pg.waitForTimeout(120);return true}catch(e){const why=(e.message.split('\n').find(x=>/intercepts|disabled|not visible|waiting for locator/.test(x))||'').trim().slice(0,110);bad('could not tap '+(l||sel)+' — '+why);await pg.screenshot({path:OUT+'/FAIL-'+cur+'-'+Date.now()+'.png'}).catch(()=>{});return false}};
+  const has=async(pg,sel)=>(await pg.locator(sel).count())>0;
+  let shots=0;const shot=async(pg,n)=>{await pg.waitForTimeout(250);await pg.screenshot({path:`${OUT}/${String(++shots).padStart(3,'0')}-${cur}-${n}.png`})};
+  async function sane(pg,where){
+    const r=await pg.evaluate(()=>{const o=[];const t=document.body.innerText;
+      for(const w of ['NaN','Infinity','undefined','[object','null'])if(new RegExp('(^|[^A-Za-z])'+w.replace('[','\\[')+'([^A-Za-z]|$)').test(t))o.push('shows "'+w+'"');
+      if(/\$-?\d+\.\d{3,}/.test(t))o.push('money with 3+ decimals');
+      document.querySelectorAll('input,select,textarea').forEach(e=>{if(['range','file','checkbox','hidden'].includes(e.type))return;const fs=parseFloat(getComputedStyle(e).fontSize);if(fs<16)(typeof out!=='undefined'?out:o).push('text box under 16px (iPhone will zoom): '+(e.id||e.dataset.f||e.dataset.meta||e.type))});
+    if(document.documentElement.scrollWidth>innerWidth+1)o.push('page scrolls sideways ('+document.documentElement.scrollWidth+')');
+      const vis=e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.position!=='fixed'&&b.width>2&&b.height>2};
+      for(const sel of ['main>*','.kpis>*','.pl','.hist','.bd-row','.bd-wr','.bd-mr','.bd-loc','.prow','.gf-tile','.gf-quick>button','.gf-pr','.pills>*','.hmenu>*','nav .seg>*','.sum>*']){
+        const els=[...document.querySelectorAll(sel)].filter(vis),G=new Map();els.forEach(e=>{const p=e.parentElement;G.has(p)||G.set(p,[]);G.get(p).push(e)});
+        for(const g of G.values())for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){const a=g[i].getBoundingClientRect(),c=g[j].getBoundingClientRect();
+          if(Math.min(a.right,c.right)-Math.max(a.left,c.left)>3&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>3)o.push(sel+' overlap: '+(g[i].innerText||'').slice(0,20).replace(/\n/g,' '))}}
+      document.querySelectorAll('main .card *').forEach(e=>{if(e.children.length||!vis(e))return;const bb=e.getBoundingClientRect(),c=e.closest('.card').getBoundingClientRect();if(bb.right>c.right+2&&getComputedStyle(e).position!=='absolute'&&!e.closest('.chartbox,svg,.cs'))o.push('text spills out of card: '+(e.innerText||'').slice(0,25))});
+      return [...new Set(o)].slice(0,6)});
+    r.forEach(m=>bad(where+': '+m));
+  }
+  const tour=async(pg,tag)=>{for(const v of ['#session','#graphs','#stats','#history']){await go(pg,v);await sane(pg,tag+' '+v);await shot(pg,tag+v.slice(1))}
+    if(await has(pg,'[data-act=bd-open]'))for(const k of ['week','month','loc']){await go(pg,'#graphs');await tap(pg,`[data-act=bd-open][data-k=${k}]`);await sane(pg,tag+' by '+k);await shot(pg,tag+'-by'+k)}
+    await go(pg,'#graphs');if(await has(pg,'[data-act=gf-open]')){await tap(pg,'[data-act=gf-open]');await sane(pg,tag+' filter');await tap(pg,'.gf-x')}};
+  const model=pg=>pg.evaluate(()=>({S:JSON.parse(JSON.stringify({sessions:S.sessions,players:S.players,role:S.role}))}));
+  const scen=async(name,fn)=>{if(process.env.ONLY&&!process.env.ONLY.split(',').includes(name))return;cur=name;console.log('• '+name);try{await fn()}catch(e){bad('crashed: '+e.message.split('\n')[0])}};
+
+  await scen('empty-app',async()=>{const pg=await open(null);await tour(pg,'empty');
+    await go(pg,'#session');await tap(pg,'[data-act=toggle-past]');
+    await pg.fill('#f-start','');await tap(pg,'.go');if(!(await pg.textContent('#past-err')).trim())bad('no error for blank past-night time');
+    await pg.fill('#f-start','2026-12-20T20:00');await pg.fill('#f-end','2026-12-20T19:00');await tap(pg,'.go');if(!/after/.test(await pg.textContent('#past-err')))bad('no error for end before start');
+    await pg.fill('#f-end','2030-01-01T10:00');await tap(pg,'.go');if(!/future/.test(await pg.textContent('#past-err')))bad('no error for future end');
+    await pg.fill('#f-end','2026-12-20T23:00');await tap(pg,'.go');if(await has(pg,'.role-opt'))await tap(pg,'[data-act=role-pick][data-r=host]');
+    const m=await model(pg);if(Object.keys(m.S.sessions).length!==1)bad('past night not created');
+    await pg._ctx.close()});
+
+  await scen('host-session',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
+    await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');
+    await tap(pg,'[data-act=add]');if(!(await pg.textContent('#add-err')).trim())bad('no error adding blank name');
+    await pg.fill('#add-name','Al');await pg.waitForTimeout(150);if(await has(pg,'[data-pick="0"]'))await tap(pg,'[data-pick="0"]');else bad('saved-player dropdown missing');
+    await pg.fill('#add-name','alex');await pg.fill('#add-amt','50');await tap(pg,'[data-act=add]');
+    const dup=await pg.evaluate(()=>Object.values(S.sessions).find(s=>s.status==='open').entries.length);if(dup>1)bad('same player added twice ('+dup+')');
+    await pg.fill('#add-name','Newbie');await pg.fill('#add-amt','abc');await tap(pg,'[data-act=add]');
+    await pg.fill('#add-name','Decimal Dan');await pg.fill('#add-amt','12.5');await tap(pg,'[data-act=add]');
+    await tap(pg,'[data-act=rebuy][data-i="0"][data-amt="50"]');
+    await pg.fill('[data-f=buyIn][data-i="1"]','-20');await pg.locator('[data-f=buyIn][data-i="1"]').blur();
+    await sane(pg,'live with players');await shot(pg,'live');
+    await tap(pg,'[data-act=end-start]');const dis=await pg.locator('[data-act=end]').isDisabled();if(!dis)bad('can close with cash-outs missing');
+    const n=await pg.locator('.prow').count();for(let i=0;i<n;i++){await pg.fill(`[data-f=cashOut][data-i="${i}"]`,String(30+i*7));await pg.locator(`[data-f=cashOut][data-i="${i}"]`).blur()}
+    await pg.waitForTimeout(200);await sane(pg,'end panel');await shot(pg,'endpanel');
+    const st=await pg.evaluate(()=>Object.values(S.sessions).find(s=>s.status==='open').startedAt);
+    const before=new Date(st-H);const iso=`${before.getFullYear()}-${String(before.getMonth()+1).padStart(2,'0')}-${String(before.getDate()).padStart(2,'0')}T${String(before.getHours()).padStart(2,'0')}:${String(before.getMinutes()).padStart(2,'0')}`;
+    await pg.fill('#f-end',iso);await tap(pg,'[data-act=end]');if(!(await pg.evaluate(()=>Object.values(S.sessions).some(s=>s.status==='open'))))bad('closed with end before start');
+    if(await has(pg,'[data-act=dismiss]'))await tap(pg,'[data-act=dismiss]');
+    if(!(await has(pg,'[data-act=end]')))await tap(pg,'[data-act=end-start]');
+    await pg.fill('#f-end','');await tap(pg,'[data-act=end]');
+    const m=await pg.evaluate(()=>{const s=Object.values(S.sessions).sort((a,b)=>b.createdAt-a.createdAt)[0];return {st:s.status,net:houseNet(s),sum:-(s.entries||[]).reduce((a,e)=>a+(pNet(e)||0),0),neg:s.entries.map(e=>e.buyIn)}});
+    if(m.st!=='closed')bad('session did not close');if(Math.abs(m.net-m.sum)>1e-9)bad('house net != -sum of players');
+    if(m.neg.some(x=>x<0))bad('negative buy-in accepted: '+m.neg.join(','));
+    await tour(pg,'after');
+    // totals agree across pages
+    const tot=await pg.evaluate(()=>{const all=closedSessions();const t=all.reduce((a,s)=>a+houseNet(s),0);const ws={};all.forEach(s=>{ws[bdWeek(s.startedAt)]=1});return {t,stats:computeStats(all).total}});
+    if(Math.abs(tot.t-tot.stats)>1e-6)bad('stats total differs from sum of sessions');
+    const pre=await pg.evaluate(()=>[Object.keys(S.sessions).length,JSON.parse(localStorage.getItem('thehouse.v1')||'{}').sessions?Object.keys(JSON.parse(localStorage.getItem('thehouse.v1')).sessions).length:-1]);await pg.reload();await pg.waitForTimeout(600);const after=await pg.evaluate(()=>Object.keys(S.sessions).length);if(after<pre[0])bad('data lost after reload ('+pre.join('/')+' -> '+after+')');
+    await pg._ctx.close()});
+
+  await scen('play-session',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
+    await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=play]');
+    await tap(pg,'[data-act=add]');if(!(await pg.textContent('#add-err')).trim())bad('no error for blank host');
+    await pg.fill('#add-name','Brand New Host');await tap(pg,'[data-act=add]');await tap(pg,'[data-act=host-clear]');
+    await pg.fill('#add-name','Be');await pg.waitForTimeout(150);if(await has(pg,'[data-pick="0"]'))await tap(pg,'[data-pick="0"]');
+    await tap(pg,'[data-act=me-rebuy][data-amt="20"]');await pg.fill('[data-pf=buyIn]','abc');await pg.locator('[data-pf=buyIn]').blur();
+    await sane(pg,'live play');await shot(pg,'liveplay');
+    await tap(pg,'[data-act=end-start]');if(!(await pg.locator('[data-act=end]').isDisabled()))bad('can close play session without cash-out');
+    await pg.fill('[data-pf=cashOut]','75.5');await pg.locator('[data-pf=cashOut]').blur();await pg.waitForTimeout(200);
+    await tap(pg,'[data-act=end]');const m=await pg.evaluate(()=>{const s=Object.values(S.sessions).filter(isPlay).sort((a,b)=>b.createdAt-a.createdAt)[0];return [s.status,s.buyIn,s.cashOut,houseNet(s),S.role,location.hash,S.players[s.hostPid]?.name]});
+    if(m[0]!=='closed')bad('play session not closed');if(m[4]!=='play')bad('did not switch to Playing after ending');
+    if(Number.isNaN(m[3]))bad('play net NaN');
+    await tour(pg,'play');
+    await go(pg,'#stats');const hc=await pg.locator('.pl-h').count();if(!hc)bad('no host cards on Playing stats');
+    const orphan=await pg.evaluate(()=>Object.values(S.players).filter(p=>p.name==='Brand New Host').length);
+    await pg._ctx.close()});
+
+  await scen('discard-and-switch',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
+    await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');
+    await tap(pg,'#hlogo');await tap(pg,'[data-act=role-set][data-r=play]');await go(pg,'#session');
+    if(!(await has(pg,'[data-act=end-start]')))bad('live session hidden after switching to Playing');
+    await go(pg,'#stats');await sane(pg,'stats while live');
+    await go(pg,'#session');await tap(pg,'[data-act=ask][data-k=discard]');await tap(pg,'[data-act=discard]');
+    if(await pg.evaluate(()=>Object.values(S.sessions).some(s=>s.status==='open')))bad('discard did not remove session');
+    // double tap start
+    await go(pg,'#session');await pg.dblclick('.go');await pg.waitForTimeout(300);const o=await pg.locator('.role-opt').count();
+    if(o)await pg.locator('[data-act=role-pick][data-r=host]').dblclick();await pg.waitForTimeout(300);
+    const nOpen=await pg.evaluate(()=>Object.values(S.sessions).filter(s=>s.status==='open').length);if(nOpen>1)bad('double tap created '+nOpen+' live sessions');
+    await pg._ctx.close()});
+
+  await scen('history-edit',async()=>{const pg=await open(seed('normal'));await go(pg,'#history');
+    await tap(pg,'.hist >> nth=0');await sane(pg,'editor');
+    await pg.fill('[data-meta=location]','Edited Place');await pg.locator('[data-meta=location]').blur();
+    await pg.selectOption('[data-meta=game]',{index:0});
+    const s=await pg.evaluate(()=>S.sessions[S.editing]);
+    await pg.fill('[data-meta=endedAt]','2001-01-01T00:00');await pg.locator('[data-meta=endedAt]').blur();await pg.waitForTimeout(200);
+    const e2=await pg.evaluate(()=>{const x=S.sessions[S.editing];return [x.endedAt,x.startedAt]});if(e2[0]<=e2[1])bad('editor allowed end before start');
+    await sane(pg,'editor after edits');await shot(pg,'editor');
+    await tap(pg,'[data-act=ask][data-k=del]');await tap(pg,'[data-act=del]');
+    if(await pg.evaluate(id=>!!S.sessions[id],s.id))bad('delete session did not delete');
+    await go(pg,'#history');await sane(pg,'history after delete');
+    await pg._ctx.close()});
+
+  await scen('filters',async()=>{const pg=await open(seed('normal'));
+    for(const v of ['#graphs','#history']){await go(pg,v);await tap(pg,'[data-act=gf-open]');
+      for(const q of ['ytd','1y','6m','3m','1m','all']){await tap(pg,`[data-act=gf-range][data-v="${q}"]`);await sane(pg,v+' range '+q)}
+      const sl=await pg.locator('.gf-slider').boundingBox();if(sl){await pg.mouse.move(sl.x+sl.width-14,sl.y+20);await pg.mouse.down();await pg.mouse.move(sl.x+5,sl.y+20,{steps:10});await pg.mouse.up();
+        const f=await pg.evaluate(()=>[S.fd.from,S.fd.to,S.fd.range]);if(f[0]&&f[1]&&f[0]>f[1])bad('slider let From pass To');}
+      await pg.fill('[data-act=gf-from]','2026-12-31').catch(()=>{});await pg.locator('[data-act=gf-from]').blur().catch(()=>{});
+      const f2=await pg.evaluate(()=>[S.fd.from,S.fd.to]);if(f2[0]&&f2[1]&&f2[0]>f2[1])bad('From date after To date allowed');
+      await tap(pg,'[data-act=gf-dreset]');
+      if(await has(pg,'[data-act=gf-game]'))await tap(pg,'[data-act=gf-game] >> nth=0');if(await has(pg,'[data-act=gf-loc]'))await tap(pg,'[data-act=gf-loc] >> nth=0');
+      await tap(pg,'[data-act=gf-day][data-v="2"]');await tap(pg,'[data-act=gf-day][data-v="4"]');
+      const n=await pg.evaluate(()=>gfList(S.fd).length);const okDis=await pg.locator('.gf-ok').isDisabled();if(!n&&!okDis)bad('✓ enabled with 0 matches');if(n&&okDis)bad('✓ disabled with matches');
+      const shown=await pg.textContent('#gf-count');if(!shown.includes(n+'/'))bad('count text wrong: '+shown+' vs '+n);
+      await tap(pg,'[data-act=gf-dreset]');await pg.fill('#gf-pq','bea');await pg.keyboard.press('Enter');await pg.waitForTimeout(200);
+      await tap(pg,'.gf-ok');await sane(pg,v+' filtered');await shot(pg,v.slice(1)+'-filtered');
+      if(v==='#graphs'){await tap(pg,'[data-act=bd-open][data-k=week]');await sane(pg,'week filtered');await tap(pg,'[data-act=bd-back]');}
+      if(await has(pg,'.gf-chip'))await tap(pg,'.gf-chip >> nth=0');}
+    const sep=await pg.evaluate(()=>JSON.stringify(S.gf)===JSON.stringify(S.hf));
+    await pg._ctx.close()});
+
+  await scen('stats-players',async()=>{const pg=await open(seed('normal'));await go(pg,'#stats');
+    for(const k of ['net','n','hr','win'])for(let r=0;r<2;r++){const ok=await has(pg,`[data-act=p-sort][data-k=${k}]`);if(ok)await tap(pg,`[data-act=p-sort][data-k=${k}]`);await sane(pg,'sort '+k)}
+    if(await has(pg,'[data-act=p-all]')){await tap(pg,'[data-act=p-all]');await tap(pg,'[data-act=p-all]')}
+    await tap(pg,'.pl-h >> nth=0');await sane(pg,'player open');
+    if(await has(pg,'[data-act=p-edit]')){await tap(pg,'[data-act=p-edit] >> nth=0');
+      await pg.fill('#rn-name','');await tap(pg,'[data-act=p-rename]');if(!(await pg.textContent('#rn-err')).trim())bad('no error renaming to blank');
+      await pg.fill('#rn-name','bea');await tap(pg,'[data-act=p-rename]');const e=await pg.textContent('#rn-err').catch(()=>'');
+      const ids=await pg.evaluate(()=>Object.values(S.players).map(p=>p.name.toLowerCase()));if(new Set(ids).size<ids.length)bad('two players with same name after rename');
+      await pg.fill('#rn-name','Alexander The Great Of Macedonia Long');await tap(pg,'[data-act=p-rename]');await sane(pg,'long rename')}
+    if(await has(pg,'[data-act=p-graph]')){await tap(pg,'[data-act=p-graph] >> nth=0');await sane(pg,'their graph');if(!(await pg.evaluate(()=>S.gf.player!=='all')))bad('See their graph did not filter')}
+    await pg._ctx.close()});
+
+  await scen('games',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
+    const add=async n=>{await tap(pg,'[data-act=add-game-start]');await pg.fill('#ng-name',n);await tap(pg,'[data-act=game-save]')};
+    await add('');const e=await pg.textContent('#ng-err').catch(()=>'');if(!e.trim())bad('no error for blank game');
+    if(await has(pg,'[data-act=game-cancel]'))await tap(pg,'[data-act=game-cancel]');
+    await add('blackjack');let L=await pg.evaluate(()=>gamesList());if(L.filter(x=>x.toLowerCase()==='blackjack').length>1)bad('duplicate game allowed');
+    if(await has(pg,'[data-act=game-cancel]'))await tap(pg,'[data-act=game-cancel]');
+    await add('Pai Gow Poker With A Very Long Name Indeed');await sane(pg,'long game');await shot(pg,'longgame');
+    await tap(pg,'.pill.on');await tap(pg,'.pill.del');L=await pg.evaluate(()=>gamesList());if(L.some(x=>x.startsWith('Pai Gow')))bad('could not delete unused game');
+    await tap(pg,'.pill[data-g="Blackjack"]');await tap(pg,'.pill.on');if(await has(pg,'.pill.del'))bad('could start deleting a game with sessions');
+    await pg.reload();await pg.waitForTimeout(500);L=await pg.evaluate(()=>gamesList());if(L.some(x=>x.startsWith('Pai Gow')))bad('deleted game came back after reload');
+    await pg._ctx.close()});
+
+  await scen('import-export',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
+    const fp=path.join(OUT,'bad.json');fs.writeFileSync(fp,'{not json');
+    await tap(pg,'[data-act=exp-menu]');await pg.setInputFiles('#bk-file',fp);await pg.waitForTimeout(400);
+    if(!/isn/.test(await pg.evaluate(()=>S.bkMsg||'')))bad('bad import gave no error');
+    await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=exp-pick]');
+    const [d]=await Promise.all([pg.waitForEvent('download'),tap(pg,'[data-act=bk-json]')]);const p=await d.path();const txt=fs.readFileSync(p,'utf8');
+    const j=JSON.parse(txt);if(!j.sessions||j.sessions.length!==9)bad('backup has '+(j.sessions||[]).length+' sessions, expected 9');
+    await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=exp-pick]');
+    const [d2]=await Promise.all([pg.waitForEvent('download'),tap(pg,'[data-act=bk-csv]')]);const csv=fs.readFileSync(await d2.path(),'utf8').trim().split('\n');
+    if(csv.length!==1+8*3+1)bad('CSV rows '+csv.length+' expected '+(1+8*3+1));
+    const sumYour=csv.slice(1).map(l=>l.match(/("([^"]|"")*"|[^,]*)/g).filter((x,i,a)=>true)).length;
+    // re-import into empty app
+    const pg2=await open(null);await go(pg2,'#session');fs.writeFileSync(path.join(OUT,'good.json'),txt);
+    await tap(pg2,'[data-act=exp-menu]');await pg2.setInputFiles('#bk-file',path.join(OUT,'good.json'));await pg2.waitForTimeout(400);
+    const n=await pg2.evaluate(()=>Object.keys(S.sessions).length);if(n!==9)bad('import restored '+n+' sessions');
+    const t1=await pg.evaluate(()=>allClosed().reduce((a,s)=>a+houseNet(s),0)),t2=await pg2.evaluate(()=>allClosed().reduce((a,s)=>a+houseNet(s),0));if(t1!==t2)bad('totals differ after backup/restore');
+    await tour(pg2,'restored');await pg._ctx.close();await pg2._ctx.close()});
+
+  for(const k of ['single','losses','weird']){await scen('data-'+k,async()=>{const pg=await open(seed(k));await tour(pg,k);
+    await go(pg,'#stats');await tap(pg,'#hlogo');await tap(pg,'[data-act=role-set][data-r=play]');await tour(pg,k+'-play');
+    if(k==='weird'){await go(pg,'#history');await tap(pg,'#hlogo');await tap(pg,'[data-act=role-set][data-r=host]');await go(pg,'#history');const rows=await pg.locator('.hist').count();for(let i=0;i<rows;i++){await tap(pg,'nav a[href="#history"]','History tab');await tap(pg,`.hist >> nth=${i}`);await sane(pg,'weird editor '+i)}
+      await tap(pg,'nav a[href="#history"]');if(!(await has(pg,'.hist')))bad('History tab did not go back to the list');
+      const html=await pg.evaluate(()=>!!document.querySelector('main b b, main .pl b:not([class])'));
+      await go(pg,'#graphs');for(const yk of await pg.locator('[data-act=bd-open][data-k=week]').count()?['x']:[]){await tap(pg,'[data-act=bd-open][data-k=week]');const ys=await pg.locator('.bd-yh').count();if(ys<2)bad('multi-year week list shows '+ys+' year(s)');for(let i=0;i<ys;i++)await tap(pg,`.bd-yh >> nth=${i}`);await sane(pg,'years toggled')}}
+    await pg._ctx.close()})}
+
+  await scen('layouts',async()=>{for(const [w,h] of [[320,568],[844,390],[1024,768],[360,780]]){const pg=await open(seed('normal'),{w,h});await tour(pg,`${w}x${h}`);
+    await go(pg,'#session');const f=await pg.evaluate(()=>({nav:document.querySelector('nav').getBoundingClientRect().top,go:document.querySelector('.go').getBoundingClientRect().bottom,lp:document.querySelector('[data-act=toggle-past]').getBoundingClientRect().bottom,sh:document.documentElement.scrollHeight,ih:innerHeight}));
+    if(h>w){if(f.go>f.nav)bad(`${w}x${h}: Start button under tab bar`);if(f.lp>f.nav+1)bad(`${w}x${h}: Log a past night under tab bar`)}
+    const o=await pg.evaluate(()=>{const g=document.querySelector('.go').getBoundingClientRect(),l=document.querySelector('[data-act=toggle-past]').getBoundingClientRect(),p=Math.max(...[...document.querySelectorAll('.pills>*')].map(e=>e.getBoundingClientRect().bottom)),n=document.querySelector('nav').getBoundingClientRect().top;return g.top>=p-1&&g.bottom<=l.top+1&&l.bottom<=n+1});if(!o)bad(`${w}x${h}: Home pieces overlap`);
+    await pg._ctx.close()}});
+
+  await scen('touch-scrub',async()=>{const pg=await open(seed('normal'),{touch:true});await go(pg,'#graphs');
+    const c=await pg.locator('#c1').boundingBox();const cdp=await pg._ctx.newCDPSession(pg);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:c.x+40,y:c.y+c.height/2}]});
+    for(let i=0;i<10;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:c.x+40+i*25,y:c.y+c.height/2}]});
+    const eye=await pg.textContent('#g-eye');await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pg.waitForTimeout(200);
+    const eye2=await pg.textContent('#g-eye');if(eye===eye2&&!/total/.test(eye))bad('scrub did not update header');if(/·/.test(eye2)&&/total/.test(eye2))bad('header did not reset after scrub');
+    await sane(pg,'after scrub');await pg._ctx.close()});
+
+  await scen('close-across-minute',async()=>{const pg=await open(null);await go(pg,'#session');
+    // start a session, then make the clock cross into the next minute before tapping Close (a session shorter than a minute)
+    await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');await pg.fill('#add-name','Q');await pg.keyboard.press('Enter');await pg.waitForTimeout(200);
+    await tap(pg,'[data-act=bust] >> nth=0');await tap(pg,'[data-act=end-start]');
+    await pg.evaluate(()=>{const s=Object.values(S.sessions).find(x=>x.status==='open');const m=Math.floor(Date.now()/6e4)*6e4-6e4;s.startedAt=m+30e3;const f=document.querySelector('#f-end');f.value=toLocalInput(m)});
+    await tap(pg,'[data-act=end]');
+    if(await pg.evaluate(()=>Object.values(S.sessions).some(s=>s.status==='open')))bad('a session under a minute long would not close');
+    await pg._ctx.close()});
+  await scen('persistence',async()=>{const pg=await open(seed('normal'));await tap(pg,'#hlogo');await tap(pg,'[data-act=role-set][data-r=play]');
+    await go(pg,'#session');await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=sky-move]');
+    await pg.reload();await pg.waitForTimeout(500);const r=await pg.evaluate(()=>[S.role,S.skyMove,document.querySelector('#logo-l').textContent]);
+    if(r[0]!=='play'||r[2]!=='P')bad('role not remembered after reload');if(r[1]!==false)bad('moving background setting not remembered');
+    await go(pg,'#session');await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');await pg.fill('#add-name','Zed');await tap(pg,'[data-act=add]');
+    await pg.reload();await pg.waitForTimeout(500);const live=await pg.evaluate(()=>{const s=Object.values(S.sessions).find(s=>s.status==='open');return s&&s.entries.length});if(live!==1)bad('live session lost on reload');
+    await pg.fill('[data-f=cashOut][data-i="0"]','77');await pg.locator('[data-f=cashOut][data-i="0"]').blur();await pg.reload();await pg.waitForTimeout(500);
+    const co=await pg.evaluate(()=>{const s=Object.values(S.sessions).find(s=>s.status==='open');return s&&s.entries[0].cashOut});if(co!==77)bad('quick edit lost when app closed right away (got '+co+')');
+    await pg._ctx.close()});
+
+  await b.close();
+  fs.writeFileSync(OUT+'/_found.txt',found.join('\n'));
+  console.log(found.length?`\n${found.length} problem(s) found`:'\nNo problems found');
+  process.exit(found.length?1:0);
+})();

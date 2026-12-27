@@ -68,13 +68,9 @@ label.hbtn{flex-direction:row;margin:0}
 .hmenu .hmi:hover{background:var(--line2)}
 .hmenu button,.hmenu .hmi{display:flex;flex-direction:row;margin:0;gap:10px;align-items:flex-start}
 .hmenu svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--accent)}
-.hacct{display:flex;gap:10px;align-items:flex-start;padding:10px 12px 6px}
-.hacct svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--accent)}
-.hacct b{display:block;font-size:14px;font-weight:600;word-break:break-all}
-.hacct small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
-.hacct small.neg{color:var(--neg)}
-.hrow{display:flex;gap:6px;padding:4px 12px 8px}
-.hrow .btn,.hmenu .hrow button{flex:1;justify-content:center;text-align:center;border:1px solid var(--line2);border-radius:999px;padding:8px 10px;font-size:13px}
+
+
+
 .gf-sheet.acct{max-height:70vh}
 .acct-body{padding:6px 20px 22px}
 .acct-body input{width:100%;font-size:17px;margin-bottom:6px}
@@ -84,16 +80,13 @@ label.hbtn{flex-direction:row;margin:0}
 .acct-at:focus-within{border-color:var(--accent)}
 .acct-at span{color:var(--muted);font-size:17px;font-weight:600}
 .acct-at input{border:0!important;background:transparent!important;padding:12px 0;margin:0;outline:none;box-shadow:none;flex:1;min-width:0}
-.acct-alt{display:block;margin:12px auto 0}
 .bd-card{padding:4px 16px}
-.bd-h{font-size:12px;color:var(--muted);font-weight:500;padding:10px 2px 2px}
 .bd-row{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 2px;color:var(--text);font:inherit;text-align:left;cursor:pointer}
 .bd-row:last-child{border-bottom:0}
 .bd-ic{flex:none;width:36px;height:36px;border-radius:11px;background:rgba(240,163,95,.13);color:var(--accent);display:grid;place-items:center}
 .bd-ic svg{width:18px;height:18px}
 .bd-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .bd-m b{font-size:15px;font-weight:600}.bd-m small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bd-v{font-size:13px;font-weight:600}
 .bd-row .chev,.bd-yh .chev{width:16px;height:16px;color:var(--muted);flex:none;transform:rotate(-90deg)}
 .bd-top{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
 .bd-top h2{margin:0;font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.03em}
@@ -116,7 +109,6 @@ label.hbtn{flex-direction:row;margin:0}
 .bd-mr{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px}
 .bd-mr.alt{background:var(--panel2)}
 .bd-mr b{font-size:13px;font-weight:600;min-width:78px}.bd-mr span{font-size:12px;color:var(--muted)}
-.muted{color:var(--muted)}
 .bd-loc{padding:14px 16px}
 .bd-lh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .bd-lh b{font-size:16px}
@@ -135,7 +127,6 @@ label.hbtn{flex-direction:row;margin:0}
 .role-m b{font-size:17px;font-weight:600}
 .role-m small{color:var(--muted);font-size:13px;line-height:1.35}
 .role-opt .chev{transform:rotate(-90deg);width:18px;height:18px;color:var(--muted);flex:none}
-.rtag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--accent);background:rgba(240,163,95,.14);border-radius:6px;padding:1px 6px}
 .hostchip{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:10px 12px}
 .hostchip .m{flex:1;min-width:0}
 .hostchip .m small{display:block;color:var(--muted);font-size:12px}
@@ -213,9 +204,7 @@ button.pf-pic{background:none;border:0;padding:0;border-radius:50%}
 .avbtn:hover .av,.avbtn:focus-visible .av{background:var(--line2);color:var(--text)}
 .avpen{position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:var(--accent);color:var(--onaccent);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--panel)}
 .avpen svg{width:8px;height:8px;stroke-width:3}
-.pen{background:none;border:0;color:var(--faint);cursor:pointer;padding:4px;border-radius:8px;display:inline-flex;margin-left:-4px}
-.pen:hover{color:var(--text);background:var(--line2)}
-.pen svg{width:14px;height:14px}
+
 .rn{display:flex;flex-direction:column;gap:8px}
 .rnb{display:flex;gap:6px;flex-wrap:wrap}
 .pl-sort{display:flex;gap:6px;margin:12px 0 6px;flex-wrap:wrap}
@@ -251,24 +240,18 @@ tr.idle .ptd{color:var(--muted)}
 tr.idle input{color:var(--text)}
 .rn .btn.save{background:var(--accent);color:var(--onaccent);font-weight:600}
 .rn input{width:110px;padding:7px 10px;font-size:14px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-.02em}
-.logo{flex:none;display:block}
-.hnet{margin-left:auto;text-align:right}
-.hnet small{display:block;color:var(--muted);font-size:11px;letter-spacing:.02em}
-.hnet b{font-family:var(--display);font-size:20px;font-weight:600;letter-spacing:-.03em}
+
 nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
 .seg{display:flex;max-width:560px;margin:0 auto}
 nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 4px;color:var(--muted);text-decoration:none;font-size:11px;font-weight:600;letter-spacing:.01em;border-radius:12px;white-space:nowrap;transition:color .15s;-webkit-tap-highlight-color:transparent;position:relative}
 nav a svg{width:23px;height:23px}
 nav a:hover{color:var(--text)}
 nav a.on{color:var(--accent)}
-nav .navb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 4px;color:var(--muted);background:none;border:0;font-family:inherit;font-size:11px;font-weight:600;line-height:normal;letter-spacing:.01em;border-radius:12px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
-nav .navb svg{width:23px;height:23px}
-nav .navb.on{color:var(--accent)}
-nav .navb span{display:flex;align-items:center;gap:3px}
-.navcaret{display:inline-block;width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-bottom:4px solid currentColor;margin-top:-1px;transition:transform .15s}
-nav .navb.open .navcaret{transform:rotate(180deg)}
-.brand{position:relative}
+
+
+
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-.02em;position:relative}
+.logo{flex:none;display:block}
 .hchev{width:16px;height:16px;margin-left:auto;color:var(--muted);transition:transform .15s;flex:none}
 .hchev.open{transform:rotate(180deg)}
 .hexp{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 8px 10px}
@@ -359,7 +342,7 @@ input[type=datetime-local]{color-scheme:light dark}
 .metaline b{color:var(--accent);font-weight:600;flex:none}
 .pnet small{display:block;font-family:inherit;font-weight:400;font-size:11.5px;color:var(--muted);letter-spacing:0}
 .inplay{font-family:inherit;font-weight:500;font-size:12px;color:var(--muted);background:var(--panel2);padding:4px 10px;border-radius:999px;letter-spacing:0}
-.add{display:grid;grid-template-columns:1fr 110px auto;gap:10px;align-items:end;margin-top:12px;padding-top:16px;border-top:1px solid var(--line)}
+.add{display:grid;grid-template-columns:1fr 110px auto;gap:10px;align-items:end;margin-top:12px;padding-top:16px;border-top:1px solid var(--line);position:relative}
 .warn{color:var(--warn);font-size:13px;margin-top:12px}
 .err{color:var(--neg);font-size:13px;margin-top:10px}
 .err:empty{display:none}
@@ -367,14 +350,11 @@ input[type=datetime-local]{color-scheme:light dark}
 .banner.bad{color:var(--neg);background:var(--negbg);border-color:transparent}
 .hint{color:var(--muted);font-size:13px;margin:14px 0 0;line-height:1.5}
 .chips{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent)}
-.hbar{display:flex;gap:10px;align-items:center;padding:10px}
+
 .hbar2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px;font-size:13px;color:var(--muted);font-weight:500}
 .hbar2 .gf-btn{padding:9px 14px}
-.hsearch{flex:1;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-width:0}
-.hsearch svg{width:16px;height:16px;color:var(--muted);flex:none}
-.hsearch input{border:0;background:none;padding:11px 0;width:100%;min-width:0;outline:none;box-shadow:none}
-.hbar .gf-btn{padding:9px 12px}
-.hcount{font-size:13px;color:var(--muted);margin:0 4px 10px}
+
+
 .gf-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .gf-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:999px;padding:9px 14px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;flex:none;min-height:40px}
 .gf-btn svg{width:15px;height:15px}
@@ -444,7 +424,6 @@ body.sheet-open{overflow:hidden}
 .gf-pnone span{color:var(--accent);font-size:16px}
 .gf-psel{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(240,163,95,.16),rgba(240,163,95,.04));border:1px solid var(--accent);border-radius:14px;padding:12px 10px 12px 12px}
 .gf-px{width:30px;height:30px;border-radius:50%;border:0;background:var(--line2);color:var(--text);font-size:18px;line-height:1;cursor:pointer;flex:none}
-.gf-tsec .gf-sub{font-size:13px;color:var(--muted);margin:14px 0 8px}
 .gf-tsec+.gf-sec{border-top:1px solid var(--line2)}
 .gf-quick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
 .gf-quick button{border:0;border-radius:10px;background:var(--gfbox);color:var(--text);font-family:inherit;font-size:14px;font-weight:600;padding:11px 0;cursor:pointer}
@@ -457,19 +436,13 @@ body.sheet-open{overflow:hidden}
 .gf-sec:first-child{border-top:0}
 .gf-topsec+.gf-sec{border-top:1px solid var(--line2)}
 .gf-h{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
-.gf-sub{font-size:12px;color:var(--muted);margin:12px 0 8px}
 .gf-pills{display:flex;gap:6px;flex-wrap:wrap}
 .gf-pills button{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:999px;padding:8px 13px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}
 .gf-pills button.on{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
-.gf-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.gf-date{position:relative;display:flex;flex-direction:column;gap:5px;background:var(--bg);border:1px solid var(--line2);border-radius:14px;padding:9px 12px;cursor:pointer}
-.gf-date small{font-size:11px;color:var(--muted)}
-.gf-dv{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted)}
-.gf-dv svg{width:17px;height:17px;color:var(--accent);flex:none}
-.gf-date.set{border-color:var(--accent)}
-.gf-dx{position:absolute;top:6px;right:6px;z-index:2;width:26px;height:26px;border-radius:50%;border:0;background:var(--line2);color:var(--text);font-size:16px;line-height:1;cursor:pointer}
-.gf-date.set .gf-dv{color:var(--text)}
-.gf-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
+
+
+
+
 .gf-opt{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);color:var(--text);font-family:inherit;font-size:14px;text-align:left;padding:9px 2px;cursor:pointer;min-height:46px}
 .gf-opt:first-of-type{border-top:0}
 .gf-opt .av{width:28px;height:28px;font-size:10px;background:var(--bg)}
@@ -478,12 +451,10 @@ body.sheet-open{overflow:hidden}
 .gf-opt.on .gf-l{font-weight:600}
 .gf-box{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--onaccent);flex:none}
 .gf-opt.on .gf-box{background:var(--accent);border-color:var(--accent)}
-.gf-foot{padding:10px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line2)}
 .gf-go{width:100%;border:0;background:var(--accent);color:var(--onaccent);border-radius:999px;padding:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .gf-go:disabled{opacity:.45;cursor:default}
-.chipb{border:0;background:none;padding:6px 13px;font-size:12.5px;font-weight:500;cursor:pointer;color:var(--muted);border-radius:999px}
-.chipb:hover{color:var(--text)}
-.chipb.on{color:var(--text);background:var(--line2);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+
+
 .kpi.form{grid-column:1/-1}
 .kpi.form b{margin:6px 0 2px}
 .dots{display:flex;gap:6px}
@@ -548,13 +519,11 @@ td.n,th.n{text-align:right;font-family:var(--display)}
 .gf-top>div:first-child{flex:1;min-width:0}
 .chartbox,.gf-top{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .chartbox.sm{height:180px}
-.g2sel{width:auto;min-width:0;font-weight:600;padding-right:34px}
-.g2note{font-size:12px;font-weight:600;color:var(--accent);white-space:nowrap}
+
 .empty{color:var(--muted);padding:36px 0;text-align:center}
 .endpanel{border-color:var(--line2)}
 .card:has(.combo){position:relative;z-index:3}
 .combo{position:static}
-.add{position:relative}
 .combo input{width:100%}
 .drop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:6px;box-shadow:0 12px 32px -8px rgba(0,0,0,.18);max-height:320px;overflow-y:auto}
 .drop-h{font-size:11.5px;color:var(--muted);padding:6px 10px 4px}
@@ -564,11 +533,8 @@ td.n,th.n{text-align:right;font-family:var(--display)}
 .opt small{color:var(--muted);font-size:12px}
 .opt .av{width:26px;height:26px;font-size:10px}
 .av.plus{background:var(--text);color:var(--onaccent);font-size:15px}
-.plrow{display:flex;align-items:center;gap:12px;padding:12px 10px}
-.plrow+.plrow,.plrow+.err+.plrow{border-top:1px solid var(--line)}
-.plrow .m{flex:1;min-width:0}
-.plrow .m div{font-weight:600}
-.plrow .m small{color:var(--muted);font-size:12.5px}
+
+
 .start{display:flex;flex-direction:column;gap:20px;min-height:calc(100lvh - var(--hh,90px) - var(--nh,72px) - 30px);padding-top:12px}
 html{min-height:100%;background:var(--bg)}
 body{min-height:100vh;min-height:100lvh}
@@ -582,9 +548,7 @@ html.sa #sky{bottom:auto;height:var(--fullh)}
 html.sa body{min-height:var(--fullh)}
 html.sa body.homefit{height:var(--fullh)}
 html.sa body.homefit main{height:calc(var(--fullh) - var(--hh,90px) - var(--nh,72px))}
-body.homefit .st-title{font-size:clamp(38px,6lvh,52px)}
 body.homefit .go-t{font-size:clamp(20px,3.1lvh,26px)}
-.st-title{font-family:var(--display);font-size:52px;font-weight:300;letter-spacing:-.045em;line-height:1;margin:6px 0 0}
 .pills{display:flex;gap:8px;flex-wrap:wrap}
 .pill{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:11px 18px;font-size:14px;font-weight:500;min-height:44px;cursor:pointer}
 .pill.on{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
@@ -613,21 +577,15 @@ body.homefit .go-t{font-size:clamp(20px,3.1lvh,26px)}
 .p-band{width:26px;height:26px;background:repeating-linear-gradient(-18deg,transparent 0 3px,rgba(255,255,255,.08) 3px 5px,transparent 5px 7px,rgba(60,25,10,.12) 7px 9px),radial-gradient(circle at 34% 30%,#ffe1b0,#e0a05a 48%,#6b3a1c);box-shadow:inset -4px -4px 8px rgba(0,0,0,.45),0 0 13px rgba(240,163,95,.3)}
 @media (prefers-reduced-motion:reduce){.orbit{animation:none!important}}
 .go-t{font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:-.02em}
-.go-s{font-size:12px;opacity:.6}
-.st-last{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:14px 16px}
-.st-last .m{min-width:0}
-.st-last .tag{flex:none}
-.st-l2{font-size:14px;font-weight:500;margin-top:2px;line-height:1.35}
+
+
 .linkbtn{align-self:center;display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--accent);color:var(--accent);font-family:inherit;font-size:14px;font-weight:600;letter-spacing:-.01em;cursor:pointer;padding:12px 22px;min-height:48px;border-radius:999px;transition:background .15s,color .15s,transform .1s}
 .linkbtn svg{width:17px;height:17px;flex:none}
 .linkbtn:hover{background:rgba(240,163,95,.12)}
 .linkbtn:active{transform:scale(.97)}
 .addgame{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:12px}
-.homehero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
-.homehero b{font-family:var(--display);font-size:44px;font-weight:300;letter-spacing:-.045em;line-height:1}
-.mini{display:flex;gap:22px;margin-top:6px}
-.mini div small{display:block;font-size:11.5px;color:var(--muted)}
-.mini div span{font-family:var(--display);font-weight:600;font-size:15px}
+
+
 @media (max-width:680px){
   .prow{grid-template-columns:1fr 1fr;align-items:start}
   .pname{grid-column:1/-1}
@@ -856,7 +814,6 @@ const cloud=(()=>{
     finally{busy=false;cloudUI();if(again){again=false;soon(800)}}
   }
   async function syncNow(){clearTimeout(timer);for(let i=0;i<40&&busy;i++)await new Promise(r=>setTimeout(r,250));await sync();return st.state==='idle'}
-  async function sendCode(email){await api('/auth/v1/otp',{method:'POST',body:JSON.stringify({email,create_user:true})})}
   function begin(a,email){setAuth({...a,user:a.user||{email}});st.state='idle';st.err='';try{localStorage.removeItem(PK)}catch(e){}return auth.uid}
   async function signIn(email,password){const a=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});return begin(a,email)}
   /* returns 'code' when a confirmation code was emailed, 'in' if signed straight in, 'exists' if the email already has an account */
@@ -897,7 +854,7 @@ const cloud=(()=>{
     setInterval(()=>{if(!document.hidden&&auth)sync()},60000);
   }
   if(auth&&!auth.uid){auth.uid=jwtSub(auth.access_token);wr(AK,auth)}
-  return {on,mark,markAll,sync,syncNow,soon,sendCode,verify,signIn,signUp,resendSignup,recover,setPassword,signOut,setUsername,getProfile,saveProfile,deleteAccount,forget,get profile(){return profile},get uid(){return auth?.uid||''},get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
+  return {on,mark,markAll,sync,syncNow,soon,verify,signIn,signUp,resendSignup,recover,setPassword,signOut,setUsername,getProfile,saveProfile,deleteAccount,forget,get profile(){return profile},get uid(){return auth?.uid||''},get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
 })();
 function persistLocal(){
   try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,players:S.players,sessions:S.sessions,games:S.games||null}));S.localOK=true}
@@ -1022,7 +979,13 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitVars);
 [60,250,700,1500].forEach(t=>setTimeout(fitVars,t));
 (()=>{if(!('ResizeObserver' in window))return;const ro=new ResizeObserver(()=>fitVars());const hook=()=>{const hd=document.querySelector('header'),nv=document.getElementById('nav');if(hd)ro.observe(hd,{box:'border-box'});if(nv)ro.observe(nv,{box:'border-box'})};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook()})();
-const IC_CLOUD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg>';
+/* planets keep their place across redraws: start each orbit where the clock says it should be */
+/* planet clock: stops while Moving background is off, then carries on from the same spot */
+const orbClock={paused:0,at:null};
+function orbT(){return (orbClock.at!==null?orbClock.at:performance.now())-orbClock.paused}
+function orbSet(move){const n=performance.now();if(!move&&orbClock.at===null)orbClock.at=n;else if(move&&orbClock.at!==null){orbClock.paused+=n-orbClock.at;orbClock.at=null}}
+if(!S.skyMove)orbSet(false);
+const orbD=(dur,off)=>-(((orbT()/1000)+off)%dur).toFixed(3);
 function ago(t){if(!t)return 'not yet';const s=(Date.now()-t)/1000;return s<45?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' hr ago':dfmt(t)}
 /* ---- accounts: required sign-in, profile, account page ---- */
 const AV_COLORS=['#f0a35f','#6fcf97','#5fb4f0','#c38cf0','#f06a8f','#e8d35f'];
@@ -1185,30 +1148,7 @@ function renderAcct(){
       <div class="gf-head"><button class="gf-x" data-act="acct-close" aria-label="Close">×</button><b>Account</b><span style="min-width:44px"></span></div>
       <div class="gf-body acct-body">${body}</div></div>`;
     document.body.classList.add('sheet-open');return}
-  root.innerHTML=`<div class="gf-scrim${an}" data-act="acct-close"></div>
-  <div class="gf-sheet acct${an}" role="dialog" aria-modal="true" aria-label="Sign in">
-    <div class="gf-grab"></div>
-    <div class="gf-head"><button class="gf-x" data-act="acct-close" aria-label="Close">×</button><b>${a.step==='code'?'Enter your code':a.step==='name'?(a.edit?'Edit username':'Pick a username'):'Sign in to sync'}</b><span style="min-width:44px"></span></div>
-    <div class="gf-body acct-body">
-      ${a.step==='name'?`<p class="hint" style="margin:0 0 14px">This is what shows in the app instead of your email. You can change it anytime from the ⋯ menu.</p>
-        <div class="acct-at"><span>@</span><input id="acct-name" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="username" aria-label="Username" value="${esc(a.name??cloud.username??'')}"></div>
-        <div class="hint" style="margin:6px 0 0;font-size:12px">3–20 characters: letters, numbers, dots or underscores.</div>
-        <div id="acct-err" class="err">${esc(a.err||'')}</div>
-        <button class="gf-go" data-act="acct-save-name" ${a.busy?'disabled':''}>${a.busy?'Saving…':a.edit?'Save':'Continue'}</button>
-        ${a.edit?'':`<button class="linkbtn acct-alt" data-act="acct-close">Skip for now</button>`}`
-      :a.step==='code'?`<p class="hint" style="margin:0 0 14px">We emailed a 8-digit code to <b>${esc(a.email)}</b>. It can take a minute, so check spam too.</p>
-        <input id="acct-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="12345678" aria-label="8-digit code" class="acct-code" value="${esc(a.code||'')}">
-        <div id="acct-err" class="err">${esc(a.err||'')}</div>
-        <button class="gf-go" data-act="acct-verify" ${a.busy?'disabled':''}>${a.busy?'Checking…':'Sign in'}</button>
-        <button class="linkbtn acct-alt" data-act="acct-back">Use a different email</button>`
-      :`<p class="hint" style="margin:0 0 14px">Your sessions are saved online and kept in sync on every device you sign in on. Everything already on this phone comes with you.</p>
-        <input id="acct-email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" aria-label="Email" value="${esc(a.email||'')}">
-        <div id="acct-err" class="err">${esc(a.err||'')}</div>
-        <button class="gf-go" data-act="acct-send" ${a.busy?'disabled':''}>${a.busy?'Sending…':'Email me a code'}</button>`}
-    </div>
-  </div>`;
-  document.body.classList.add('sheet-open');
-  const f=root.querySelector('#acct-code')||root.querySelector('#acct-name')||root.querySelector('#acct-email');if(f&&!a.busy)setTimeout(()=>f.focus(),60);
+  root.innerHTML='';S.acct=null;if(!S.fd)document.body.classList.remove('sheet-open');
 }
 /* big numbers shrink until they fit their card instead of pushing the page wider */
 function fitOne(el){if(el.dataset.fs0===undefined)el.dataset.fs0=el.style.fontSize||'';el.style.fontSize=el.dataset.fs0;let fs=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&fs>12&&n++<40){fs-=1.5;el.style.fontSize=fs+'px'}}
@@ -1231,21 +1171,6 @@ function renderRole(){
     </div>
   </div>`;
   document.body.classList.add('sheet-open');
-}
-async function acctSend(){
-  const a=S.acct, el=$('#acct-email'), email=(el?el.value:a.email||'').trim();
-  if(!/^\S+@\S+\.\S+$/.test(email)){a.err='Enter a valid email.';renderAcct();return}
-  a.email=email;a.busy=true;a.err='';renderAcct();
-  try{await cloud.sendCode(email);a.step='code'}catch(e){a.err='Couldn’t send the code: '+e.message}
-  a.busy=false;renderAcct();
-}
-async function acctVerify(){
-  const a=S.acct, el=$('#acct-code'), code=(el?el.value:'').replace(/\D/g,'');
-  a.code=code;
-  if(code.length<8){a.err='Enter the 8-digit code from the email.';renderAcct();return}
-  a.busy=true;a.err='';renderAcct();
-  try{await cloud.verify(a.email,code);S.msg=null;S.bkMsg='Signed in. Your sessions are now synced.';if(cloud.username){S.acct=null}else{a.step='name';a.busy=false;a.err=''}renderAcct();render()}
-  catch(e){a.busy=false;a.err=/expired|invalid/i.test(e.message)?'That code didn’t work or has expired. Check it, or go back and send a new one.':'Couldn’t sign in: '+e.message;renderAcct()}
 }
 function afterSessionSaved(){
   if(!cloud.on())return;
@@ -1273,14 +1198,6 @@ async function acctSaveAll(){
   try{await cloud.saveProfile(a.p);if(un!==(cloud.username||''))await cloud.setUsername(un);a.busy=false;a.saved=true;a.dirty=false;renderAcct();renderHeader()}
   catch(e){a.busy=false;a.err=navigator.onLine===false?'You’re offline. Connect to save.':'Couldn’t save: '+e.message;renderAcct()}
 }
-async function acctSaveName(){
-  const a=S.acct, el=$('#acct-name'), name=(el?el.value:'').trim().replace(/^@/,'');
-  a.name=name;
-  if(!/^[A-Za-z0-9._]{3,20}$/.test(name)){a.err='Use 3–20 letters, numbers, dots or underscores.';renderAcct();return}
-  a.busy=true;a.err='';renderAcct();
-  try{await cloud.setUsername(name);S.acct=null;S.bkMsg=`You're @${name}.`;renderAcct();render()}
-  catch(e){a.busy=false;a.err='Couldn’t save it: '+e.message;renderAcct()}
-}
 function renderHeader(){
   const el=$('#hact');if(!el)return;
   el.innerHTML=`<button class="hbtn hdots" data-act="exp-menu" aria-label="Backup and export" aria-expanded="${S.expMenu?'true':'false'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`+
@@ -1301,7 +1218,6 @@ function render(){
   const hr=$('#hrole');if(hr)hr.innerHTML=rmenu;
   $('#nav').innerHTML='<div class="seg">'+VIEWS.map(([k,l])=>`<a href="#${k}" class="${S.view===k?'on':''}" ${S.view===k?'aria-current="page"':''}>${NAVIC[k==='session'&&open?'live':k]}<span>${k==='session'?(open?'Live':'Home'):l}</span>${k==='session'&&open?'<span class="live-dot"></span>':''}</a>`).join('')+'</div>';
   const tot=allClosed().reduce((a,s)=>a+houseNet(s),0);
-  const h=$('#hnet');if(h){h.textContent=money(tot);h.className='mono '+cls(tot)}
   charts.forEach(c=>c.destroy());charts=[];
   let html='';
   if(S.mode==='local'&&!S.localOK)html+=`<div class="banner bad">This browser won’t let the app save. Your sessions will be lost when you close the page.</div>`;
@@ -1457,13 +1373,6 @@ function tick(){
 }
 setInterval(()=>{const el=$('#timer'),root=$('[data-sid]');if(el&&root){const s=S.sessions[root.dataset.sid];if(s&&s.status==='open')el.textContent=clock(Date.now()-s.startedAt)}},1000);
 
-function rangeChips(){
-  return `<div class="chips">${[['all','All time'],['ytd','This year'],['90','90 days'],['30','30 days']].map(([k,l])=>`<button class="chipb ${S.range===k?'on':''}" data-act="range" data-k="${k}">${l}</button>`).join('')}</div>`;
-}
-function playerOptions(){
-  const ps=Object.values(S.players).sort((a,b)=>a.name.localeCompare(b.name));
-  return `<option value="all">All players (house total)</option>`+ps.map(p=>`<option value="${p.id}" ${S.filter===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
-}
 function GF0(){return {range:'all',from:'',to:'',games:[],locs:[],days:[],sizes:[],roles:[],player:'all',persp:'house'}}
 const GRANGES=[['all','All time'],['ytd','This year'],['1y','1 year'],['6m','6 months'],['3m','3 months'],['1m','1 month']];
 function gfRange(f){
@@ -1503,57 +1412,8 @@ function series(){
   if(f.player==='all')return list.map(s=>({s,v:houseNet(s)}));
   return list.map(s=>{const e=pEntries(s).find(x=>x.pid===f.player);if(!e||pNet(e)===null)return null;const n=pNet(e);return {s,v:f.persp==='house'?-n:n}}).filter(Boolean);
 }
-function seriesOld(){
-  const list=inRange(closedSessions());
-  if(S.filter==='all')return list.map(s=>({s,v:houseNet(s)}));
-  return list.map(s=>{const e=(s.entries||[]).find(x=>x.pid===S.filter);if(!e||pNet(e)===null)return null;const n=pNet(e);return {s,v:S.persp==='house'?-n:n}}).filter(Boolean);
-}
-const G2=[['session','Net by session'],['flow','Buy-ins vs cash-outs'],['weekday','By night of the week'],['month','By month']];
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DAYN=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'];
 const nights=n=>n+' night'+(n===1?'':'s');
-function g2Data(pts){
-  const k=G2.some(x=>x[0]===S.g2)?S.g2:'session'; S.g2=k;
-  const hrs=s=>(s.endedAt-s.startedAt)/36e5, out={labels:[],values:[],titles:[],tips:[],h:180,note:'',foot:'',horizontal:false};
-  const agg=(keyOf)=>{const m=new Map();pts.forEach(x=>{const key=keyOf(x.s);const r=m.get(key)||{v:0,n:0,h:0};r.v+=x.v;r.n++;r.h+=hrs(x.s);m.set(key,r)});return m};
-  const best=(arr,name)=>{if(arr.length<2)return '';const b=arr.reduce((a,c)=>c.v>a.v?c:a);return b.v>0?`${name(b)} pay best`:''};
-  if(k==='session'){
-    out.labels=pts.map(x=>dfmt(x.s.startedAt));out.values=pts.map(x=>x.v);
-    out.titles=pts.map(x=>dfmt(x.s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'}));out.tips=pts.map(x=>money(x.v));
-  }else if(k==='player'){
-    const m={};inRange(closedSessions()).forEach(s=>(s.entries||[]).forEach(e=>{const n=pNet(e);if(n===null)return;const r=m[e.pid]||(m[e.pid]={name:pn(e),v:0,n:0});r.v-=n;r.n++}));
-    const rows=Object.values(m).sort((a,b)=>b.v-a.v);
-    out.horizontal=true;out.h=Math.max(120,rows.length*34+40);
-    out.labels=rows.map(r=>r.name);out.values=rows.map(r=>r.v);out.titles=rows.map(r=>r.name);out.tips=rows.map(r=>`${money(r.v)} to the house · ${nights(r.n)}`);
-    out.foot='Green: paid the house. Red: took money from the house.'+(S.filter!=='all'?' Shows everyone, not just the player picked above.':'');
-    if(rows.length&&rows[0].v>0)out.note=`Top: ${esc(rows[0].name)}`;
-  }else if(k==='game'){
-    const m=agg(s=>s.game||'Other'), rows=[...m].map(([g,r])=>({g,...r})).sort((a,b)=>b.v-a.v);
-    out.labels=rows.map(r=>r.g==="Ultimate Texas Hold'em"?'UTH':r.g);out.values=rows.map(r=>r.v);out.titles=rows.map(r=>r.g);
-    out.tips=rows.map(r=>`${money(r.v)} · ${nights(r.n)}${r.h?` · ${money(r.v/r.h)}/hr`:''}`);
-    if(rows.length>1&&rows[0].v>0)out.note=`${esc(out.labels[0])} pays best`;
-  }else if(k==='weekday'){
-    const m=agg(s=>new Date(s.startedAt).getDay()), rows=[0,1,2,3,4,5,6].map(d=>({d,...(m.get(d)||{v:0,n:0,h:0})}));
-    out.labels=DAYS;out.values=rows.map(r=>r.v);out.titles=rows.map(r=>DAYN[r.d]);out.tips=rows.map(r=>r.n?`${money(r.v)} · ${nights(r.n)} · ${money(r.v/r.n)} avg`:'No nights yet');
-    out.note=best(rows.filter(r=>r.n),r=>DAYN[r.d]);
-  }else if(k==='flow'){
-    out.flow=true;out.h=220;out.labels=pts.map(x=>dfmt(x.s.startedAt));
-    const pl=S.role==='play';
-    out.bi=pts.map(x=>pl?num(x.s.buyIn):(x.s.entries||[]).reduce((a,e)=>a+num(e.buyIn),0));out.co=pts.map(x=>pl?num(x.s.cashOut):(x.s.entries||[]).reduce((a,e)=>a+(pNet(e)===null?0:num(e.cashOut)),0));
-    out.values=out.bi;out.titles=pts.map(x=>dfmt(x.s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'}));
-    out.tips=pts.map((x,i)=>pl?`Bought in ${money(out.bi[i],false)} · cashed out ${money(out.co[i],false)} · net ${money(out.co[i]-out.bi[i])}`:`In ${money(out.bi[i],false)} · out ${money(out.co[i],false)} · net ${money(out.bi[i]-out.co[i])}`);
-    const tb=out.bi.reduce((a,b)=>a+b,0),tc=out.co.reduce((a,b)=>a+b,0);
-    if(S.gf.player==='all'&&tb)out.note=pl?`Cashed out ${Math.round(tc/tb*100)}% of buy-ins`:`Kept ${Math.round((1-tc/tb)*100)}% of buy-ins`;
-    if(S.gf.player!=='all')out.foot=pl?'Your own buy-ins and cash-outs at their games.':'Shows the whole table on nights this player played.';
-  }else{
-    const m=agg(s=>{const d=new Date(s.startedAt);return d.getFullYear()*100+d.getMonth()}), keys=[...m.keys()].sort((a,b)=>a-b);
-    const yrs=new Set(keys.map(x=>Math.floor(x/100))).size>1;
-    const lab=x=>new Date(Math.floor(x/100),x%100,1).toLocaleDateString(undefined,yrs?{month:'short',year:'2-digit'}:{month:'short'});
-    out.labels=keys.map(lab);out.values=keys.map(x=>m.get(x).v);out.titles=keys.map(x=>new Date(Math.floor(x/100),x%100,1).toLocaleDateString(undefined,{month:'long',year:'numeric'}));
-    out.tips=keys.map(x=>`${money(m.get(x).v)} · ${nights(m.get(x).n)}`);
-    if(keys.length){const avg=out.values.reduce((a,b)=>a+b,0)/keys.length;out.note=`Avg ${money(Math.round(avg))}/mo`}
-  }
-  return out;
-}
 /* iOS fills an empty date box with today the moment its picker opens: ignore that, keep only real picks, save when the picker closes */
 const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 function gfDateFocus(el){el._wasEmpty=!el.defaultValue;el._t=Date.now();el._picked=false}
@@ -1573,18 +1433,11 @@ function gfDateCommit(el){
   if(S.fd.from===E.B.a)S.fd.from='';if(S.fd.to===E.B.b)S.fd.to='';
   S.fd.range=(S.fd.from||S.fd.to)?'custom':'all';renderSheet();
 }
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='acct-email'){e.preventDefault();acctSend()}else if(e.target.id==='acct-code'){e.preventDefault();acctVerify()}else if(e.target.id==='acct-name'){e.preventDefault();acctSaveName()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if((e.target.id==='acct-name'||e.target.id==='pf-name')&&S.acct&&S.acct.step==='account'){e.preventDefault();acctSaveAll()}});
 document.addEventListener('focusin',e=>{const el=e.target;if(el.matches&&el.matches('[data-act=gf-from],[data-act=gf-to]'))gfDateFocus(el)});
 document.addEventListener('focusout',e=>{const el=e.target;if(el.matches&&el.matches('[data-act=gf-from],[data-act=gf-to]')){if(!el._picked&&el._wasEmpty)el.value='';gfDateCommit(el)}});
 
 /* ---- filter sheet top: clear all, live count, date slider, date boxes, quick ranges ---- */
-/* planets keep their place across redraws: start each orbit where the clock says it should be */
-/* planet clock: stops while Moving background is off, then carries on from the same spot */
-const orbClock={paused:0,at:null};
-function orbT(){return (orbClock.at!==null?orbClock.at:performance.now())-orbClock.paused}
-function orbSet(move){const n=performance.now();if(!move&&orbClock.at===null)orbClock.at=n;else if(move&&orbClock.at!==null){orbClock.paused+=n-orbClock.at;orbClock.at=null}}
-if(!S.skyMove)orbSet(false);
-const orbD=(dur,off)=>-(((orbT()/1000)+off)%dur).toFixed(3);
 const QRANGES=[['all','MAX'],['ytd','YTD'],['1y','1Y'],['6m','6M'],['3m','3M'],['1m','1M']];
 const isoDay=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const dayT=iso=>new Date(iso+'T12:00').getTime();
@@ -1813,13 +1666,6 @@ function drawCharts(){
   }
   const end=()=>{c1.setActiveElements([]);c1.update('none');scrub(null)};
   cv.addEventListener('touchend',end);cv.addEventListener('touchcancel',end);cv.addEventListener('mouseleave',end);
-  const g=g2Data(pts), c2=$('#c2'); if(!c2||!g.labels.length)return;
-  if(g.flow){charts.push(new Chart(c2,{type:'bar',data:{labels:g.labels,datasets:[{label:S.role==='play'?'Your buy-ins':'Buy-ins',data:g.bi,backgroundColor:V('--line2'),borderRadius:5,maxBarThickness:14},{label:S.role==='play'?'Your cash-outs':'Cash-outs',data:g.co,backgroundColor:V('--accent'),borderRadius:5,maxBarThickness:14}]},
-    options:{maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,boxHeight:10,useBorderRadius:true,borderRadius:3}},tooltip:{callbacks:{title:i=>g.titles[i[0].dataIndex],label:c=>' '+g.tips[c.dataIndex]}}},scales:{x:{grid:{display:false},border:noBorder},y:{grid,ticks:tick,border:noBorder}}}}));return}
-  const hz=g.horizontal, vAxis={grid,ticks:tick,border:noBorder}, cAxis={grid:{display:false},border:noBorder,ticks:hz?{color:V('--text'),font:{size:13,weight:'500'}}:{}};
-  charts.push(new Chart(c2,{type:'bar',data:{labels:g.labels,datasets:[{data:g.values,backgroundColor:g.values.map(v=>v>=0?V('--pos'):V('--neg')),borderRadius:6,maxBarThickness:hz?22:(S.g2==='session'?28:44)}]},
-    options:{indexAxis:hz?'y':'x',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>g.titles[i[0].dataIndex],label:c=>' '+g.tips[c.dataIndex]}}},
-      scales:hz?{x:vAxis,y:cAxis}:{x:cAxis,y:vAxis}}}));
 }
 function computeStats(list){
   const nets=list.map(houseNet), n=list.length;
@@ -1979,26 +1825,6 @@ document.addEventListener('focusout',ev=>{if(ev.target.id==='add-name')setTimeou
 document.addEventListener('mousedown',ev=>{const o=ev.target.closest('[data-pick]');if(o){ev.preventDefault();pick(+o.dataset.pick)}});
 document.addEventListener('mousemove',ev=>{const o=ev.target.closest('[data-pick]');if(o&&+o.dataset.pick!==S.dropIx){S.dropIx=+o.dataset.pick;document.querySelectorAll('#pl-drop .opt').forEach((x,i)=>x.classList.toggle('on',i===S.dropIx))}});
 
-function viewPlayers(){
-  const st=playerStats(), ps=Object.values(S.players).sort((a,b)=>a.name.localeCompare(b.name));
-  const conf=id=>S.confirm==='p-del:'+id?`<button class="btn danger sm" data-act="p-del" data-id="${id}">Tap to delete</button>`:`<button class="x" style="opacity:1" title="Delete" aria-label="Delete" data-act="ask" data-k="p-del:${id}">×</button>`;
-  return `<section class="card"><h2>Players</h2>
-    <div class="addgame"><input id="np-name" placeholder="New player name" autocomplete="off" aria-label="New player name"><button class="btn primary" data-act="p-add">Add player</button></div>
-    <div id="np-err" class="err"></div>
-    <p class="hint">Saved players show up in the dropdown when you add someone to a session. Anyone you type in during a session is saved here automatically.</p>
-  </section>
-  <section class="card" style="padding:10px">${ps.length?ps.map(p=>{const r=st[p.id];
-    if(S.renaming===p.id)return `<div class="plrow">${av(p.name)}<div class="addgame" style="flex:1;margin:0"><input id="rn-name" value="${esc(p.name)}" aria-label="Rename"><button class="btn primary" data-act="p-rename">Save</button><button class="btn ghost" data-act="p-cancel">Cancel</button></div></div><div id="rn-err" class="err" style="padding:0 10px 8px"></div>`;
-    return `<div class="plrow">${av(p.name)}<div class="m"><div>${esc(p.name)}</div><small>${r?.n?`${r.n} session${r.n>1?'s':''} · last ${dfmt(r.last)}`:r?.open?'in the live session':'no sessions yet'}</small></div>
-      ${r?.n?`<span class="tag ${cls(-r.net)}" title="House net from this player">${money(-r.net)}</span>`:''}
-      <button class="btn sm" data-act="p-edit" data-id="${p.id}">Rename</button>
-      ${r?.n||r?.open?'':conf(p.id)}</div>`}).join(''):`<div class="empty">No players saved yet.</div>`}</section>
-  <section class="card"><h3>Backup</h3>
-    <p class="hint" style="margin:0 0 14px">${S.mode==='local'?'Your data is saved in this browser on this device only. Export a backup now and then, and use Import to move your data to another phone or computer.':'Download a copy of everything. A backup file can be imported into any copy of this app.'}</p>
-    <div class="row"><button class="btn primary" data-act="bk-json">Export backup</button><button class="btn" data-act="bk-csv">Export CSV</button>
-    <label class="btn" style="flex-direction:row;color:var(--text);font-size:14px;font-weight:500">Import backup<input type="file" id="bk-file" accept=".json,application/json" hidden></label></div>
-    <div id="bk-msg" class="hint">${esc(S.bkMsg||'')}</div></section>`;
-}
 function viewHistory(){
   if(S.editing&&S.sessions[S.editing]&&S.sessions[S.editing].status==='closed')return editor(S.sessions[S.editing],'edit');
   S.editing=null;
@@ -2038,13 +1864,12 @@ document.addEventListener('click',ev=>{
   if(!b||b.disabled)return;
   const act=b.dataset.act, s=curSession(b), i=+b.dataset.i;
   if(act!=='pick-game'&&S.delGame){S.delGame=null}
-  if(act!=='ask'&&act!=='discard'&&act!=='del'&&act!=='p-del'&&act!=='acct-out')S.confirm=null;
-  if(!['exp-menu','exp-pick','sky-move','acct-sync','acct-out'].includes(act))S.expMenu=false;
+  if(act!=='ask'&&act!=='discard'&&act!=='del'&&act!=='p-del')S.confirm=null;
+  if(!['exp-menu','exp-pick','sky-move','acct-sync'].includes(act))S.expMenu=false;
   if(/^g-/.test(act)){gateHandle(act,b);return}
   switch(act){
     case 'exp-menu':S.expMenu=!S.expMenu;S.expPick=false;break;
     case 'exp-pick':S.expPick=!S.expPick;renderHeader();return;
-    case 'role-flip':{setRole(S.role==='play'?'host':'play');S.bd=null;S.editing=null;S.anim=true;S.flip=true;const st=S.role==='play'?'Playing':'Hosting';S.toast=st;clearTimeout(S.toastT);S.toastT=setTimeout(()=>{S.toast=null;const t=$('#rtoast');if(t)t.remove()},1400);break}
     case 'role-menu':S.roleMenu=!S.roleMenu;break;
     case 'bd-open':S.bd=b.dataset.k;S.bdYears=null;S.anim=true;window.scrollTo(0,0);break;
     case 'bd-back':S.bd=null;S.anim=true;window.scrollTo(0,0);break;
@@ -2067,15 +1892,8 @@ document.addEventListener('click',ev=>{
     case 'ac-del':S.acct.del=true;S.acct.err='';renderAcct();return;
     case 'ac-del-cancel':S.acct.del=false;renderAcct();return;
     case 'ac-del-go':acctDelete();return;
-    case 'acct-open':S.expMenu=false;S.acct={step:'email',email:'',anim:true};renderHeader();renderAcct();return;
     case 'acct-close':S.acct=null;renderAcct();return;
-    case 'acct-back':S.acct.step='email';S.acct.err='';S.acct.code='';renderAcct();return;
-    case 'acct-send':acctSend();return;
-    case 'acct-name':S.expMenu=false;S.acct={step:'name',edit:true,name:cloud.username,anim:true};renderHeader();renderAcct();return;
-    case 'acct-save-name':acctSaveName();return;
-    case 'acct-verify':acctVerify();return;
     case 'acct-sync':if(S.acct&&S.acct.step==='account'){cloud.sync().then(()=>renderAcct());renderAcct();return}S.expMenu=true;cloud.sync();break;
-    case 'acct-out':if(S.confirm!=='acct-out'){S.confirm='acct-out';S.expMenu=true;break}S.confirm=null;cloud.signOut();S.expMenu=false;S.bkMsg='Signed out. Your sessions are still on this phone.';break;
     case 'sky-move':S.skyMove=!S.skyMove;orbSet(S.skyMove);try{localStorage.setItem('lonestar.sky',S.skyMove?'1':'0')}catch(e){}S.expMenu=true;break;
     case 'meta-open':S.metaOpen=true;break;
     case 'meta-close':S.metaOpen=false;break;
@@ -2085,11 +1903,9 @@ document.addEventListener('click',ev=>{
     case 'gf-cancel':S.fd=null;renderSheet();return;
     case 'gf-apply':S.fd.persp='house';S[S.ft||'gf']=S.fd;S.fd=null;break;
     case 'gf-dreset':S.fd=GF0();renderSheet();return;
-    case 'gf-dclear':S.fd[b.dataset.k]='';S.fd.range=(S.fd.from||S.fd.to)?'custom':'all';renderSheet();return;
     case 'gf-reset':S.gf=GF0();break;
     case 'gf-range':S.fd.range=b.dataset.v;S.fd.from='';S.fd.to='';renderSheet();return;
     case 'gf-player':S.fd.player=b.dataset.v;if(b.dataset.v==='all')S.fd.persp='house';renderSheet();return;
-    case 'gf-persp':S.fd.persp=b.dataset.v;renderSheet();return;
     case 'gf-game':case 'gf-loc':case 'gf-day':case 'gf-size':case 'gf-role':{
       const key={'gf-game':'games','gf-loc':'locs','gf-day':'days','gf-size':'sizes','gf-role':'roles'}[act], v=(act==='gf-day'||act==='gf-size')?+b.dataset.v:b.dataset.v, arr=S.fd[key]||[];
       S.fd[key]=arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];renderSheet();return}
@@ -2145,11 +1961,6 @@ document.addEventListener('click',ev=>{
       if(!p){p={id:uid(),name,createdAt:Date.now()};S.players[p.id]=p;save('players',p,0)}
       s.entries=[...(s.entries||[]),{pid:p.id,name:p.name,buyIn:amt,cashOut:null}];s.lastBuyIn=amt;
       save('sessions',s,0);render();S.dropHold=true;setTimeout(()=>{const n=$('#add-name');n&&n.focus()},0);return}
-    case 'p-add':{
-      const inp=$('#np-name'),name=(inp?.value||'').replace(/\s+/g,' ').trim(),err=$('#np-err');
-      if(!name){err.textContent='Enter a name.';return}
-      if(Object.values(S.players).some(x=>x.name.toLowerCase()===name.toLowerCase())){err.textContent=name+' is already saved.';return}
-      const p={id:uid(),name,createdAt:Date.now()};S.players[p.id]=p;save('players',p,0);render();setTimeout(()=>$('#np-name')?.focus(),0);return}
     case 'p-edit':S.renaming=b.dataset.id;S.rnDraft=null;render();setTimeout(()=>{const x=$('#rn-name');if(x){x.focus();x.select()}},0);return;
     case 'p-rename':{
       const p=S.players[S.renaming],name=($('#rn-name')?.value||'').replace(/\s+/g,' ').trim(),err=$('#rn-err');
@@ -2178,7 +1989,9 @@ document.addEventListener('click',ev=>{
     case 'end-start':S.ending=true;break;
     case 'end-cancel':S.ending=false;break;
     case 'end':{
-      const t=fromLocalInput($('#f-end').value)||Date.now();
+      let t=fromLocalInput($('#f-end').value)||Date.now();
+      /* the box only shows minutes, so a session shorter than a minute can read as ending before it started: end it now instead */
+      if(t<=s.startedAt&&Math.floor(t/6e4)===Math.floor(s.startedAt/6e4))t=Math.max(Date.now(),s.startedAt+1000);
       if(t<=s.startedAt){S.msg='End time has to be after the start time.';break}
       s.status='closed';s.endedAt=t;save('sessions',s,0);S.ending=false;if((S.role==='play')!==isPlay(s))setRole(isPlay(s)?'play':'host');location.hash='#stats';afterSessionSaved();break}
     case 'ask':if(S.renaming&&$('#rn-name'))S.rnDraft=$('#rn-name').value;S.confirm=b.dataset.k;break;
@@ -2194,9 +2007,7 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('change',ev=>{
   const el=ev.target;
-  if(el.dataset.act==='filter'){S.filter=el.value;render();return}
   if((el.dataset.act==='gf-from'||el.dataset.act==='gf-to')&&S.fd){gfDateChange(el);return}
-  if(el.dataset.act==='g2'){S.g2=el.value;try{localStorage.setItem('lonestar.g2',el.value)}catch(e){}render();return}
   if(el.id==='pf-file'&&el.files&&el.files[0]){const ctx=el.dataset.ctx,f=el.files[0];
     photoToData(f).then(d=>{const t=ctx==='gate'?S.gate?.p:S.acct?.p;if(!t)return;t.display_name=$('#pf-name')?.value??t.display_name;t.avatar=d;
       if(ctx==='gate')renderGate();else{S.acct.name=$('#acct-name')?.value??S.acct.name;S.acct.pick=false;S.acct.dirty=true;S.acct.saved=false;renderAcct()}})
@@ -2224,7 +2035,7 @@ document.addEventListener('input',ev=>{
   const el=ev.target;
   if(el.id==='add-name'||el.id==='add-amt'){const e=$('#add-err');if(e)e.textContent='';if(el.id==='add-name'){S.dropIx=0;openDrop()}return}
   if(el.id==='h-q'){S.hq=el.value;const l=$('#hist-list');if(l)l.innerHTML=histList();return}
-  if(el.id==='np-name'||el.id==='rn-name'){const e=$(el.id==='np-name'?'#np-err':'#rn-err');if(e)e.textContent='';return}
+  if(el.id==='rn-name'){const e=$('#rn-err');if(e)e.textContent='';return}
   if(el.dataset.pf){
     const s=curSession(el); if(!s)return;
     if(el.dataset.pf==='cashOut')s.cashOut=el.value.trim()===''?null:amt(el.value); else s.buyIn=amt(el.value);
@@ -2239,13 +2050,12 @@ document.addEventListener('input',ev=>{
 });
 document.addEventListener('keydown',ev=>{
   if(ev.target.id==='add-name'&&dropKey(ev))return;
-  if(ev.key==='Enter'&&ev.target.id==='np-name'){ev.preventDefault();$('[data-act=p-add]')?.click();return}
   if(ev.target.id==='rn-name'){if(ev.key==='Enter'){ev.preventDefault();$('[data-act=p-rename]')?.click()}else if(ev.key==='Escape'){$('[data-act=p-cancel]')?.click()}return}
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-28u';
+const BUILD='2026-12-29a';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
