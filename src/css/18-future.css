@@ -48,3 +48,4 @@ input:focus,select:focus{box-shadow:0 0 0 3px rgba(var(--acc-rgb),.15),0 0 18px 
 .sum.three div{padding:12px 10px}
 .sum.three small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8.5px;letter-spacing:.02em}
 input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:0}
+@media (max-width:360px){.kpi small,.fr span{white-space:normal}}
