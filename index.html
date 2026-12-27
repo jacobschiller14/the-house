@@ -187,6 +187,18 @@ button.pf-pic{background:none;border:0;padding:0;border-radius:50%}
 .ac-sheet{max-height:88vh!important}
 .gf-go.saved,.gf-go.saved:disabled{background:var(--posbg);color:var(--pos);opacity:1;box-shadow:inset 0 0 0 1px rgba(111,207,151,.35)}
 .ac-sheet .pf-lab input{background:var(--bg);border:1px solid var(--line2)} .ac-sheet .pf-lab input:focus{border-color:var(--accent)}
+.pwbox{position:relative;display:block}
+.pwbox input{width:100%;padding-right:64px!important}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--accent);font:inherit;font-size:13px;font-weight:600;padding:8px 10px;cursor:pointer}
+.g-form{display:flex;flex-direction:column}
+.g-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;margin:18px 0 12px}
+.g-or::before,.g-or::after{content:'';flex:1;height:1px;background:var(--line2)}
+.g-new{min-height:48px}
+.g-backx{align-self:flex-start;background:none;border:0;color:var(--muted);font:inherit;font-size:15px;padding:6px 0;margin:0 0 14px;cursor:pointer}
+.ac-pwbtn{margin-top:14px}
+.ac-pwbtn.ok{color:var(--pos)}
+.ac-pw{margin-top:6px}
+.ac-pwrow{display:flex;gap:10px;margin-top:10px}.ac-pwrow .btn{flex:1;justify-content:center;min-height:44px}
 .ac-sync{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 12px;padding:12px 14px;border-radius:12px;background:var(--panel2);font-size:13px;color:var(--muted)}
 .ac-sync .neg{color:var(--neg)}
 .btn.wide{width:100%;justify-content:center;min-height:46px}
@@ -783,7 +795,7 @@ const cloud=(()=>{
   async function api(path,opt={}){
     const r=await fetch(CLOUD_CFG.url.replace(/\/$/,'')+path,{...opt,headers:H(opt.headers||{})});
     const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
-    if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status));e.status=r.status;throw e}
+    if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status));e.status=r.status;e.code=(j&&(j.error_code||(typeof j.code==='string'?j.code:'')))||'';throw e}
     return j;
   }
   const jwtSub=t=>{try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||''}catch(e){return ''}};
@@ -845,8 +857,17 @@ const cloud=(()=>{
   }
   async function syncNow(){clearTimeout(timer);for(let i=0;i<40&&busy;i++)await new Promise(r=>setTimeout(r,250));await sync();return st.state==='idle'}
   async function sendCode(email){await api('/auth/v1/otp',{method:'POST',body:JSON.stringify({email,create_user:true})})}
-  async function verify(email,token){
-    const a=await api('/auth/v1/verify',{method:'POST',body:JSON.stringify({type:'email',email,token})});
+  function begin(a,email){setAuth({...a,user:a.user||{email}});st.state='idle';st.err='';try{localStorage.removeItem(PK)}catch(e){}return auth.uid}
+  async function signIn(email,password){const a=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});return begin(a,email)}
+  /* returns 'code' when a confirmation code was emailed, 'in' if signed straight in, 'exists' if the email already has an account */
+  async function signUp(email,password){const a=await api('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password})});
+    if(a&&a.access_token){begin(a,email);return 'in'}
+    const u=(a&&a.user)||a;if(u&&Array.isArray(u.identities)&&!u.identities.length)return 'exists';return 'code'}
+  async function resendSignup(email){await api('/auth/v1/resend',{method:'POST',body:JSON.stringify({type:'signup',email})})}
+  async function recover(email){await api('/auth/v1/recover',{method:'POST',body:JSON.stringify({email})})}
+  async function setPassword(password){await fresh();await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password})})}
+  async function verify(email,token,type='email'){
+    const a=await api('/auth/v1/verify',{method:'POST',body:JSON.stringify({type,email,token})});
     setAuth({...a,user:a.user||{email}});st.state='idle';st.err='';
     try{localStorage.removeItem(PK)}catch(e){}
     return auth.uid;
@@ -876,7 +897,7 @@ const cloud=(()=>{
     setInterval(()=>{if(!document.hidden&&auth)sync()},60000);
   }
   if(auth&&!auth.uid){auth.uid=jwtSub(auth.access_token);wr(AK,auth)}
-  return {on,mark,markAll,sync,syncNow,soon,sendCode,verify,signOut,setUsername,getProfile,saveProfile,deleteAccount,forget,get profile(){return profile},get uid(){return auth?.uid||''},get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
+  return {on,mark,markAll,sync,syncNow,soon,sendCode,verify,signIn,signUp,resendSignup,recover,setPassword,signOut,setUsername,getProfile,saveProfile,deleteAccount,forget,get profile(){return profile},get uid(){return auth?.uid||''},get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
 })();
 function persistLocal(){
   try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,players:S.players,sessions:S.sessions,games:S.games||null}));S.localOK=true}
@@ -1034,6 +1055,8 @@ function profileForm(p,ctx){
     ${p.avatar?`<button class="tlink" data-act="pf-nophoto" data-ctx="${ctx}">Remove photo</button>`:''}</div>
     <label class="pf-lab">Your name<input id="pf-name" maxlength="40" autocomplete="name" placeholder="Jacob" value="${esc(p.display_name||'')}"></label>`;
 }
+function pwField(id,auto,label,val){return `<label class="pf-lab">${label}<span class="pwbox"><input id="${id}" name="password" type="password" autocomplete="${auto}" autocapitalize="none" spellcheck="false" minlength="${auto==='new-password'?8:1}" value="${esc(val||'')}"><button type="button" class="pw-eye" data-act="pw-eye" aria-label="Show password">Show</button></span></label>`}
+const pwMsg=e=>e.code==='weak_password'?'Use at least 8 characters for your password.':e.code==='same_password'?'That’s already your password. Pick a different one.':navigator.onLine===false?'You’re offline. Connect to the internet and try again.':e.message;
 function renderGate(){
   let root=$('#gate-root');
   if(!root){root=document.createElement('div');root.id='gate-root';document.body.appendChild(root)}
@@ -1043,16 +1066,24 @@ function renderGate(){
   document.body.classList.add('gated');
   const logo=`<svg class="g-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 7"/><path d="M50 30.5L55.2 44.6L70.2 45L58.3 54.2L62.6 68.6L50 60.1L37.4 68.6L41.7 54.2L29.8 45L44.8 44.6Z" fill="var(--accent)"/></svg>`;
   let body='';
+  const em=(auto)=>`<label class="pf-lab">Email<input id="g-email" name="email" type="email" inputmode="email" autocomplete="${auto||'username'}" autocapitalize="none" spellcheck="false" placeholder="you@email.com" value="${esc(g.email||'')}"></label>`;
+  const err=`<div class="err" id="g-err" role="alert">${esc(g.err||'')}</div>`;
+  const go=(act,label,busy)=>`<button type="submit" class="gf-go" data-act="${act}" ${g.busy?'disabled':''}>${g.busy?busy:label}</button>`;
   if(g.step==='welcome')body=`${logo}<h1>Lonestar</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
-    <label class="pf-lab">Email<input id="g-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="you@email.com" value="${esc(g.email||'')}"></label>
-    <div class="err" id="g-err">${esc(g.err||'')}</div>
-    <button class="gf-go" data-act="g-send" ${g.busy?'disabled':''}>${g.busy?'Sending…':'Continue'}</button>
-    <p class="g-fine">We’ll email you a 6-digit code. No passwords. New here? This creates your account.</p>`;
-  else if(g.step==='code')body=`<h2>Check your email</h2><p class="g-tag">Enter the 6-digit code we sent to <b>${esc(g.email)}</b>. Check spam if it isn’t there in a minute.</p>
-    <input id="g-code" class="acct-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" aria-label="6-digit code" value="${esc(g.code||'')}">
-    <div class="err" id="g-err">${esc(g.err||'')}</div>
-    <button class="gf-go" data-act="g-verify" ${g.busy?'disabled':''}>${g.busy?'Checking…':'Sign in'}</button>
-    <button class="tlink g-alt" data-act="g-back">Use a different email</button>`;
+    <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','current-password','Password',g.pwKeep)}${err}${go('g-signin','Sign in','Signing in…')}</form>
+    <button class="tlink g-alt" data-act="g-forgot">Forgot password?</button>
+    <div class="g-or"><span>New to Lonestar?</span></div>
+    <button class="btn wide g-new" data-act="g-to-signup">Create an account</button>
+    <p class="g-fine" style="text-align:center">Made your account before passwords? Tap Forgot password to set one.</p>`;
+  else if(g.step==='signup')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Create your account</h2><p class="g-tag">We’ll email you a 6-digit code to confirm it’s you.</p>
+    <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','new-password','Password (8+ characters)',g.pwKeep)}${err}${go('g-signup','Create account','Creating…')}</form>`;
+  else if(g.step==='forgot')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Reset your password</h2><p class="g-tag">Enter your email and we’ll send you a 6-digit code.</p>
+    <form class="g-form" autocomplete="on">${em()}${err}${go('g-recover','Send code','Sending…')}</form>`;
+  else if(g.step==='code')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Check your email</h2><p class="g-tag">Enter the 6-digit code we sent to <b>${esc(g.email)}</b>. Check spam if it isn’t there in a minute.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
+    <form class="g-form"><input id="g-code" class="acct-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" aria-label="6-digit code" value="${esc(g.code||'')}">${err}${go('g-verify',g.mode==='recovery'?'Continue':'Confirm account','Checking…')}</form>
+    <button class="tlink g-alt" data-act="g-resend" ${g.busy?'disabled':''}>Send a new code</button>`;
+  else if(g.step==='newpw')body=`<h2>Choose a new password</h2><p class="g-tag">At least 8 characters. You’ll use it with <b>${esc(g.email)}</b> to sign in.</p>
+    <form class="g-form" autocomplete="on"><input type="email" name="email" autocomplete="username" value="${esc(g.email||'')}" hidden>${pwField('g-pw','new-password','New password',g.pwKeep)}${err}${go('g-newpw','Save password','Saving…')}</form>`;
   else if(g.step==='import'){const n=localCount();body=`<h2>Sessions on this phone</h2><p class="g-tag">This phone already has <b>${n} session${n===1?'':'s'}</b> that aren’t in your account. What should we do with them?</p>
     <button class="gf-go" data-act="g-keep" ${g.busy?'disabled':''}>${g.busy?'Adding…':`Add them to my account`}</button>
     <button class="btn g-fresh ${g.confirm?'danger':''}" data-act="g-fresh" ${g.busy?'disabled':''}>${g.confirm?'Tap again: remove them from this phone':'Start fresh'}</button>
@@ -1061,7 +1092,7 @@ function renderGate(){
     ${profileForm(g.p,'gate')}<div class="err" id="g-err">${esc(g.err||'')}</div>
     <button class="gf-go" data-act="g-profile" ${g.busy?'disabled':''}>${g.busy?'Saving…':'Start using Lonestar'}</button>`;
   root.innerHTML=`<div class="gate" role="dialog" aria-modal="true" aria-label="Sign in to Lonestar"><div class="g-in">${body}</div></div>`;
-  const f=root.querySelector('#g-code')||(g.step==='welcome'&&!g.email?root.querySelector('#g-email'):null);if(f&&!g.busy)setTimeout(()=>f.focus(),80);
+  const f=root.querySelector('#g-code')||(g.step==='newpw'?root.querySelector('#g-pw'):null)||(['signup','forgot'].includes(g.step)&&!g.email?root.querySelector('#g-email'):null);if(f&&!g.busy)setTimeout(()=>f.focus(),80);
 }
 function goHome(){S.bd=null;S.editing=null;S.past=false;S.roleMenu=false;S.expMenu=false;S.acct=null;
   if((location.hash||'#session')!=='#session'){try{history.replaceState(null,'','#session')}catch(e){location.hash='#session'}}window.scrollTo(0,0)}
@@ -1082,17 +1113,36 @@ async function gateFinish(){
 }
 async function gateHandle(act,b){
   const g=S.gate;if(!g)return;
-  if(act==='g-send'){const email=($('#g-email')?.value||'').trim();g.email=email;
-    if(!/^\S+@\S+\.\S+$/.test(email)){g.err='Enter a valid email.';renderGate();return}
-    g.busy=true;g.err='';renderGate();
-    try{await cloud.sendCode(email);g.step='code';g.code=''}catch(e){g.err=navigator.onLine===false?'You’re offline. Connect to the internet to sign in.':'Couldn’t send the code: '+e.message}
-    g.busy=false;renderGate();return}
-  if(act==='g-back'){g.step='welcome';g.err='';renderGate();return}
+  const rv=()=>{g.email=(($('#g-email')?.value)??g.email??'').trim();g.pwKeep=$('#g-pw')?.value??g.pwKeep};
+  const off=()=>navigator.onLine===false?'You’re offline. Connect to the internet and try again.':null;
+  const okEmail=()=>{if(/^\S+@\S+\.\S+$/.test(g.email||''))return true;g.err='Enter a valid email.';renderGate();return false};
+  const step=(st,extra)=>{Object.assign(g,{step:st,err:'',busy:false,confirm:false,note:'',pwKeep:''},extra||{});renderGate()};
+  const run=async(fn)=>{g.busy=true;g.err='';renderGate();try{await fn()}catch(e){g.busy=false;g.err=off()||g.fail(e);renderGate()}};
+  if(act==='g-to-signup'){rv();step('signup',{pwKeep:g.pwKeep});return}
+  if(act==='g-forgot'){rv();step('forgot');return}
+  if(act==='g-back'){rv();step(g.step==='code'?(g.mode==='recovery'?'forgot':'signup'):'welcome');return}
+  if(act==='g-signin'){rv();if(!okEmail())return;if(!g.pwKeep){g.err='Enter your password.';renderGate();return}
+    g.fail=e=>e.code==='invalid_credentials'||/invalid login/i.test(e.message)?'Wrong email or password. Tap Forgot password if you need a new one.':'Couldn’t sign in: '+e.message;
+    await run(async()=>{try{await cloud.signIn(g.email,g.pwKeep)}catch(e){
+        if(e.code==='email_not_confirmed'||/not confirmed/i.test(e.message)){await cloud.resendSignup(g.email).catch(()=>{});step('code',{mode:'signup',code:'',note:'Your account isn’t confirmed yet. We sent you a new code.'});return}
+        g.pwKeep='';throw e}
+      g.pwKeep='';await gateAfterSignIn()});return}
+  if(act==='g-signup'){rv();if(!okEmail())return;if((g.pwKeep||'').length<8){g.err='Use at least 8 characters for your password.';renderGate();return}
+    g.fail=e=>e.code==='weak_password'?'Use at least 8 characters for your password.':/rate|too many/i.test(e.message)?'Too many tries. Wait a few minutes and try again.':'Couldn’t create your account: '+e.message;
+    await run(async()=>{const r=await cloud.signUp(g.email,g.pwKeep);
+      if(r==='exists'){g.busy=false;g.err='There’s already an account with this email. Go back to sign in, or reset your password.';renderGate();return}
+      g.pwKeep='';if(r==='in'){await gateAfterSignIn();return}step('code',{mode:'signup',code:''})});return}
+  if(act==='g-recover'){rv();if(!okEmail())return;g.fail=e=>/rate|too many|seconds/i.test(e.message)?'Please wait a minute before asking for another code.':'Couldn’t send the code: '+e.message;
+    await run(async()=>{await cloud.recover(g.email);step('code',{mode:'recovery',code:''})});return}
+  if(act==='g-resend'){g.fail=e=>/rate|too many|seconds/i.test(e.message)?'Please wait a minute before asking for another code.':'Couldn’t send a code: '+e.message;
+    await run(async()=>{if(g.mode==='recovery')await cloud.recover(g.email);else await cloud.resendSignup(g.email);g.busy=false;g.code='';g.note='We sent a new code.';renderGate()});return}
   if(act==='g-verify'){const code=($('#g-code')?.value||'').replace(/\D/g,'');g.code=code;
     if(code.length<6){g.err='Enter the 6-digit code from the email.';renderGate();return}
-    g.busy=true;g.err='';renderGate();
-    try{await cloud.verify(g.email,code)}catch(e){g.busy=false;g.err=/expired|invalid/i.test(e.message)?'That code didn’t work or has expired. Check it, or go back and send a new one.':'Couldn’t sign in: '+e.message;renderGate();return}
-    await gateAfterSignIn();return}
+    g.fail=e=>/expired|invalid/i.test(e.message)?'That code didn’t work or has expired. Check it, or tap Send a new code.':'Couldn’t check the code: '+e.message;
+    await run(async()=>{await cloud.verify(g.email,code,g.mode==='recovery'?'recovery':'signup');
+      if(g.mode==='recovery'){step('newpw');return}await gateAfterSignIn()});return}
+  if(act==='g-newpw'){rv();if((g.pwKeep||'').length<8){g.err='Use at least 8 characters for your password.';renderGate();return}
+    g.fail=pwMsg;await run(async()=>{await cloud.setPassword(g.pwKeep);g.pwKeep='';g.mode='';await gateAfterSignIn()});return}
   if(act==='g-keep'){g.busy=true;renderGate();cloud.markAll();await gateFinish();return}
   if(act==='g-fresh'){if(!g.confirm){g.confirm=true;renderGate();return}wipeLocal();await gateFinish();return}
   if(act==='g-profile'){const name=($('#pf-name')?.value||'').trim().replace(/\s+/g,' ');g.p.display_name=name;
@@ -1121,6 +1171,9 @@ function renderAcct(){
       :`${profileForm(p,'acct')}
         <label class="pf-lab">Username<div class="acct-at"><span>@</span><input id="acct-name" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="optional" aria-label="Username" value="${esc(a.name??cloud.username??'')}"></div></label>
         <label class="pf-lab">Email<input value="${esc(cloud.email)}" disabled aria-label="Email"></label>
+        ${a.pwOpen?`<form class="ac-pw g-form" autocomplete="on"><input type="email" name="email" autocomplete="username" value="${esc(cloud.email)}" hidden>${pwField('ac-pw','new-password','New password (8+ characters)','')}<div class="err" role="alert">${esc(a.pwErr||'')}</div>
+          <div class="ac-pwrow"><button type="button" class="btn" data-act="ac-pw-cancel">Cancel</button><button type="submit" class="btn primary" data-act="ac-pw-save" ${a.pwBusy?'disabled':''}>${a.pwBusy?'Saving…':'Save password'}</button></div></form>`
+          :`<button class="btn wide ac-pwbtn ${a.pwDone?'ok':''}" data-act="ac-pw-open">${a.pwDone?'Password changed ✓':'Change password'}</button>`}
         <div class="err" id="acct-err">${esc(a.err||'')}</div>
         <button class="gf-go ${a.saved?'saved':''}" data-act="ac-save" ${a.busy||a.saved?'disabled':''}>${a.busy?'Saving…':a.saved?'Changes Saved!':'Save changes'}</button>
         <div class="ac-sync"><span class="${s.state==='error'?'neg':''}">${s.state==='syncing'?'Syncing…':s.state==='error'?esc(s.err):`Synced ${ago(s.last)}`}</span><button class="btn sm" data-act="acct-sync">Sync now</button></div>
@@ -1199,6 +1252,13 @@ function afterSessionSaved(){
   if(cloud.signedIn){S.bkMsg='Session saved. Syncing…';setTimeout(async()=>{const ok=await cloud.syncNow();S.bkMsg=ok?'Session saved and synced to your account.':'Session saved on this phone. It’ll sync when you’re back online.';softRender()},80);return}
   let last=0;try{last=+localStorage.getItem('lonestar.nudge')||0}catch(e){}
   if(Date.now()-last>864e5){S.bkMsg='Session saved on this phone. Sign in from the ⋯ menu to back it up online.';try{localStorage.setItem('lonestar.nudge',Date.now())}catch(e){}}
+}
+async function acctSavePw(){
+  const a=S.acct,pw=$('#ac-pw')?.value||'';a.p.display_name=$('#pf-name')?.value??a.p.display_name;a.name=$('#acct-name')?.value??a.name;
+  if(pw.length<8){a.pwErr='Use at least 8 characters for your password.';renderAcct();return}
+  a.pwBusy=true;a.pwErr='';renderAcct();
+  try{await cloud.setPassword(pw);a.pwBusy=false;a.pwOpen=false;a.pwDone=true;renderAcct()}
+  catch(e){a.pwBusy=false;a.pwErr=pwMsg(e);renderAcct()}
 }
 async function acctDelete(){
   const a=S.acct;a.busy=true;a.err='';renderAcct();
@@ -1998,6 +2058,10 @@ document.addEventListener('click',ev=>{
     case 'pf-color':{const t=b.dataset.ctx==='gate'?S.gate.p:S.acct.p;t.color=b.dataset.c;t.avatar=null;if(b.dataset.ctx==='gate'){t.display_name=$('#pf-name')?.value??t.display_name;renderGate()}else{S.acct.dirty=true;S.acct.saved=false;t.display_name=$('#pf-name')?.value??t.display_name;S.acct.name=$('#acct-name')?.value??S.acct.name;renderAcct()}return}
     case 'pf-nophoto':{const t=b.dataset.ctx==='gate'?S.gate.p:S.acct.p;t.avatar=null;if(b.dataset.ctx==='gate')renderGate();else{S.acct.dirty=true;S.acct.saved=false;renderAcct()}return}
     case 'ac-save':acctSaveAll();return;
+    case 'pw-eye':{const i=b.parentElement.querySelector('input');const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show';b.setAttribute('aria-label',show?'Hide password':'Show password');return}
+    case 'ac-pw-open':{const a=S.acct;a.p.display_name=$('#pf-name')?.value??a.p.display_name;a.name=$('#acct-name')?.value??a.name;a.pwOpen=true;a.pwErr='';a.pwDone=false;renderAcct();setTimeout(()=>$('#ac-pw')?.focus(),60);return}
+    case 'ac-pw-cancel':{const a=S.acct;a.p.display_name=$('#pf-name')?.value??a.p.display_name;a.name=$('#acct-name')?.value??a.name;a.pwOpen=false;renderAcct();return}
+    case 'ac-pw-save':acctSavePw();return;
     case 'ac-out':{const a=S.acct;if(!a.out){a.out=true;renderAcct();cloud.syncNow().then(()=>{if(S.acct===a)renderAcct()});return}
       cloud.signOut();wipeLocal();S.acct=null;renderAcct();S.gate={step:'welcome'};S.bkMsg=null;renderGate();render();return}
     case 'ac-del':S.acct.del=true;S.acct.err='';renderAcct();return;
@@ -2153,6 +2217,7 @@ document.addEventListener('change',ev=>{
     save('sessions',s);tick();
   }
 });
+document.addEventListener('submit',ev=>{if(ev.target.closest('.g-form'))ev.preventDefault()});
 document.addEventListener('input',ev=>{
   if((ev.target.id==='pf-name'||ev.target.id==='acct-name')&&S.acct&&S.acct.step==='account'){const a=S.acct;a.dirty=true;a.err='';
     if(a.saved){a.saved=false;const bt=document.querySelector('[data-act=ac-save]');if(bt){bt.disabled=false;bt.classList.remove('saved');bt.textContent='Save changes'}}return}
@@ -2180,7 +2245,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-28s';
+const BUILD='2026-12-28t';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
