@@ -19,7 +19,7 @@
 .kpi b{display:block;font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:-.03em;margin:8px 0 2px}
 .kpi span{font-size:12px;color:var(--muted)}
 .kpi.hero{grid-column:1/-1;padding:22px 22px 14px;position:relative;overflow:hidden}
-.kpi.hero b{font-size:56px;font-weight:300;letter-spacing:-.045em;margin:6px 0 4px}
+.kpi.hero b{font-size:56px;font-weight:600;letter-spacing:-.03em;text-shadow:0 0 26px rgba(56,245,166,.25);margin:6px 0 4px}
 .spark{display:block;width:100%;height:64px;margin-top:10px}
 .cs{position:relative;margin-top:14px}
 .cs svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}

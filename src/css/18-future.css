@@ -8,20 +8,21 @@ body{background:radial-gradient(1100px 700px at 90% -10%,rgba(var(--acc2-rgb),.1
   linear-gradient(var(--acc2),var(--acc2)) right bottom/16px 1.5px no-repeat,linear-gradient(var(--acc2),var(--acc2)) right bottom/1.5px 16px no-repeat}
 
 /* type: Orbitron headings and readouts, small caps labels */
-.card h2{font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.eyebrow,.sum small,.pf .lab{text-transform:uppercase;letter-spacing:.14em;font-size:10.5px}
-.sum b,.pnet,.timer,.sum div{background:rgba(6,11,26,.82)}
+.card h2{font-family:var(--title);font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.eyebrow,.sum small,.pf .lab{font-family:var(--title);text-transform:uppercase;letter-spacing:.14em;font-size:10.5px}
+.sum b,.pnet{letter-spacing:.01em}
+.sum div{background:rgba(6,11,26,.82)}
 
 /* header: wordmark and glowing rule */
 header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--acc-rgb),.5),rgba(var(--acc2-rgb),.5),transparent);opacity:0;transition:opacity .2s}
 body.scrolled header::after{opacity:1}
-.brand .bname{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.22em;font-size:14px;background:linear-gradient(90deg,#e9fbff,var(--accent) 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .bname{font-family:var(--title);font-weight:700;text-transform:uppercase;letter-spacing:.22em;font-size:14px;background:linear-gradient(90deg,#e9fbff,var(--accent) 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
 header .hbtn{background:rgba(10,17,36,.7);border-color:rgba(var(--acc-rgb),.22)}
 header .hmenu{background:linear-gradient(180deg,#101a3a,#080d20);border-color:rgba(var(--acc-rgb),.22);box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 24px rgba(var(--acc-rgb),.1)}
 
 /* bottom nav: glass bar, glowing active tab */
 nav{background:rgba(3,6,16,.78);border-top:1px solid rgba(var(--acc-rgb),.16)}
-nav a{text-transform:uppercase;letter-spacing:.12em;font-size:9.5px}
+nav a{font-family:var(--title);text-transform:uppercase;letter-spacing:.12em;font-size:9.5px}
 nav a.on{text-shadow:0 0 10px rgba(var(--acc-rgb),.7)}
 nav a.on svg{filter:drop-shadow(0 0 6px rgba(var(--acc-rgb),.75))}
 nav a.on::before{content:'';position:absolute;top:-7px;left:30%;right:30%;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--acc2));box-shadow:0 0 12px var(--accent)}
@@ -38,10 +39,12 @@ input:focus,select:focus{box-shadow:0 0 0 3px rgba(var(--acc-rgb),.15),0 0 18px 
 .go::after{background:conic-gradient(from 20deg,transparent,rgba(var(--acc-rgb),.25),transparent 20%,rgba(var(--acc2-rgb),.3) 45%,transparent 60%,rgba(var(--hi-rgb),.22) 80%,transparent)}
 
 /* sheets and gate */
-.gate .g-in h1{font-family:var(--display);text-transform:uppercase;letter-spacing:.16em;background:linear-gradient(90deg,#e9fbff,var(--accent) 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate .g-in h1{font-family:var(--title);text-transform:uppercase;letter-spacing:.16em;background:linear-gradient(90deg,#e9fbff,var(--accent) 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* stat tiles and readout labels */
-.kpi small,.fr span,.card .between>div>small{text-transform:uppercase;letter-spacing:.13em;font-size:10px}
+.kpi small,.fr span,.card .between>div>small{font-family:var(--title);text-transform:uppercase;letter-spacing:.07em;font-size:9.5px;white-space:nowrap}
 .kpi:not(.hero){border-color:rgba(var(--acc-rgb),.14);background:linear-gradient(180deg,rgba(16,28,60,.55),rgba(6,11,26,.65))}
-.sum small{letter-spacing:.07em;font-size:9.5px}
+.sum small{letter-spacing:.04em;font-size:9px}
+.sum.three div{padding:12px 10px}
+.sum.three small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8.5px;letter-spacing:.02em}
 input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:0}

@@ -24,7 +24,7 @@
   --pos:#38f5a6; --neg:#ff4d7a; --posbg:rgba(56,245,166,.12); --negbg:rgba(255,77,122,.14); --warn:#ffc65c;
   --grid:rgba(120,180,255,.08); --line-c:#4fe3ff; --fill:rgba(79,227,255,.14); --shadow:none;
   --glow:rgba(79,227,255,.3);
-  --display:'Orbitron','Space Grotesk',system-ui,sans-serif; --mono:var(--display);
+  --display:'Space Grotesk',system-ui,sans-serif; --title:'Orbitron','Space Grotesk',system-ui,sans-serif; --mono:var(--display);
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
@@ -475,7 +475,7 @@ body.sheet-open{overflow:hidden}
 .kpi b{display:block;font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:-.03em;margin:8px 0 2px}
 .kpi span{font-size:12px;color:var(--muted)}
 .kpi.hero{grid-column:1/-1;padding:22px 22px 14px;position:relative;overflow:hidden}
-.kpi.hero b{font-size:56px;font-weight:300;letter-spacing:-.045em;margin:6px 0 4px}
+.kpi.hero b{font-size:56px;font-weight:600;letter-spacing:-.03em;text-shadow:0 0 26px rgba(56,245,166,.25);margin:6px 0 4px}
 .spark{display:block;width:100%;height:64px;margin-top:10px}
 .cs{position:relative;margin-top:14px}
 .cs svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -577,7 +577,7 @@ body.homefit .go-t{font-size:clamp(16px,2.4lvh,20px)}
 .p-red{width:12px;height:12px;background:radial-gradient(circle at 34% 30%,#ffd6f0,#c24f97 48%,#4a1640);box-shadow:inset -2px -2px 4px rgba(0,0,0,.45)}
 .p-band{width:26px;height:26px;background:repeating-linear-gradient(-18deg,transparent 0 3px,rgba(255,255,255,.08) 3px 5px,transparent 5px 7px,rgba(15,8,50,.18) 7px 9px),radial-gradient(circle at 34% 30%,#e9dcff,#8b5be6 48%,#26145a);box-shadow:inset -4px -4px 8px rgba(0,0,0,.45),0 0 13px rgba(var(--acc-rgb),.3)}
 @media (prefers-reduced-motion:reduce){.orbit{animation:none!important}}
-.go-t{font-family:var(--display);font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;text-shadow:0 0 16px rgba(var(--acc-rgb),.6)}
+.go-t{font-family:var(--title);font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;text-shadow:0 0 16px rgba(var(--acc-rgb),.6)}
 
 
 .linkbtn{align-self:center;display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--accent);color:var(--accent);font-family:inherit;font-size:14px;font-weight:600;letter-spacing:-.01em;cursor:pointer;padding:12px 22px;min-height:48px;border-radius:999px;transition:background .15s,color .15s,transform .1s}
@@ -614,20 +614,21 @@ body{background:radial-gradient(1100px 700px at 90% -10%,rgba(var(--acc2-rgb),.1
   linear-gradient(var(--acc2),var(--acc2)) right bottom/16px 1.5px no-repeat,linear-gradient(var(--acc2),var(--acc2)) right bottom/1.5px 16px no-repeat}
 
 /* type: Orbitron headings and readouts, small caps labels */
-.card h2{font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.eyebrow,.sum small,.pf .lab{text-transform:uppercase;letter-spacing:.14em;font-size:10.5px}
-.sum b,.pnet,.timer,.sum div{background:rgba(6,11,26,.82)}
+.card h2{font-family:var(--title);font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.eyebrow,.sum small,.pf .lab{font-family:var(--title);text-transform:uppercase;letter-spacing:.14em;font-size:10.5px}
+.sum b,.pnet{letter-spacing:.01em}
+.sum div{background:rgba(6,11,26,.82)}
 
 /* header: wordmark and glowing rule */
 header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--acc-rgb),.5),rgba(var(--acc2-rgb),.5),transparent);opacity:0;transition:opacity .2s}
 body.scrolled header::after{opacity:1}
-.brand .bname{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.22em;font-size:14px;background:linear-gradient(90deg,#e9fbff,var(--accent) 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .bname{font-family:var(--title);font-weight:700;text-transform:uppercase;letter-spacing:.22em;font-size:14px;background:linear-gradient(90deg,#e9fbff,var(--accent) 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
 header .hbtn{background:rgba(10,17,36,.7);border-color:rgba(var(--acc-rgb),.22)}
 header .hmenu{background:linear-gradient(180deg,#101a3a,#080d20);border-color:rgba(var(--acc-rgb),.22);box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 24px rgba(var(--acc-rgb),.1)}
 
 /* bottom nav: glass bar, glowing active tab */
 nav{background:rgba(3,6,16,.78);border-top:1px solid rgba(var(--acc-rgb),.16)}
-nav a{text-transform:uppercase;letter-spacing:.12em;font-size:9.5px}
+nav a{font-family:var(--title);text-transform:uppercase;letter-spacing:.12em;font-size:9.5px}
 nav a.on{text-shadow:0 0 10px rgba(var(--acc-rgb),.7)}
 nav a.on svg{filter:drop-shadow(0 0 6px rgba(var(--acc-rgb),.75))}
 nav a.on::before{content:'';position:absolute;top:-7px;left:30%;right:30%;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--acc2));box-shadow:0 0 12px var(--accent)}
@@ -644,12 +645,14 @@ input:focus,select:focus{box-shadow:0 0 0 3px rgba(var(--acc-rgb),.15),0 0 18px 
 .go::after{background:conic-gradient(from 20deg,transparent,rgba(var(--acc-rgb),.25),transparent 20%,rgba(var(--acc2-rgb),.3) 45%,transparent 60%,rgba(var(--hi-rgb),.22) 80%,transparent)}
 
 /* sheets and gate */
-.gate .g-in h1{font-family:var(--display);text-transform:uppercase;letter-spacing:.16em;background:linear-gradient(90deg,#e9fbff,var(--accent) 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate .g-in h1{font-family:var(--title);text-transform:uppercase;letter-spacing:.16em;background:linear-gradient(90deg,#e9fbff,var(--accent) 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* stat tiles and readout labels */
-.kpi small,.fr span,.card .between>div>small{text-transform:uppercase;letter-spacing:.13em;font-size:10px}
+.kpi small,.fr span,.card .between>div>small{font-family:var(--title);text-transform:uppercase;letter-spacing:.07em;font-size:9.5px;white-space:nowrap}
 .kpi:not(.hero){border-color:rgba(var(--acc-rgb),.14);background:linear-gradient(180deg,rgba(16,28,60,.55),rgba(6,11,26,.65))}
-.sum small{letter-spacing:.07em;font-size:9.5px}
+.sum small{letter-spacing:.04em;font-size:9px}
+.sum.three div{padding:12px 10px}
+.sum.three small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8.5px;letter-spacing:.02em}
 input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:0}
 </style>
 </head>
@@ -2103,7 +2106,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-29b';
+const BUILD='2026-12-29c';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

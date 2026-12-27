@@ -6,7 +6,7 @@
   --pos:#38f5a6; --neg:#ff4d7a; --posbg:rgba(56,245,166,.12); --negbg:rgba(255,77,122,.14); --warn:#ffc65c;
   --grid:rgba(120,180,255,.08); --line-c:#4fe3ff; --fill:rgba(79,227,255,.14); --shadow:none;
   --glow:rgba(79,227,255,.3);
-  --display:'Orbitron','Space Grotesk',system-ui,sans-serif; --mono:var(--display);
+  --display:'Space Grotesk',system-ui,sans-serif; --title:'Orbitron','Space Grotesk',system-ui,sans-serif; --mono:var(--display);
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}

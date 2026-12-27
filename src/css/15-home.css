@@ -37,7 +37,7 @@ body.homefit .go-t{font-size:clamp(16px,2.4lvh,20px)}
 .p-red{width:12px;height:12px;background:radial-gradient(circle at 34% 30%,#ffd6f0,#c24f97 48%,#4a1640);box-shadow:inset -2px -2px 4px rgba(0,0,0,.45)}
 .p-band{width:26px;height:26px;background:repeating-linear-gradient(-18deg,transparent 0 3px,rgba(255,255,255,.08) 3px 5px,transparent 5px 7px,rgba(15,8,50,.18) 7px 9px),radial-gradient(circle at 34% 30%,#e9dcff,#8b5be6 48%,#26145a);box-shadow:inset -4px -4px 8px rgba(0,0,0,.45),0 0 13px rgba(var(--acc-rgb),.3)}
 @media (prefers-reduced-motion:reduce){.orbit{animation:none!important}}
-.go-t{font-family:var(--display);font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;text-shadow:0 0 16px rgba(var(--acc-rgb),.6)}
+.go-t{font-family:var(--title);font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;text-shadow:0 0 16px rgba(var(--acc-rgb),.6)}
 
 
 .linkbtn{align-self:center;display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--accent);color:var(--accent);font-family:inherit;font-size:14px;font-weight:600;letter-spacing:-.01em;cursor:pointer;padding:12px 22px;min-height:48px;border-radius:999px;transition:background .15s,color .15s,transform .1s}
