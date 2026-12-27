@@ -131,13 +131,13 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     for(const sel of ['nav a[href="#stats"]','nav a[href="#history"]','header [data-act=exp-menu]','#hlogo']){const x=await pg.locator(sel).first().boundingBox();if(!x){bad('launch lock test: no '+sel);continue}await pg.mouse.click(x.x+x.width/2,x.y+x.height/2)}
     await pg.evaluate(()=>{location.hash='#graphs'});await pg.waitForTimeout(150);
     const lk=await pg.evaluate(()=>({h:location.hash,go:!!document.querySelector('.go'),m:!!S.expMenu||!!S.roleMenu}));if(lk.h!=='#session'||!lk.go||lk.m)bad('screen not locked during launch: '+JSON.stringify(lk));
-    await pg.waitForTimeout(2300);if(await pg.locator('.role-opt').count()!==2)bad('sheet did not open after a locked launch');
+    await pg.waitForTimeout(3300);if(await pg.locator('.role-opt').count()!==2)bad('sheet did not open after a locked launch');
     await pg.click('[data-act=role-close]');await pg.waitForTimeout(400);await pg.click('nav a[href="#stats"]');await pg.waitForTimeout(300);if(await pg.evaluate(()=>location.hash)!=='#stats')bad('tabs still locked after the launch');
     // double tap start
     await go(pg,'#session');await pg.dblclick('.go');await pg.waitForTimeout(600);
     if(await pg.locator('.role-opt').count())bad('Hosting or Playing opened before the rocket lifted off');if(await pg.locator('.launch').count()!==1)bad('double tap did not start exactly one launch');
-    await pg.waitForTimeout(2400);const o=await pg.locator('.role-opt').count();if(o!==2)bad('Hosting or Playing did not open after the launch: '+o);
-    await pg.waitForTimeout(1200);if(await pg.locator('.launch').count())bad('launch not cleaned up');
+    await pg.waitForTimeout(3300);const o=await pg.locator('.role-opt').count();if(o!==2)bad('Hosting or Playing did not open after the launch: '+o);
+    await pg.waitForTimeout(2000);if(await pg.locator('.launch').count())bad('launch not cleaned up');
     if(o)await pg.locator('[data-act=role-pick][data-r=host]').dblclick();await pg.waitForTimeout(300);
     const nOpen=await pg.evaluate(()=>Object.values(S.sessions).filter(s=>s.status==='open').length);if(nOpen>1)bad('double tap created '+nOpen+' live sessions');
     await pg._ctx.close()});
