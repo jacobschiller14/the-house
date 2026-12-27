@@ -75,7 +75,7 @@ function playerList(prow,idle,unused){
 }
 function viewStats(){
   const list=inRange(closedSessions()), st=computeStats(list);
-  if(!st.n)return `<section class="card"><div class="empty">${S.role==='play'?'No playing sessions yet. When you start a session, pick Playing, and your stats show up here.':'No hosted sessions yet. Stats show up after your first session ends.'}</div></section>`;
+  if(!st.n)return noMissions('stats');
   const k=(label,val,sub,c='',hero='')=>`<div class="kpi ${hero}"><small>${label}</small><b class="${c}">${val}</b>${sub?`<span>${sub}</span>`:''}${hero?constellation(list):''}</div>`;
   const perHour=st.hours?st.total/st.hours:0, avg=st.total/st.n;
   const players={};

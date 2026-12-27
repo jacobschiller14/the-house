@@ -507,7 +507,7 @@ tr:last-child td{border-bottom:0}
 td.n,th.n{text-align:right;font-family:var(--display)}
 .ptd{display:flex;align-items:center;gap:10px;font-weight:500}
 .tw{overflow-x:auto}
-.hist{display:flex;align-items:center;gap:14px;padding:14px 10px;border-radius:14px;cursor:pointer;transition:background .15s}
+.hist{display:flex;align-items:center;gap:11px;padding:14px 8px;border-radius:14px;cursor:pointer;transition:background .15s}
 .hist+.hist{border-top:1px solid var(--line)}
 .hist:hover{background:var(--panel2)}
 .hist .d{width:46px;height:50px;flex:none;border-radius:12px;background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -653,7 +653,20 @@ nav .seg,.hact{transition:opacity .25s}
 .lmoon{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 32%,#f4f7fb,#a9b2bd 60%,#7d8691);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.14),0 0 10px 2px rgba(var(--acc-rgb),.55);animation:lmGlow 2.4s ease-in-out infinite}
 @keyframes lmGlow{50%{box-shadow:0 0 0 5px rgba(var(--acc-rgb),.06),0 0 16px 4px rgba(var(--acc-rgb),.75)}}
 .card.live-card{border-color:rgba(var(--acc-rgb),.3);box-shadow:inset 0 1px 0 rgba(var(--hi-rgb),.1),0 0 0 1px rgba(var(--acc-rgb),.06),0 0 44px rgba(var(--acc-rgb),.13)}
-@media (prefers-reduced-motion:reduce){.st-blink,.lmoon{animation:none!important}}
+
+/* before there are any sessions: a drifting astronaut */
+.nomis{text-align:center;padding:38px 24px 42px;overflow:hidden}
+.nomis svg{display:block;margin:0 auto 14px;overflow:visible;filter:drop-shadow(0 0 22px rgba(var(--acc-rgb),.18))}
+.nomis b{font-family:var(--title);font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+.nomis p{margin:10px auto 0;max-width:270px;color:var(--muted);font-size:14px;line-height:1.5}
+.astro{transform-origin:75px 75px;animation:astroDrift 9s ease-in-out infinite}
+@keyframes astroDrift{0%,100%{transform:translate(-3px,4px) rotate(-13deg)}50%{transform:translate(5px,-7px) rotate(7deg)}}
+#sky.still~main .astro{animation-play-state:paused}
+
+/* History: the line under each session breaks between facts, never inside one */
+.hist .h-meta{font-size:12px;letter-spacing:-.005em}
+.h-meta span{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.astro,.st-blink,.lmoon{animation:none!important}}
 </style>
 </head>
 <body>
@@ -699,6 +712,8 @@ const fromLocalInput=v=>{const t=new Date(v).getTime();if(!isFinite(t))return nu
 const dur=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h+'h '+String(m).padStart(2,'0')+'m'};
 const clock=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1e3);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map((x,i)=>i?String(x).padStart(2,'0'):x).join(':')};
 const dfmt=(ms,o)=>new Date(ms).toLocaleDateString(undefined,o||{month:'short',day:'numeric'});
+/* "8–11:30 PM", "9 PM–1 AM": a time range short enough for one line. 24-hour clocks keep their full times */
+const trange=(a,b)=>{const f=t=>{const m=tfmt(t).match(/^(.*?)(?::00)?([\s\u202f]*[ap]\.?m\.?)$/i);return m?[m[1],m[2]]:[tfmt(t),'']},x=f(a),y=f(b);return x[0]+(x[1]===y[1]?'':x[1])+'–'+y[0]+y[1]};
 const tfmt=ms=>new Date(ms).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const clone=o=>JSON.parse(JSON.stringify(o));
 const av=name=>`<span class="av" aria-hidden="true">${esc(String(name||'').trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase()||'?')}</span>`;
@@ -997,6 +1012,11 @@ const NAVIC={session:NI('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 
 /* space station that orbits the moon on Home, and the rocket that lifts off when Start is tapped */
 const IC_STATION='<svg viewBox="0 0 48 20" width="44" height="18"><rect x="0" y="5" width="15" height="10" rx="1" fill="#8fb4e8"/><path d="M5 5v10M10 5v10" stroke="#0b0d10" stroke-width=".8" opacity=".45"/><rect x="33" y="5" width="15" height="10" rx="1" fill="#8fb4e8"/><path d="M38 5v10M43 5v10" stroke="#0b0d10" stroke-width=".8" opacity=".45"/><rect x="15" y="9" width="18" height="2" fill="#cfd8e3"/><rect x="19" y="5.5" width="10" height="9" rx="2.5" fill="#eef3f9"/><circle cx="24" cy="10" r="1.6" fill="#8fb4e8"/><circle class="st-blink" cx="24" cy="3.6" r="1.4" fill="#4ade80"/></svg>';
 const IC_ROCKET='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 68" width="204" height="408"><path d="M9 28 L2.5 40 L2.5 47 L10 42 Z M25 28 L31.5 40 L31.5 47 L24 42 Z" fill="#7fa3d6"/><path d="M17 2 C25 10 26.5 24 24.5 43 L9.5 43 C7.500 24 9 10 17 2 Z" fill="#eef3f9"/><path d="M17 2 C25 10 26.5 24 24.5 43 L19 43 C22 24 21.500 10 17 2 Z" fill="#b9c5d4"/><path d="M17 2 C20.200 5.200 22.300 9.300 23.500 14 L10.500 14 C11.700 9.300 13.800 5.200 17 2 Z" fill="#8fb4e8"/><circle cx="17" cy="21" r="3.800" fill="#26374f" stroke="#8fb4e8" stroke-width="1.500"/><rect x="11.500" y="43" width="11" height="3.500" rx="1.200" fill="#7b8592"/></svg>';
+/* what the pages show before there is anything to show: an astronaut drifting on a loose tether */
+const IC_ASTRO='<svg viewBox="0 0 150 150" width="150" height="150" aria-hidden="true"><path d="M96 92 C118 104 108 124 128 128 S146 146 150 140" fill="none" stroke="#8fb4e8" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><g class="astro"><rect x="50" y="58" width="50" height="42" rx="11" fill="#7d8795"/><path d="M57 70 C44 72 35 64 30 53" fill="none" stroke="#dfe6ee" stroke-width="12" stroke-linecap="round"/><path d="M93 70 C106 74 113 84 113 95" fill="none" stroke="#c3ccd7" stroke-width="12" stroke-linecap="round"/><circle cx="29" cy="50" r="6.500" fill="#8fb4e8"/><circle cx="113" cy="98" r="6.500" fill="#6f95cc"/><path d="M67 100 C66 112 58 116 56 126" fill="none" stroke="#dfe6ee" stroke-width="13" stroke-linecap="round"/><path d="M84 100 C86 110 94 113 98 121" fill="none" stroke="#c3ccd7" stroke-width="13" stroke-linecap="round"/><path d="M50 129 l13 2" stroke="#8fb4e8" stroke-width="7" stroke-linecap="round"/><path d="M94 125 l11 -4" stroke="#6f95cc" stroke-width="7" stroke-linecap="round"/><rect x="55" y="61" width="40" height="44" rx="14" fill="#eaeff5"/><path d="M83 61 h-2 a14 14 0 0 1 14 14 v16 a14 14 0 0 1 -14 14 h-6 C88 100 90 76 83 61Z" fill="#c3ccd7"/><rect x="64" y="80" width="22" height="13" rx="3" fill="#26374f"/><circle cx="69.500" cy="86.500" r="2" fill="#4ade80"/><circle cx="75.500" cy="86.500" r="2" fill="#cfe6ff"/><circle cx="81.500" cy="86.500" r="2" fill="#f05252"/><circle cx="75" cy="43" r="23" fill="#eaeff5"/><path d="M75 20 a23 23 0 0 1 0 46 C90 58 90 28 75 20Z" fill="#c3ccd7"/><rect x="58" y="31" width="34" height="25" rx="12" fill="#131c2b" stroke="#8fb4e8" stroke-width="2"/><path d="M64 43 C64 38 67 35.500 72 35.500" fill="none" stroke="#cfe6ff" stroke-width="2.600" stroke-linecap="round"/><circle cx="84" cy="48" r="1.500" fill="#cfe6ff" opacity=".7"/></g></svg>';
+function noMissions(page){
+  const play=S.role==='play',what={history:'Your sessions will be logged here.',stats:'Your stats show up after your first one.',graphs:'Your graph starts with your first one.'}[page];
+  return `<section class="card nomis">${IC_ASTRO}<b>No missions yet</b><p>${play?`You have no playing sessions. When you start one, pick Playing. ${what}`:`You have no hosted sessions. ${what}`}</p></section>`}
 /* ---------- home sky: drifting stars, drifting nebula, twinkles, shooting stars ---------- */
 let skyEl=null,shootT=null;
 function space(on){
@@ -1703,7 +1723,9 @@ function bdFmt(a,m){
   return {t:money(v,false),c:''};
 }
 const bdWeek=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d};
-const bdWeekNo=d=>{const j=new Date(d.getFullYear(),0,1);return Math.floor((((d-j)/864e5)+j.getDay())/7)+1};
+/* days are counted on the calendar, not in 24-hour blocks: when the clocks change a day is 23 or 25 hours long */
+const bdPlus=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return d};
+const bdWeekNo=d=>{const j=new Date(d.getFullYear(),0,1);return Math.floor((Math.round((d-j)/864e5)+j.getDay())/7)+1};
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function bdGroups(kind,pts){
   if(kind==='loc'){const m={};pts.forEach(x=>{const k=(x.s.location||'').trim()||'No location';(m[k]||(m[k]=[])).push(x)});return m}
@@ -1713,7 +1735,7 @@ function bdList(pts){
   const best=kind=>{const g=bdGroups(kind,pts);let bk=null,bv=-Infinity;Object.entries(g).forEach(([k,v])=>{const t=v.reduce((a,x)=>a+x.v,0);if(t>bv){bv=t;bk=k}});return [bk,bv]};
   const sh={month:'short',day:'numeric'};
   const [wk,wv]=best('week'),[mk,mv]=best('month'),[lk,lv]=best('loc');
-  const wd=new Date(+wk),we=new Date(+wk+6*864e5);
+  const wd=new Date(+wk),we=bdPlus(+wk,6);
   const IC={week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',month:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>',loc:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'};
   const row=(k,t,sub,v)=>`<button class="bd-row" data-act="bd-open" data-k="${k}"><span class="bd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span><span class="bd-m"><b>${t}</b></span>${IC_CHEV}</button>`;
   return `<section class="card bd-card">
@@ -1726,7 +1748,7 @@ function viewBreakdown(){
   const title={week:'By week',month:'By month',loc:'By location'}[kind];
   const chips=gfChips(S.gf);
   const head=`<div class="bd-top"><button class="bd-back" data-act="bd-back" aria-label="Back to Graphs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2>${title}</h2><span class="bd-side">${S.role==='play'?'Playing':'Hosting'}${chips.length?' · filtered':''}</span></div>`;
-  if(!pts.length)return head+`<section class="card"><div class="empty">No sessions to show yet.</div></section>`;
+  if(!pts.length)return head+`${closedSessions().some(s=>isPlay(s)===(S.role==='play'))?`<section class="card"><div class="empty">No sessions to show yet.</div></section>`:noMissions('graphs')}`;
   const g=bdGroups(kind,pts);
   if(kind==='loc'){
     const medal=['gold','silver','bronze'];
@@ -1751,7 +1773,7 @@ function viewBreakdown(){
   return head+bar+yk.map(y=>{
     const items=years[y].flatMap(r=>g[r.k]||[]), ya=bdFmt(bdAgg(items),m), isOpen=!!open[y];
     const body=isOpen?years[y].map((r,i)=>{const it=g[r.k], a=it?bdAgg(it):null, f=bdFmt(a,m);
-      if(kind==='week'){const e=new Date(+r.d+6*864e5);
+      if(kind==='week'){const e=bdPlus(r.d,6);
         return `<div class="bd-wr ${i%2?'':'alt'}"><b>Week ${bdWeekNo(r.d)}</b><span>${dfmt(r.d,sh)} – ${dfmt(e,sh)}</span><em class="${f.c}">${f.t}</em></div>`}
       return `<div class="bd-mr ${i%2?'':'alt'}"><b>${MONTHS[r.mo]}</b><span>${a?nights(a.n):''}</span><em class="${f.c}">${f.t}</em></div>`}).join(''):'';
     return `<section class="card bd-year"><button class="bd-yh" data-act="bd-year" data-y="${y}" aria-expanded="${isOpen}"><b>${y}</b><em class="${ya.c}">${ya.t}</em>${IC_CHEV}</button>${body}</section>`}).join('');
@@ -1773,6 +1795,7 @@ function viewGraphs(){
   if(S.bd)return viewBreakdown();
   const f=S.gf, pts=series(), p=S.players[f.player];
   const total=pts.reduce((a,x)=>a+x.v,0), chips=gfChips(f);
+  if(!pts.length&&!chips.length)return noMissions('graphs');
   const title=f.player==='all'?(S.role==='play'?'Playing net':'Hosting net'):(f.persp==='house'?`Your net vs ${esc(p?.name)}`:`${esc(p?.name)}’s net`);
   return `<section class="card">
     <div class="gf-top"><div style="min-width:0"><div class="eyebrow" id="g-eye">${title}</div>
@@ -1887,7 +1910,7 @@ function playerList(prow,idle,unused){
 }
 function viewStats(){
   const list=inRange(closedSessions()), st=computeStats(list);
-  if(!st.n)return `<section class="card"><div class="empty">${S.role==='play'?'No playing sessions yet. When you start a session, pick Playing, and your stats show up here.':'No hosted sessions yet. Stats show up after your first session ends.'}</div></section>`;
+  if(!st.n)return noMissions('stats');
   const k=(label,val,sub,c='',hero='')=>`<div class="kpi ${hero}"><small>${label}</small><b class="${c}">${val}</b>${sub?`<span>${sub}</span>`:''}${hero?constellation(list):''}</div>`;
   const perHour=st.hours?st.total/st.hours:0, avg=st.total/st.n;
   const players={};
@@ -1971,7 +1994,7 @@ document.addEventListener('mousemove',ev=>{const o=ev.target.closest('[data-pick
 function viewHistory(){
   if(S.editing&&S.sessions[S.editing]&&S.sessions[S.editing].status==='closed')return editor(S.sessions[S.editing],'edit');
   S.editing=null;
-  if(!closedSessions().length)return `<section class="card"><div class="empty">${S.role==='play'?'No playing sessions yet. When you start a session, pick Playing.':'No hosted sessions yet.'}</div></section>`;
+  if(!closedSessions().length)return noMissions('history');
   const chips=gfChips(S.hf,true);
   const shown=gfList(S.hf), nShown=shown.length, tShown=shown.reduce((a,x)=>a+houseNet(x),0);
   return `<div class="hbar2"><span>${nShown} session${nShown===1?'':'s'}${chips.length&&nShown?` · <b class="${cls(tShown)}">${money(tShown)}</b>`:''}</span>
@@ -1987,7 +2010,7 @@ function histList(){
   return `<section class="card" style="padding:10px">${list.map(s=>{const n=houseNet(s);return `<div class="hist" data-act="open" data-id="${s.id}">
     <div class="d"><b>${new Date(s.startedAt).getDate()}</b><small>${dfmt(s.startedAt,{month:'short'})}</small></div>
     <div class="m"><div>${esc(s.game||'Session')}${s.location?` · <span class="muted" style="font-weight:500">${esc(s.location)}</span>`:''}</div>
-    <small>${tfmt(s.startedAt)}–${tfmt(s.endedAt)} · ${dur(s.endedAt-s.startedAt)} · ${isPlay(s)?(s.hostPid?'At '+esc(S.players[s.hostPid]?.name||s.hostName||'')+'’s':'Playing'):`${(s.entries||[]).length} player${(s.entries||[]).length===1?'':'s'}`}</small></div>
+    <small class="h-meta"><span>${trange(s.startedAt,s.endedAt)} ·</span> <span>${dur(s.endedAt-s.startedAt).replace(/(\dh) 00m$/,'$1')} ·</span> <span>${isPlay(s)?(s.hostPid?'At '+esc(S.players[s.hostPid]?.name||s.hostName||'')+'’s':'Playing'):`${(s.entries||[]).length} player${(s.entries||[]).length===1?'':'s'}`}</span></small></div>
     <div class="v">${tag(n)}</div></div>`}).join('')}</section>`;
 }
 
@@ -2202,7 +2225,7 @@ window.addEventListener('hashchange',()=>{
   if(launching){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture during a launch: stay on Home */
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-29o';
+const BUILD='2026-12-29p';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

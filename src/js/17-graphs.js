@@ -2,6 +2,7 @@ function viewGraphs(){
   if(S.bd)return viewBreakdown();
   const f=S.gf, pts=series(), p=S.players[f.player];
   const total=pts.reduce((a,x)=>a+x.v,0), chips=gfChips(f);
+  if(!pts.length&&!chips.length)return noMissions('graphs');
   const title=f.player==='all'?(S.role==='play'?'Playing net':'Hosting net'):(f.persp==='house'?`Your net vs ${esc(p?.name)}`:`${esc(p?.name)}’s net`);
   return `<section class="card">
     <div class="gf-top"><div style="min-width:0"><div class="eyebrow" id="g-eye">${title}</div>

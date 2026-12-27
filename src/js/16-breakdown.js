@@ -18,7 +18,9 @@ function bdFmt(a,m){
   return {t:money(v,false),c:''};
 }
 const bdWeek=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d};
-const bdWeekNo=d=>{const j=new Date(d.getFullYear(),0,1);return Math.floor((((d-j)/864e5)+j.getDay())/7)+1};
+/* days are counted on the calendar, not in 24-hour blocks: when the clocks change a day is 23 or 25 hours long */
+const bdPlus=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return d};
+const bdWeekNo=d=>{const j=new Date(d.getFullYear(),0,1);return Math.floor((Math.round((d-j)/864e5)+j.getDay())/7)+1};
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function bdGroups(kind,pts){
   if(kind==='loc'){const m={};pts.forEach(x=>{const k=(x.s.location||'').trim()||'No location';(m[k]||(m[k]=[])).push(x)});return m}
@@ -28,7 +30,7 @@ function bdList(pts){
   const best=kind=>{const g=bdGroups(kind,pts);let bk=null,bv=-Infinity;Object.entries(g).forEach(([k,v])=>{const t=v.reduce((a,x)=>a+x.v,0);if(t>bv){bv=t;bk=k}});return [bk,bv]};
   const sh={month:'short',day:'numeric'};
   const [wk,wv]=best('week'),[mk,mv]=best('month'),[lk,lv]=best('loc');
-  const wd=new Date(+wk),we=new Date(+wk+6*864e5);
+  const wd=new Date(+wk),we=bdPlus(+wk,6);
   const IC={week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',month:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>',loc:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'};
   const row=(k,t,sub,v)=>`<button class="bd-row" data-act="bd-open" data-k="${k}"><span class="bd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span><span class="bd-m"><b>${t}</b></span>${IC_CHEV}</button>`;
   return `<section class="card bd-card">
@@ -41,7 +43,7 @@ function viewBreakdown(){
   const title={week:'By week',month:'By month',loc:'By location'}[kind];
   const chips=gfChips(S.gf);
   const head=`<div class="bd-top"><button class="bd-back" data-act="bd-back" aria-label="Back to Graphs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2>${title}</h2><span class="bd-side">${S.role==='play'?'Playing':'Hosting'}${chips.length?' · filtered':''}</span></div>`;
-  if(!pts.length)return head+`<section class="card"><div class="empty">No sessions to show yet.</div></section>`;
+  if(!pts.length)return head+`${closedSessions().some(s=>isPlay(s)===(S.role==='play'))?`<section class="card"><div class="empty">No sessions to show yet.</div></section>`:noMissions('graphs')}`;
   const g=bdGroups(kind,pts);
   if(kind==='loc'){
     const medal=['gold','silver','bronze'];
@@ -66,7 +68,7 @@ function viewBreakdown(){
   return head+bar+yk.map(y=>{
     const items=years[y].flatMap(r=>g[r.k]||[]), ya=bdFmt(bdAgg(items),m), isOpen=!!open[y];
     const body=isOpen?years[y].map((r,i)=>{const it=g[r.k], a=it?bdAgg(it):null, f=bdFmt(a,m);
-      if(kind==='week'){const e=new Date(+r.d+6*864e5);
+      if(kind==='week'){const e=bdPlus(r.d,6);
         return `<div class="bd-wr ${i%2?'':'alt'}"><b>Week ${bdWeekNo(r.d)}</b><span>${dfmt(r.d,sh)} – ${dfmt(e,sh)}</span><em class="${f.c}">${f.t}</em></div>`}
       return `<div class="bd-mr ${i%2?'':'alt'}"><b>${MONTHS[r.mo]}</b><span>${a?nights(a.n):''}</span><em class="${f.c}">${f.t}</em></div>`}).join(''):'';
     return `<section class="card bd-year"><button class="bd-yh" data-act="bd-year" data-y="${y}" aria-expanded="${isOpen}"><b>${y}</b><em class="${ya.c}">${ya.t}</em>${IC_CHEV}</button>${body}</section>`}).join('');

@@ -11,6 +11,8 @@ const fromLocalInput=v=>{const t=new Date(v).getTime();if(!isFinite(t))return nu
 const dur=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h+'h '+String(m).padStart(2,'0')+'m'};
 const clock=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1e3);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map((x,i)=>i?String(x).padStart(2,'0'):x).join(':')};
 const dfmt=(ms,o)=>new Date(ms).toLocaleDateString(undefined,o||{month:'short',day:'numeric'});
+/* "8–11:30 PM", "9 PM–1 AM": a time range short enough for one line. 24-hour clocks keep their full times */
+const trange=(a,b)=>{const f=t=>{const m=tfmt(t).match(/^(.*?)(?::00)?([\s\u202f]*[ap]\.?m\.?)$/i);return m?[m[1],m[2]]:[tfmt(t),'']},x=f(a),y=f(b);return x[0]+(x[1]===y[1]?'':x[1])+'–'+y[0]+y[1]};
 const tfmt=ms=>new Date(ms).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const clone=o=>JSON.parse(JSON.stringify(o));
 const av=name=>`<span class="av" aria-hidden="true">${esc(String(name||'').trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase()||'?')}</span>`;

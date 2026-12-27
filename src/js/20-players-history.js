@@ -1,7 +1,7 @@
 function viewHistory(){
   if(S.editing&&S.sessions[S.editing]&&S.sessions[S.editing].status==='closed')return editor(S.sessions[S.editing],'edit');
   S.editing=null;
-  if(!closedSessions().length)return `<section class="card"><div class="empty">${S.role==='play'?'No playing sessions yet. When you start a session, pick Playing.':'No hosted sessions yet.'}</div></section>`;
+  if(!closedSessions().length)return noMissions('history');
   const chips=gfChips(S.hf,true);
   const shown=gfList(S.hf), nShown=shown.length, tShown=shown.reduce((a,x)=>a+houseNet(x),0);
   return `<div class="hbar2"><span>${nShown} session${nShown===1?'':'s'}${chips.length&&nShown?` · <b class="${cls(tShown)}">${money(tShown)}</b>`:''}</span>
@@ -17,7 +17,7 @@ function histList(){
   return `<section class="card" style="padding:10px">${list.map(s=>{const n=houseNet(s);return `<div class="hist" data-act="open" data-id="${s.id}">
     <div class="d"><b>${new Date(s.startedAt).getDate()}</b><small>${dfmt(s.startedAt,{month:'short'})}</small></div>
     <div class="m"><div>${esc(s.game||'Session')}${s.location?` · <span class="muted" style="font-weight:500">${esc(s.location)}</span>`:''}</div>
-    <small>${tfmt(s.startedAt)}–${tfmt(s.endedAt)} · ${dur(s.endedAt-s.startedAt)} · ${isPlay(s)?(s.hostPid?'At '+esc(S.players[s.hostPid]?.name||s.hostName||'')+'’s':'Playing'):`${(s.entries||[]).length} player${(s.entries||[]).length===1?'':'s'}`}</small></div>
+    <small class="h-meta"><span>${trange(s.startedAt,s.endedAt)} ·</span> <span>${dur(s.endedAt-s.startedAt).replace(/(\dh) 00m$/,'$1')} ·</span> <span>${isPlay(s)?(s.hostPid?'At '+esc(S.players[s.hostPid]?.name||s.hostName||'')+'’s':'Playing'):`${(s.entries||[]).length} player${(s.entries||[]).length===1?'':'s'}`}</span></small></div>
     <div class="v">${tag(n)}</div></div>`}).join('')}</section>`;
 }
 

@@ -246,6 +246,12 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await tap(pg,'[data-act=end]');
     if(await pg.evaluate(()=>Object.values(S.sessions).some(s=>s.status==='open')))bad('a session under a minute long would not close');
     await pg._ctx.close()});
+  // every week of several years, in time zones whose clocks change in opposite halves of the year
+  await scen('week-numbers',async()=>{for(const tz of ['America/New_York','Australia/Sydney','Europe/London','UTC']){
+    const c=await b.newContext({timezoneId:tz});const pg=await c.newPage();await pg.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await pg.goto(APP);await pg.waitForTimeout(400);
+    const err=await pg.evaluate(()=>{for(let y=2024;y<2030;y++){let want=1;for(let d=bdWeek(new Date(y,0,8));d.getFullYear()===y;d=bdPlus(d,7)){want++;if(bdWeekNo(d)!==want)return `${d.toDateString()} is week ${bdWeekNo(d)}, expected ${want}`;if(bdPlus(d,6).getDay()!==6)return `${d.toDateString()} week does not end on a Saturday`}}return ''});
+    if(err)bad(tz+': '+err);await c.close()}});
+
   await scen('persistence',async()=>{const pg=await open(seed('normal'));await tap(pg,'#hlogo');await tap(pg,'[data-act=role-set][data-r=play]');
     await go(pg,'#session');await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=sky-move]');
     await pg.reload();await pg.waitForTimeout(500);const r=await pg.evaluate(()=>[S.role,S.skyMove,document.querySelector('#logo-l').textContent]);
