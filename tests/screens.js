@@ -21,6 +21,7 @@ const NOW=new Date('2026-12-27T20:00:00+11:00').getTime();
     await pg.waitForTimeout(600);pg._errs=errs;return pg}
   const snap=async(pg,n)=>{await pg.waitForTimeout(350);await pg.screenshot({path:path.join(OUT,n+'.png'),fullPage:true});if(pg._errs.length)console.log('  ✗ JS error on',n,pg._errs.join('; '))};
   const tap=async(pg,sel)=>{await pg.click(sel);await pg.waitForTimeout(250)};
+  const setup=async(pg,s)=>{if(!await pg.locator('#su-place').count())return; /* older versions had no second step */ await pg.waitForTimeout(400);if(s)await snap(pg,'phone-setup');await pg.fill('#su-place','Dorm');await tap(pg,'[data-act=su-game] >> nth=0');await tap(pg,'[data-act=su-go]')};
   for(const [w,h,tagn] of [[390,844,'phone'],[844,390,'wide']]){
     const pg=await page(PREV,w,h);
     for(const v of ['session','graphs','stats','history']){await pg.evaluate(v=>{location.hash='#'+v},v);await pg.waitForTimeout(400);await snap(pg,`${tagn}-${v}`)}
@@ -39,11 +40,11 @@ const NOW=new Date('2026-12-27T20:00:00+11:00').getTime();
   await g.click('[data-act=g-to-signup]');await snap(g,'phone-signup');
   // live hosting session, close-out panel, playing session, past night
   {const pg=await page(PREV,390,844);
-   await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');
+   await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');await setup(pg,1);
    await pg.fill('#add-name','Zed');await pg.keyboard.press('Enter');await pg.waitForTimeout(300);await pg.evaluate(()=>document.activeElement.blur());await snap(pg,'phone-live-host');
    await tap(pg,'[data-act=bust] >> nth=0');await tap(pg,'[data-act=end-start]');await snap(pg,'phone-end-host');
    await tap(pg,'[data-act=end]');await snap(pg,'phone-after-close');
-   await pg.evaluate(()=>{location.hash='#session'});await pg.waitForTimeout(300);await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=play]');await snap(pg,'phone-live-play');
+   await pg.evaluate(()=>{location.hash='#session'});await pg.waitForTimeout(300);await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=play]');await setup(pg);await snap(pg,'phone-live-play');
    await pg.evaluate(()=>{location.hash='#session'});await pg.waitForTimeout(200);}
   {const pg=await page(PREV,390,844);await tap(pg,'[data-act=toggle-past]');await snap(pg,'phone-past-night');}
   // account page (signed in, profile cached, server unreachable)

@@ -1,7 +1,7 @@
 /* ---------- events ---------- */
-function keepDraft(){const d={...(S.draft||{})};const st=$('#f-start'),en=$('#f-end'),lo=$('#f-loc');if(st)d.start=st.value;if(en)d.end=en.value;if(lo)d.loc=lo.value;S.draft=d}
+function keepDraft(){const d={...(S.draft||{})};const st=$('#f-start'),en=$('#f-end');if(st)d.start=st.value;if(en)d.end=en.value;S.draft=d}
 function setGame(ctx,g){
-  if(ctx==='start'){keepDraft();S.draft={...(S.draft||{}),game:g};return}
+  if(ctx==='setup'){if(S.roleAsk)S.roleAsk.g=g;return}
   const s=S.sessions[ctx];if(s){s.game=g;save('sessions',s,0)}
 }
 function curSession(el){const r=el.closest('[data-sid]');return r?S.sessions[r.dataset.sid]:null}
@@ -10,10 +10,8 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');
   if(!b&&S.expMenu&&!ev.target.closest('.hmenu')){S.expMenu=false;renderHeader();return}
   if(S.roleMenu&&(!b||!['role-menu','role-set'].includes(b.dataset.act))){S.roleMenu=false;if(!b){render();return}}
-  if(!b&&S.delGame){S.delGame=null;render();return}
   if(!b||b.disabled)return;
   const act=b.dataset.act, s=curSession(b), i=+b.dataset.i;
-  if(act!=='pick-game'&&S.delGame){S.delGame=null}
   if(act!=='ask'&&act!=='discard'&&act!=='del'&&act!=='p-del')S.confirm=null;
   if(!['exp-menu','exp-pick','sky-move','acct-sync'].includes(act))S.expMenu=false;
   if(/^g-/.test(act)){gateHandle(act,b);return}
@@ -74,30 +72,39 @@ document.addEventListener('click',ev=>{
         if(!st||!en){err.textContent='Enter a start and end time.';return}
         if(en<=st){err.textContent='The end time has to be after the start time.';return}
         if(en>Date.now()+6e4){err.textContent='The end time can’t be in the future. Use Start session for a game that’s still going.';return}
-        keepDraft();S.roleAsk={g:b.dataset.g,st,en,loc:($('#f-loc')?.value||'').trim(),anim:true}}
+        keepDraft();S.roleAsk={st,en,anim:true}}
       else{
         /* the screen is locked during the launch; still, only open if Home is showing */
-        launchRocket(()=>{const n=$('.go');if(!n||S.past||S.gate||S.acct||S.roleAsk)return;S.roleAsk={g:n.dataset.g,anim:true};renderRole()});return}
+        launchRocket(()=>{if(!$('.go')||S.past||S.gate||S.acct||S.roleAsk)return;S.roleAsk={anim:true};renderRole()});return}
       renderRole();return}
-    case 'role-close':S.roleAsk=null;renderRole();return;
+    case 'role-close':S.roleAsk=null;S.addingGame=null;renderRole();return;
+    case 'role-back':if(S.roleAsk){S.roleAsk.role=null;S.roleAsk.err='';S.roleAsk.del=null;S.addingGame=null;renderRole()}return;
     case 'role-pick':{
-      const ra=S.roleAsk;if(!ra)return;S.roleAsk=null;renderRole();
-      const play=b.dataset.r==='play', all=allClosed(), last=all.slice(-1)[0];
-      const lastP=all.filter(isPlay).slice(-1)[0];
-      const extra=play?{role:'play',buyIn:lastP?num(lastP.buyIn)||100:100,cashOut:null,hostPid:null,hostName:''}:{};
-      if(ra.st){
-        const ps={id:uid(),status:'closed',startedAt:ra.st,endedAt:ra.en,location:ra.loc,game:ra.g||gamesList()[0],entries:[],lastBuyIn:100,createdAt:Date.now(),...extra};
-        S.sessions[ps.id]=ps;save('sessions',ps,0);if((S.role==='play')!==play)setRole(play?'play':'host');S.draft=null;S.addingGame=null;S.past=false;S.editing=ps.id;location.hash='#history';window.scrollTo(0,0);break}
-      const loc=S.draft?.loc??(last?.location||'');
-      const ns={id:uid(),status:'open',startedAt:Date.now(),endedAt:null,location:loc,game:ra.g||gamesList()[0],entries:[],lastBuyIn:100,createdAt:Date.now(),...extra};
-      S.sessions[ns.id]=ns;save('sessions',ns,0);S.ending=false;S.draft=null;S.addingGame=null;S.past=false;S.metaOpen=false;break}
-    case 'pick-game':{const g=b.dataset.g, L=gamesList();keepDraft();S.addingGame=null;
-      if(!b.classList.contains('on')){S.delGame=null;S.draft={...(S.draft||{}),game:g};break}
-      if(S.delGame!==g){const used=Object.values(S.sessions).filter(x=>(x.game||'')===g).length;
-        const why=L.length<=1?'You need at least one game.':used?`“${g}” has ${used} saved session${used===1?'':'s'}, so it can’t be deleted.`:'';
-        S.delGame=why?null:g;if(why){S.note=why;clearTimeout(S.noteT);S.noteT=setTimeout(()=>{S.note=null;softRender()},2500)}break}
-      const N=L.filter(x=>x!==g);S.games={id:'games',list:N};save('config',S.games,0);S.delGame=null;S.draft={...(S.draft||{}),game:N[0]};break}
-    case 'add-game-start':keepDraft();S.addingGame='start';render();setTimeout(()=>$('#ng-name')?.focus(),0);return;
+      const ra=S.roleAsk;if(!ra||ra.role)return;ra.role=b.dataset.r;ra.at=ev.timeStamp;
+      if(gamesList().length===1)ra.g=gamesList()[0];
+      renderRole();return}
+    case 'su-loc':case 'su-game':case 'su-add':case 'su-go':{
+      const ra=S.roleAsk;if(!ra||ev.timeStamp-ra.at<350)return; /* the second half of a double tap on Hosting must not pick something here */
+      if(act!=='su-go')ra.err='';
+      if(act==='su-loc'){ra.loc=b.dataset.v;ra.del=null;renderRole();return}
+      if(act==='su-add'){ra.del=null;S.addingGame='setup';renderRole();$('#ng-name')?.focus();return}
+      if(act==='su-game'){const g=b.dataset.g,L=gamesList();S.addingGame=null;
+        if(ra.g!==g){ra.g=g;ra.del=null}
+        else if(ra.del!==g){const used=Object.values(S.sessions).filter(x=>(x.game||'')===g).length;
+          ra.err=L.length<=1?'You need at least one game.':used?`“${g}” has ${used} saved session${used===1?'':'s'}, so it can’t be deleted.`:'';ra.del=ra.err?null:g}
+        else{S.games={id:'games',list:L.filter(x=>x!==g)};save('config',S.games,0);ra.g=null;ra.del=null}
+        renderRole();return}
+      /* start: both have to be picked */
+      const typed=(ra.loc||'').replace(/\s+/g,' ').trim(),loc=knownPlaces().find(x=>x.toLowerCase()===typed.toLowerCase())||typed;
+      ra.err=!loc&&!ra.g?'Pick a location and a game.':!loc?'Pick a location, or type a new one.':!ra.g?'Pick a game.':'';
+      if(ra.err){ra.del=null;renderRole();return}
+      const play=ra.role==='play',lastP=allClosed().filter(isPlay).slice(-1)[0];
+      const base={id:uid(),location:loc,game:ra.g,entries:[],lastBuyIn:100,createdAt:Date.now(),...(play?{role:'play',buyIn:lastP?num(lastP.buyIn)||100:100,cashOut:null,hostPid:null,hostName:''}:{})};
+      const ns=ra.st?{...base,status:'closed',startedAt:ra.st,endedAt:ra.en}:{...base,status:'open',startedAt:Date.now(),endedAt:null};
+      S.sessions[ns.id]=ns;save('sessions',ns,0);S.roleAsk=null;S.addingGame=null;S.draft=null;S.past=false;renderRole();window.scrollTo(0,0);
+      if(ra.st){if((S.role==='play')!==play)setRole(play?'play':'host');S.editing=ns.id;location.hash='#history'}
+      else{S.ending=false;S.metaOpen=false}
+      break}
     case 'toggle-past':keepDraft();S.past=!S.past;window.scrollTo(0,0);break;
     case 'add':{
       if(isPlay(s)){
@@ -136,8 +143,8 @@ document.addEventListener('click',ev=>{
       if(!name){if(err)err.textContent='Enter a game name.';return}
       let L=gamesList().slice(),hit=L.find(g=>g.toLowerCase()===name.toLowerCase());
       if(!hit){L.push(name);hit=name;S.games={id:'games',list:L};save('config',S.games,0)}
-      setGame(S.addingGame,hit);S.addingGame=null;break}
-    case 'game-cancel':S.addingGame=null;break;
+      const inSetup=S.addingGame==='setup';setGame(S.addingGame,hit);S.addingGame=null;if(inSetup){renderRole();return}break}
+    case 'game-cancel':S.addingGame=null;if(S.roleAsk){renderRole();return}break;
     case 'end-start':S.ending=true;break;
     case 'end-cancel':S.ending=false;break;
     case 'end':{
@@ -167,9 +174,8 @@ document.addEventListener('change',ev=>{
   if(el.id==='bk-file'&&el.files&&el.files[0]){const f=el.files[0];S.expMenu=false;f.text().then(t=>{S.bkMsg=importBackup(t);render()});return}
   if(el.dataset.gamesel){
     const ctx=el.dataset.gamesel;
-    if(ctx==='start')S.draft={loc:$('#f-loc').value,start:$('#f-start').value,game:el.value==='__add'?(S.draft?.game||''):el.value};
     if(el.value==='__add'){S.addingGame=ctx;render();setTimeout(()=>$('#ng-name')?.focus(),0);return}
-    if(ctx!=='start'){const s=S.sessions[ctx];if(s){s.game=el.value;save('sessions',s)}}
+    const s=S.sessions[ctx];if(s){s.game=el.value;save('sessions',s)}
     S.addingGame=null;return}
   if(el.dataset.meta){
     const s=curSession(el); if(!s)return; const k=el.dataset.meta;
@@ -187,6 +193,8 @@ document.addEventListener('input',ev=>{
   const el=ev.target;
   if(el.id==='add-name'||el.id==='add-amt'){const e=$('#add-err');if(e)e.textContent='';if(el.id==='add-name'){S.dropIx=0;openDrop()}return}
   if(el.id==='h-q'){S.hq=el.value;const l=$('#hist-list');if(l)l.innerHTML=histList();return}
+  if(el.id==='su-place'&&S.roleAsk){const v=el.value.trim().toLowerCase();S.roleAsk.loc=el.value;const e=$('#su-err');if(e)e.textContent='';
+    document.querySelectorAll('[data-act=su-loc]').forEach(x=>{const on=x.dataset.v.toLowerCase()===v;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});return}
   if(el.id==='rn-name'){const e=$('#rn-err');if(e)e.textContent='';return}
   if(el.dataset.pf){
     const s=curSession(el); if(!s)return;
@@ -203,6 +211,7 @@ document.addEventListener('input',ev=>{
 document.addEventListener('keydown',ev=>{
   if(ev.target.id==='add-name'&&dropKey(ev))return;
   if(ev.target.id==='rn-name'){if(ev.key==='Enter'){ev.preventDefault();$('[data-act=p-rename]')?.click()}else if(ev.key==='Escape'){$('[data-act=p-cancel]')?.click()}return}
+if(ev.key==='Enter'&&ev.target.id==='su-place'){ev.preventDefault();ev.target.blur();return}
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{

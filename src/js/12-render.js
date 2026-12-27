@@ -22,7 +22,7 @@ function render(){
   let html='';
   if(S.mode==='local'&&!S.localOK)html+=`<div class="banner bad">This browser won’t let the app save. Your sessions will be lost when you close the page.</div>`;
   if(!S.canWrite)html+=`<div class="banner">View only: you can see the numbers but not change them.</div>`;
-  /* on Home these float under the game buttons (viewSession places them), so nothing gets pushed down */
+  /* on Home these float under the date (viewSession places them), so nothing gets pushed down */
   let bars='';
   if(S.update)bars+=`<div class="banner">A new version of the app is ready. <button class="btn sm" data-act="update">Load it</button></div>`;
   if(S.note)html+=`<div class="banner">${esc(S.note)}</div>`;
@@ -34,7 +34,7 @@ function render(){
   $('#app').innerHTML=html;
   renderSheet();
   space(S.mode!=='loading');
-  document.body.classList.toggle('homefit',S.view==='session'&&!open&&!S.past&&!S.addingGame&&S.mode!=='loading');
+  document.body.classList.toggle('homefit',S.view==='session'&&!open&&!S.past&&S.mode!=='loading');
   fitVars();fitText();
   $('#app').classList.toggle('anim',!!S.anim);S.anim=false;
   if(!S.canWrite)$('#app').querySelectorAll('input,select,button[data-act]:not([data-act=range]):not([data-act=persp]):not([data-act=dismiss]):not([data-act=back]):not([data-act=open])').forEach(el=>el.disabled=true);

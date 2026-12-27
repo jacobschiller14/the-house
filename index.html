@@ -134,6 +134,14 @@ label.hbtn{flex-direction:row;margin:0}
 .hostchip{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:10px 12px}
 .hostchip .m{flex:1;min-width:0}
 .hostchip .m small{display:block;color:var(--muted);font-size:12px}
+/* step 2: location and game */
+.su-body h3{font-size:15px;font-weight:600;margin:6px 0 10px}
+.su-body h3:not(:first-child){margin-top:22px}
+.su-body .pills+input{margin-top:10px}
+.su-body .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.su-body{padding-bottom:12px}
+.su-foot{padding:4px 20px calc(16px + env(safe-area-inset-bottom))}
+.su-foot .err{min-height:20px;margin:0 0 6px;text-align:center}
 .hsep{height:1px;background:var(--line2);margin:4px 6px}
 .uav{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex:none;background-size:cover;background-position:center;font-family:var(--display);font-weight:700;letter-spacing:.02em}
 .hacct2{display:flex;align-items:center;gap:12px;width:100%;padding:10px;background:transparent;border:0;border-radius:10px;color:var(--text);text-align:left;cursor:pointer;font:inherit}
@@ -577,7 +585,7 @@ body.homefit .go-t{font-size:clamp(16px,2.4lvh,20px)}
 .addgame{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:12px}
 
 
-/* message bars on Home: float under the game buttons, over the sky, so the moon and "Log a past night" stay put */
+/* message bars on Home: float under the date, over the sky, so the moon and "Log a past night" stay put */
 .h-bars{position:absolute;top:0;left:20px;right:20px;z-index:5;max-width:560px;margin:0 auto}
 .h-bars .banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;background:#15181e;border-color:rgba(var(--acc-rgb),.22);color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.55)}
 .h-bars .btn{flex:none}
@@ -1322,6 +1330,22 @@ function renderAcct(){
 /* big numbers shrink until they fit their card instead of pushing the page wider */
 function fitOne(el){if(el.dataset.fs0===undefined)el.dataset.fs0=el.style.fontSize||'';el.style.fontSize=el.dataset.fs0;let fs=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&fs>12&&n++<40){fs-=1.5;el.style.fontSize=fs+'px'}}
 function fitText(){document.querySelectorAll('.kpi b,.fr b,#g-total,.bd-lv,.rm-v,.sum b').forEach(fitOne)}
+/* places used before, latest first */
+function knownPlaces(){const seen={},out=[];Object.values(S.sessions).filter(s=>typeof s.location==='string'&&s.location.trim()).sort((a,b)=>(b.startedAt||0)-(a.startedAt||0))
+  .forEach(s=>{const l=s.location.trim(),k=l.toLowerCase();if(!seen[k]){seen[k]=1;out.push(l)}});return out}
+/* step 2 of starting a session: where and what. Both are needed before players can be added */
+function setupStep(r){
+  const loc=(r.loc||'').trim().toLowerCase(),places=knownPlaces().slice(0,8);
+  const pill=(act,k,v,on,del)=>`<button type="button" role="radio" aria-checked="${on}" class="pill ${on?'on':''} ${del?'del':''}" data-act="${act}" data-${k}="${esc(v)}">${del?`Tap again to delete “${esc(v)}”`:esc(v)}</button>`;
+  return `<div class="gf-body acct-body su-body">
+      <h3 id="su-l1">Location</h3>
+      ${places.length?`<div class="pills" role="radiogroup" aria-labelledby="su-l1">${places.map(p=>pill('su-loc','v',p,p.toLowerCase()===loc)).join('')}</div>`:''}
+      <input id="su-place" maxlength="60" autocomplete="off" aria-label="Location" placeholder="${places.length?'Or type a new place':'e.g. My place'}" value="${esc(r.loc||'')}">
+      <h3 id="su-l2">Game</h3>
+      <div class="pills" role="radiogroup" aria-labelledby="su-l2">${gamesList().map(g=>pill('su-game','g',g,g===r.g,g===r.del)).join('')}<button type="button" class="pill pill-add" data-act="su-add">+ Game</button></div>
+      ${addGameRow('setup')}
+    </div>
+    <div class="su-foot"><div class="err" id="su-err" role="alert">${esc(r.err||'')}</div><button class="gf-go" data-act="su-go">${r.st?'Add players':'Start session'}</button></div>`}
 function renderRole(){
   let root=$('#role-root');
   if(!root){root=document.createElement('div');root.id='role-root';document.body.appendChild(root)}
@@ -1329,17 +1353,19 @@ function renderRole(){
   if(!r){root.innerHTML='';if(!S.fd&&!S.acct)document.body.classList.remove('sheet-open');return}
   const an=r.anim?' anim':'';r.anim=false;
   const opt=(k,t,d,ic)=>`<button class="role-opt" data-act="role-pick" data-r="${k}"><span class="role-ic" aria-hidden="true">${ic}</span><span class="role-m"><b>${t}</b></span>${IC_CHEV}</button>`;
+  const top=root.querySelector('.su-body')?.scrollTop||0;
   root.innerHTML=`<div class="gf-scrim${an}" data-act="role-close"></div>
-  <div class="gf-sheet acct${an}" role="dialog" aria-modal="true" aria-label="Hosting or playing">
+  <div class="gf-sheet acct${an}" role="dialog" aria-modal="true" aria-label="${r.role?'Location and game':'Hosting or playing'}">
     <div class="gf-grab"></div>
-    <div class="gf-head"><button class="gf-x" data-act="role-close" aria-label="Close">×</button><b>${r.st?'Log a past night':'Start session'}</b><span style="min-width:44px"></span></div>
-    <div class="gf-body acct-body">
-      <p class="hint" style="margin:0 0 14px">${esc(r.g||'')}${r.st?' · '+dfmt(r.st,{weekday:'short',month:'short',day:'numeric'}):''}. Are you hosting or playing?</p>
+    <div class="gf-head">${r.role?'<button class="gf-x" data-act="role-back" aria-label="Back">‹</button>':'<button class="gf-x" data-act="role-close" aria-label="Close">×</button>'}<b>${r.role?(r.role==='play'?'Playing':'Hosting'):r.st?'Log a past night':'Start session'}</b><span style="min-width:44px"></span></div>
+    ${r.role?setupStep(r):`<div class="gf-body acct-body">
+      <p class="hint" style="margin:0 0 14px">${r.st?dfmt(r.st,{weekday:'short',month:'short',day:'numeric'})+'. ':''}Are you hosting or playing?</p>
       ${opt('host','Hosting','You’re the house. Track every player’s buy-ins and cash-outs.','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>')}
       ${opt('play','Playing','You’re at someone else’s table. Track just your own buy-in and cash-out.','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>')}
-    </div>
+    </div>`}
   </div>`;
   document.body.classList.add('sheet-open');
+  const sb=root.querySelector('.su-body');if(sb)sb.scrollTop=top;
 }
 function afterSessionSaved(){
   if(!cloud.on())return;
@@ -1391,7 +1417,7 @@ function render(){
   let html='';
   if(S.mode==='local'&&!S.localOK)html+=`<div class="banner bad">This browser won’t let the app save. Your sessions will be lost when you close the page.</div>`;
   if(!S.canWrite)html+=`<div class="banner">View only: you can see the numbers but not change them.</div>`;
-  /* on Home these float under the game buttons (viewSession places them), so nothing gets pushed down */
+  /* on Home these float under the date (viewSession places them), so nothing gets pushed down */
   let bars='';
   if(S.update)bars+=`<div class="banner">A new version of the app is ready. <button class="btn sm" data-act="update">Load it</button></div>`;
   if(S.note)html+=`<div class="banner">${esc(S.note)}</div>`;
@@ -1403,7 +1429,7 @@ function render(){
   $('#app').innerHTML=html;
   renderSheet();
   space(S.mode!=='loading');
-  document.body.classList.toggle('homefit',S.view==='session'&&!open&&!S.past&&!S.addingGame&&S.mode!=='loading');
+  document.body.classList.toggle('homefit',S.view==='session'&&!open&&!S.past&&S.mode!=='loading');
   fitVars();fitText();
   $('#app').classList.toggle('anim',!!S.anim);S.anim=false;
   if(!S.canWrite)$('#app').querySelectorAll('input,select,button[data-act]:not([data-act=range]):not([data-act=persp]):not([data-act=dismiss]):not([data-act=back]):not([data-act=open])').forEach(el=>el.disabled=true);
@@ -1415,22 +1441,17 @@ let homeBars=''; /* message bars for Home, set by render() */
 function viewSession(){
   const s=openSession();
   if(s)return editor(s,'live');
-  const all=allClosed(), last=all.slice(-1)[0], L=gamesList();
-  const g=(S.draft?.game&&L.includes(S.draft.game))?S.draft.game:(L.includes(last?.game)?last.game:L[0]);
   const today=new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
   const play='<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg>';
   return `<div class="start">
     ${S.past?`<div><button class="btn ghost sm" data-act="toggle-past">← Back</button></div>`:''}
     <div><div class="eyebrow st-date">${today}</div></div>
-    <div class="pills" role="radiogroup" aria-label="Game">${L.map(x=>`<button role="radio" aria-checked="${x===g}" class="pill ${x===g?'on':''} ${S.delGame===x?'del':''}" data-act="pick-game" data-g="${esc(x)}">${S.delGame===x?`Tap again to delete “${esc(x)}”`:esc(x)}</button>`).join('')}<button class="pill pill-add" data-act="add-game-start">+ Game</button></div>
-    ${addGameRow('start')}
     ${S.past?`<section class="card" style="margin:0"><div class="grid">
       <label>Start time<input id="f-start" type="datetime-local" value="${S.draft?.start||toLocalInput(Date.now()-4*36e5)}"></label>
-      <label>End time<input id="f-end" type="datetime-local" value="${S.draft?.end||toLocalInput(Date.now()-36e5)}"></label>
-      <label style="grid-column:1/-1">Location<input id="f-loc" placeholder="e.g. My place" value="${esc(S.draft?.loc??(last?.location||''))}"></label></div>
+      <label>End time<input id="f-end" type="datetime-local" value="${S.draft?.end||toLocalInput(Date.now()-36e5)}"></label></div>
       <div id="past-err" class="err"></div>
-      <p class="hint">No clock runs. You'll add players and their buy-ins and cash-outs on the next screen.</p></section>`:''}
-    <div class="st-go">${homeBars?`<div class="h-bars" role="status">${homeBars}</div>`:''}<div class="go-sys"><i class="station" aria-hidden="true">${IC_STATION}</i><button class="go" data-act="start" data-g="${esc(g)}"><span class="go-t">${S.past?'Log session':'Start session'}</span></button></div></div>
+      <p class="hint">No clock runs. You’ll pick the location and game next, then add players.</p></section>`:''}
+    <div class="st-go">${homeBars?`<div class="h-bars" role="status">${homeBars}</div>`:''}<div class="go-sys"><i class="station" aria-hidden="true">${IC_STATION}</i><button class="go" data-act="start"><span class="go-t">${S.past?'Log session':'Start session'}</span></button></div></div>
     <button class="linkbtn" data-act="toggle-past">${S.past?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Start now instead':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>Log a past night'}</button>
   </div>`;
 }
@@ -2026,9 +2047,9 @@ function histList(){
 }
 
 /* ---------- events ---------- */
-function keepDraft(){const d={...(S.draft||{})};const st=$('#f-start'),en=$('#f-end'),lo=$('#f-loc');if(st)d.start=st.value;if(en)d.end=en.value;if(lo)d.loc=lo.value;S.draft=d}
+function keepDraft(){const d={...(S.draft||{})};const st=$('#f-start'),en=$('#f-end');if(st)d.start=st.value;if(en)d.end=en.value;S.draft=d}
 function setGame(ctx,g){
-  if(ctx==='start'){keepDraft();S.draft={...(S.draft||{}),game:g};return}
+  if(ctx==='setup'){if(S.roleAsk)S.roleAsk.g=g;return}
   const s=S.sessions[ctx];if(s){s.game=g;save('sessions',s,0)}
 }
 function curSession(el){const r=el.closest('[data-sid]');return r?S.sessions[r.dataset.sid]:null}
@@ -2037,10 +2058,8 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');
   if(!b&&S.expMenu&&!ev.target.closest('.hmenu')){S.expMenu=false;renderHeader();return}
   if(S.roleMenu&&(!b||!['role-menu','role-set'].includes(b.dataset.act))){S.roleMenu=false;if(!b){render();return}}
-  if(!b&&S.delGame){S.delGame=null;render();return}
   if(!b||b.disabled)return;
   const act=b.dataset.act, s=curSession(b), i=+b.dataset.i;
-  if(act!=='pick-game'&&S.delGame){S.delGame=null}
   if(act!=='ask'&&act!=='discard'&&act!=='del'&&act!=='p-del')S.confirm=null;
   if(!['exp-menu','exp-pick','sky-move','acct-sync'].includes(act))S.expMenu=false;
   if(/^g-/.test(act)){gateHandle(act,b);return}
@@ -2101,30 +2120,39 @@ document.addEventListener('click',ev=>{
         if(!st||!en){err.textContent='Enter a start and end time.';return}
         if(en<=st){err.textContent='The end time has to be after the start time.';return}
         if(en>Date.now()+6e4){err.textContent='The end time can’t be in the future. Use Start session for a game that’s still going.';return}
-        keepDraft();S.roleAsk={g:b.dataset.g,st,en,loc:($('#f-loc')?.value||'').trim(),anim:true}}
+        keepDraft();S.roleAsk={st,en,anim:true}}
       else{
         /* the screen is locked during the launch; still, only open if Home is showing */
-        launchRocket(()=>{const n=$('.go');if(!n||S.past||S.gate||S.acct||S.roleAsk)return;S.roleAsk={g:n.dataset.g,anim:true};renderRole()});return}
+        launchRocket(()=>{if(!$('.go')||S.past||S.gate||S.acct||S.roleAsk)return;S.roleAsk={anim:true};renderRole()});return}
       renderRole();return}
-    case 'role-close':S.roleAsk=null;renderRole();return;
+    case 'role-close':S.roleAsk=null;S.addingGame=null;renderRole();return;
+    case 'role-back':if(S.roleAsk){S.roleAsk.role=null;S.roleAsk.err='';S.roleAsk.del=null;S.addingGame=null;renderRole()}return;
     case 'role-pick':{
-      const ra=S.roleAsk;if(!ra)return;S.roleAsk=null;renderRole();
-      const play=b.dataset.r==='play', all=allClosed(), last=all.slice(-1)[0];
-      const lastP=all.filter(isPlay).slice(-1)[0];
-      const extra=play?{role:'play',buyIn:lastP?num(lastP.buyIn)||100:100,cashOut:null,hostPid:null,hostName:''}:{};
-      if(ra.st){
-        const ps={id:uid(),status:'closed',startedAt:ra.st,endedAt:ra.en,location:ra.loc,game:ra.g||gamesList()[0],entries:[],lastBuyIn:100,createdAt:Date.now(),...extra};
-        S.sessions[ps.id]=ps;save('sessions',ps,0);if((S.role==='play')!==play)setRole(play?'play':'host');S.draft=null;S.addingGame=null;S.past=false;S.editing=ps.id;location.hash='#history';window.scrollTo(0,0);break}
-      const loc=S.draft?.loc??(last?.location||'');
-      const ns={id:uid(),status:'open',startedAt:Date.now(),endedAt:null,location:loc,game:ra.g||gamesList()[0],entries:[],lastBuyIn:100,createdAt:Date.now(),...extra};
-      S.sessions[ns.id]=ns;save('sessions',ns,0);S.ending=false;S.draft=null;S.addingGame=null;S.past=false;S.metaOpen=false;break}
-    case 'pick-game':{const g=b.dataset.g, L=gamesList();keepDraft();S.addingGame=null;
-      if(!b.classList.contains('on')){S.delGame=null;S.draft={...(S.draft||{}),game:g};break}
-      if(S.delGame!==g){const used=Object.values(S.sessions).filter(x=>(x.game||'')===g).length;
-        const why=L.length<=1?'You need at least one game.':used?`“${g}” has ${used} saved session${used===1?'':'s'}, so it can’t be deleted.`:'';
-        S.delGame=why?null:g;if(why){S.note=why;clearTimeout(S.noteT);S.noteT=setTimeout(()=>{S.note=null;softRender()},2500)}break}
-      const N=L.filter(x=>x!==g);S.games={id:'games',list:N};save('config',S.games,0);S.delGame=null;S.draft={...(S.draft||{}),game:N[0]};break}
-    case 'add-game-start':keepDraft();S.addingGame='start';render();setTimeout(()=>$('#ng-name')?.focus(),0);return;
+      const ra=S.roleAsk;if(!ra||ra.role)return;ra.role=b.dataset.r;ra.at=ev.timeStamp;
+      if(gamesList().length===1)ra.g=gamesList()[0];
+      renderRole();return}
+    case 'su-loc':case 'su-game':case 'su-add':case 'su-go':{
+      const ra=S.roleAsk;if(!ra||ev.timeStamp-ra.at<350)return; /* the second half of a double tap on Hosting must not pick something here */
+      if(act!=='su-go')ra.err='';
+      if(act==='su-loc'){ra.loc=b.dataset.v;ra.del=null;renderRole();return}
+      if(act==='su-add'){ra.del=null;S.addingGame='setup';renderRole();$('#ng-name')?.focus();return}
+      if(act==='su-game'){const g=b.dataset.g,L=gamesList();S.addingGame=null;
+        if(ra.g!==g){ra.g=g;ra.del=null}
+        else if(ra.del!==g){const used=Object.values(S.sessions).filter(x=>(x.game||'')===g).length;
+          ra.err=L.length<=1?'You need at least one game.':used?`“${g}” has ${used} saved session${used===1?'':'s'}, so it can’t be deleted.`:'';ra.del=ra.err?null:g}
+        else{S.games={id:'games',list:L.filter(x=>x!==g)};save('config',S.games,0);ra.g=null;ra.del=null}
+        renderRole();return}
+      /* start: both have to be picked */
+      const typed=(ra.loc||'').replace(/\s+/g,' ').trim(),loc=knownPlaces().find(x=>x.toLowerCase()===typed.toLowerCase())||typed;
+      ra.err=!loc&&!ra.g?'Pick a location and a game.':!loc?'Pick a location, or type a new one.':!ra.g?'Pick a game.':'';
+      if(ra.err){ra.del=null;renderRole();return}
+      const play=ra.role==='play',lastP=allClosed().filter(isPlay).slice(-1)[0];
+      const base={id:uid(),location:loc,game:ra.g,entries:[],lastBuyIn:100,createdAt:Date.now(),...(play?{role:'play',buyIn:lastP?num(lastP.buyIn)||100:100,cashOut:null,hostPid:null,hostName:''}:{})};
+      const ns=ra.st?{...base,status:'closed',startedAt:ra.st,endedAt:ra.en}:{...base,status:'open',startedAt:Date.now(),endedAt:null};
+      S.sessions[ns.id]=ns;save('sessions',ns,0);S.roleAsk=null;S.addingGame=null;S.draft=null;S.past=false;renderRole();window.scrollTo(0,0);
+      if(ra.st){if((S.role==='play')!==play)setRole(play?'play':'host');S.editing=ns.id;location.hash='#history'}
+      else{S.ending=false;S.metaOpen=false}
+      break}
     case 'toggle-past':keepDraft();S.past=!S.past;window.scrollTo(0,0);break;
     case 'add':{
       if(isPlay(s)){
@@ -2163,8 +2191,8 @@ document.addEventListener('click',ev=>{
       if(!name){if(err)err.textContent='Enter a game name.';return}
       let L=gamesList().slice(),hit=L.find(g=>g.toLowerCase()===name.toLowerCase());
       if(!hit){L.push(name);hit=name;S.games={id:'games',list:L};save('config',S.games,0)}
-      setGame(S.addingGame,hit);S.addingGame=null;break}
-    case 'game-cancel':S.addingGame=null;break;
+      const inSetup=S.addingGame==='setup';setGame(S.addingGame,hit);S.addingGame=null;if(inSetup){renderRole();return}break}
+    case 'game-cancel':S.addingGame=null;if(S.roleAsk){renderRole();return}break;
     case 'end-start':S.ending=true;break;
     case 'end-cancel':S.ending=false;break;
     case 'end':{
@@ -2194,9 +2222,8 @@ document.addEventListener('change',ev=>{
   if(el.id==='bk-file'&&el.files&&el.files[0]){const f=el.files[0];S.expMenu=false;f.text().then(t=>{S.bkMsg=importBackup(t);render()});return}
   if(el.dataset.gamesel){
     const ctx=el.dataset.gamesel;
-    if(ctx==='start')S.draft={loc:$('#f-loc').value,start:$('#f-start').value,game:el.value==='__add'?(S.draft?.game||''):el.value};
     if(el.value==='__add'){S.addingGame=ctx;render();setTimeout(()=>$('#ng-name')?.focus(),0);return}
-    if(ctx!=='start'){const s=S.sessions[ctx];if(s){s.game=el.value;save('sessions',s)}}
+    const s=S.sessions[ctx];if(s){s.game=el.value;save('sessions',s)}
     S.addingGame=null;return}
   if(el.dataset.meta){
     const s=curSession(el); if(!s)return; const k=el.dataset.meta;
@@ -2214,6 +2241,8 @@ document.addEventListener('input',ev=>{
   const el=ev.target;
   if(el.id==='add-name'||el.id==='add-amt'){const e=$('#add-err');if(e)e.textContent='';if(el.id==='add-name'){S.dropIx=0;openDrop()}return}
   if(el.id==='h-q'){S.hq=el.value;const l=$('#hist-list');if(l)l.innerHTML=histList();return}
+  if(el.id==='su-place'&&S.roleAsk){const v=el.value.trim().toLowerCase();S.roleAsk.loc=el.value;const e=$('#su-err');if(e)e.textContent='';
+    document.querySelectorAll('[data-act=su-loc]').forEach(x=>{const on=x.dataset.v.toLowerCase()===v;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});return}
   if(el.id==='rn-name'){const e=$('#rn-err');if(e)e.textContent='';return}
   if(el.dataset.pf){
     const s=curSession(el); if(!s)return;
@@ -2230,13 +2259,14 @@ document.addEventListener('input',ev=>{
 document.addEventListener('keydown',ev=>{
   if(ev.target.id==='add-name'&&dropKey(ev))return;
   if(ev.target.id==='rn-name'){if(ev.key==='Enter'){ev.preventDefault();$('[data-act=p-rename]')?.click()}else if(ev.key==='Escape'){$('[data-act=p-cancel]')?.click()}return}
+if(ev.key==='Enter'&&ev.target.id==='su-place'){ev.preventDefault();ev.target.blur();return}
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{
   if(launching){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture during a launch: stay on Home */
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-29s';
+const BUILD='2026-12-29t';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

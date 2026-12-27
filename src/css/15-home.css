@@ -34,7 +34,7 @@ body.homefit .go-t{font-size:clamp(16px,2.4lvh,20px)}
 .addgame{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:12px}
 
 
-/* message bars on Home: float under the game buttons, over the sky, so the moon and "Log a past night" stay put */
+/* message bars on Home: float under the date, over the sky, so the moon and "Log a past night" stay put */
 .h-bars{position:absolute;top:0;left:20px;right:20px;z-index:5;max-width:560px;margin:0 auto}
 .h-bars .banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;background:#15181e;border-color:rgba(var(--acc-rgb),.22);color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.55)}
 .h-bars .btn{flex:none}

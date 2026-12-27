@@ -9,3 +9,11 @@
 .hostchip{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:10px 12px}
 .hostchip .m{flex:1;min-width:0}
 .hostchip .m small{display:block;color:var(--muted);font-size:12px}
+/* step 2: location and game */
+.su-body h3{font-size:15px;font-weight:600;margin:6px 0 10px}
+.su-body h3:not(:first-child){margin-top:22px}
+.su-body .pills+input{margin-top:10px}
+.su-body .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.su-body{padding-bottom:12px}
+.su-foot{padding:4px 20px calc(16px + env(safe-area-inset-bottom))}
+.su-foot .err{min-height:20px;margin:0 0 6px;text-align:center}

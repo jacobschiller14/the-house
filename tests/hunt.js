@@ -61,6 +61,8 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     if(await has(pg,'[data-act=bd-open]'))for(const k of ['week','month','loc']){await go(pg,'#graphs');await tap(pg,`[data-act=bd-open][data-k=${k}]`);await sane(pg,tag+' by '+k);await shot(pg,tag+'-by'+k)}
     await go(pg,'#graphs');if(await has(pg,'[data-act=gf-open]')){await tap(pg,'[data-act=gf-open]');await sane(pg,tag+' filter');await tap(pg,'.gf-x')}};
   const model=pg=>pg.evaluate(()=>({S:JSON.parse(JSON.stringify({sessions:S.sessions,players:S.players,role:S.role}))}));
+  /* step 2 of starting: pick a place and a game */
+  const setup=async(pg,g='Blackjack',l='My place')=>{await pg.waitForTimeout(400);await pg.fill('#su-place',l);await tap(pg,`[data-act=su-game][data-g="${g}"]`);await tap(pg,'[data-act=su-go]')};
   const scen=async(name,fn)=>{if(process.env.ONLY&&!process.env.ONLY.split(',').includes(name))return;cur=name;console.log('• '+name);try{await fn()}catch(e){bad('crashed: '+e.message.split('\n')[0])}};
 
   await scen('empty-app',async()=>{const pg=await open(null);await tour(pg,'empty');
@@ -68,12 +70,12 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await pg.fill('#f-start','');await tap(pg,'.go');if(!(await pg.textContent('#past-err')).trim())bad('no error for blank past-night time');
     await pg.fill('#f-start','2026-12-20T20:00');await pg.fill('#f-end','2026-12-20T19:00');await tap(pg,'.go');if(!/after/.test(await pg.textContent('#past-err')))bad('no error for end before start');
     await pg.fill('#f-end','2030-01-01T10:00');await tap(pg,'.go');if(!/future/.test(await pg.textContent('#past-err')))bad('no error for future end');
-    await pg.fill('#f-end','2026-12-20T23:00');await tap(pg,'.go');if(await has(pg,'.role-opt'))await tap(pg,'[data-act=role-pick][data-r=host]');
+    await pg.fill('#f-end','2026-12-20T23:00');await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');await setup(pg);
     const m=await model(pg);if(Object.keys(m.S.sessions).length!==1)bad('past night not created');
     await pg._ctx.close()});
 
   await scen('host-session',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
-    await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');
+    await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');await setup(pg);
     await tap(pg,'[data-act=add]');if(!(await pg.textContent('#add-err')).trim())bad('no error adding blank name');
     await pg.fill('#add-name','Al');await pg.waitForTimeout(150);if(await has(pg,'[data-pick="0"]'))await tap(pg,'[data-pick="0"]');else bad('saved-player dropdown missing');
     await pg.fill('#add-name','alex');await pg.fill('#add-amt','50');await tap(pg,'[data-act=add]');
@@ -103,7 +105,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await pg._ctx.close()});
 
   await scen('play-session',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
-    await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=play]');
+    await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=play]');await setup(pg);
     await tap(pg,'[data-act=add]');if(!(await pg.textContent('#add-err')).trim())bad('no error for blank host');
     await pg.fill('#add-name','Brand New Host');await tap(pg,'[data-act=add]');await tap(pg,'[data-act=host-clear]');
     await pg.fill('#add-name','Be');await pg.waitForTimeout(150);if(await has(pg,'[data-pick="0"]'))await tap(pg,'[data-pick="0"]');
@@ -120,7 +122,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await pg._ctx.close()});
 
   await scen('discard-and-switch',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
-    await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');
+    await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');await setup(pg);
     await tap(pg,'#hlogo');await tap(pg,'[data-act=role-set][data-r=play]');await go(pg,'#session');
     if(!(await has(pg,'[data-act=end-start]')))bad('live session hidden after switching to Playing');
     await go(pg,'#stats');await sane(pg,'stats while live');
@@ -138,7 +140,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     if(await pg.locator('.role-opt').count())bad('Hosting or Playing opened before the rocket lifted off');if(await pg.locator('.launch').count()!==1)bad('double tap did not start exactly one launch');
     await pg.waitForTimeout(3300);const o=await pg.locator('.role-opt').count();if(o!==2)bad('Hosting or Playing did not open after the launch: '+o);
     await pg.waitForTimeout(2000);if(await pg.locator('.launch').count())bad('launch not cleaned up');
-    if(o)await pg.locator('[data-act=role-pick][data-r=host]').dblclick();await pg.waitForTimeout(300);
+    if(o)await pg.locator('[data-act=role-pick][data-r=host]').dblclick();await pg.waitForTimeout(300);if(await pg.evaluate(()=>S.roleAsk&&(S.roleAsk.g||S.roleAsk.loc)))bad('double tap on Hosting picked a place or game');await setup(pg);
     const nOpen=await pg.evaluate(()=>Object.values(S.sessions).filter(s=>s.status==='open').length);if(nOpen>1)bad('double tap created '+nOpen+' live sessions');
     await pg._ctx.close()});
 
@@ -187,15 +189,25 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await pg._ctx.close()});
 
   await scen('games',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
-    const add=async n=>{await tap(pg,'[data-act=add-game-start]');await pg.fill('#ng-name',n);await tap(pg,'[data-act=game-save]')};
-    await add('');const e=await pg.textContent('#ng-err').catch(()=>'');if(!e.trim())bad('no error for blank game');
-    if(await has(pg,'[data-act=game-cancel]'))await tap(pg,'[data-act=game-cancel]');
-    await add('blackjack');let L=await pg.evaluate(()=>gamesList());if(L.filter(x=>x.toLowerCase()==='blackjack').length>1)bad('duplicate game allowed');
-    if(await has(pg,'[data-act=game-cancel]'))await tap(pg,'[data-act=game-cancel]');
+    if(await pg.locator('main .pill').count())bad('games still on Home');
+    const sheet=async()=>{await pg.evaluate(()=>{S.roleAsk={role:'host',at:0};renderRole()});await pg.waitForTimeout(200)};
+    await sheet();const list=()=>pg.evaluate(()=>gamesList());
+    await tap(pg,'[data-act=su-go]');if(!/location and a game/.test(await pg.textContent('#su-err')))bad('started without a place and game');
+    await pg.fill('#su-place','  dorm ');await tap(pg,'[data-act=su-go]');if(!/Pick a game/.test(await pg.textContent('#su-err')))bad('started without a game');
+    if(await pg.inputValue('#su-place')!=='  dorm ')bad('typed place lost');
+    const add=async n=>{await tap(pg,'[data-act=su-add]');await pg.fill('#ng-name',n);await tap(pg,'[data-act=game-save]')};
+    await add('');if(!(await pg.textContent('#ng-err').catch(()=>'')).trim())bad('no error for blank game');await tap(pg,'[data-act=game-cancel]');
+    await add('blackjack');if((await list()).filter(x=>x.toLowerCase()==='blackjack').length>1)bad('duplicate game allowed');
     await add('Pai Gow Poker With A Very Long Name Indeed');await sane(pg,'long game');await shot(pg,'longgame');
-    await tap(pg,'.pill.on');await tap(pg,'.pill.del');L=await pg.evaluate(()=>gamesList());if(L.some(x=>x.startsWith('Pai Gow')))bad('could not delete unused game');
-    await tap(pg,'.pill[data-g="Blackjack"]');await tap(pg,'.pill.on');if(await has(pg,'.pill.del'))bad('could start deleting a game with sessions');
-    await pg.reload();await pg.waitForTimeout(500);L=await pg.evaluate(()=>gamesList());if(L.some(x=>x.startsWith('Pai Gow')))bad('deleted game came back after reload');
+    await tap(pg,'[data-act=su-game].on');await tap(pg,'.pill.del');if((await list()).some(x=>x.startsWith('Pai Gow')))bad('could not delete unused game');
+    await tap(pg,'[data-act=su-game][data-g="Blackjack"]');await tap(pg,'[data-act=su-game].on');if(await has(pg,'.pill.del'))bad('could start deleting a game with sessions');
+    if(!/can’t be deleted/.test(await pg.textContent('#su-err')))bad('no reason given for keeping a used game');
+    for(let k=0;k<25;k++)await pg.evaluate(k=>{const L=gamesList().slice();L.push('Game '+k);S.games={id:'games',list:L};renderRole()},k);
+    for(const [w,h] of [[320,568],[844,390],[390,844]]){await pg.setViewportSize({width:w,height:h});await pg.waitForTimeout(150);
+      const o=await pg.evaluate(()=>{const b=document.querySelector('[data-act=su-go]').getBoundingClientRect(),e=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {go:b.bottom<=innerHeight&&!!(e&&e.closest('[data-act=su-go]')),scroll:document.querySelector('.su-body').clientHeight>60}});if(!o.go||!o.scroll)bad(`${w}x${h}: many games hide the Start button`)}
+    await tap(pg,'[data-act=su-go]');const s=await pg.evaluate(()=>{const s=openSession();return s&&{l:s.location,g:s.game}});if(!s||s.g!=='Blackjack')bad('session did not start with the picked game');
+    if(!s||s.l.toLowerCase()!=='dorm'||s.l!==s.l.trim())bad('place saved wrong: '+JSON.stringify(s));
+    await pg.reload();await pg.waitForTimeout(500);if((await list()).some(x=>x.startsWith('Pai Gow')))bad('deleted game came back after reload');
     await pg._ctx.close()});
 
   await scen('import-export',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
@@ -227,7 +239,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
   await scen('layouts',async()=>{for(const [w,h] of [[320,568],[844,390],[1024,768],[360,780]]){const pg=await open(seed('normal'),{w,h});await tour(pg,`${w}x${h}`);
     await go(pg,'#session');const f=await pg.evaluate(()=>({nav:document.querySelector('nav').getBoundingClientRect().top,go:document.querySelector('.go').getBoundingClientRect().bottom,lp:document.querySelector('[data-act=toggle-past]').getBoundingClientRect().bottom,sh:document.documentElement.scrollHeight,ih:innerHeight}));
     if(h>w){if(f.go>f.nav)bad(`${w}x${h}: Start button under tab bar`);if(f.lp>f.nav+1)bad(`${w}x${h}: Log a past night under tab bar`)}
-    const o=await pg.evaluate(()=>{const g=document.querySelector('.go').getBoundingClientRect(),l=document.querySelector('[data-act=toggle-past]').getBoundingClientRect(),p=Math.max(...[...document.querySelectorAll('.pills>*')].map(e=>e.getBoundingClientRect().bottom)),n=document.querySelector('nav').getBoundingClientRect().top;return g.top>=p-1&&g.bottom<=l.top+1&&l.bottom<=n+1});if(!o)bad(`${w}x${h}: Home pieces overlap`);
+    const o=await pg.evaluate(()=>{const g=document.querySelector('.go').getBoundingClientRect(),l=document.querySelector('[data-act=toggle-past]').getBoundingClientRect(),p=Math.max(...[...document.querySelectorAll('.st-date')].map(e=>e.getBoundingClientRect().bottom)),n=document.querySelector('nav').getBoundingClientRect().top;return g.top>=p-1&&g.bottom<=l.top+1&&l.bottom<=n+1});if(!o)bad(`${w}x${h}: Home pieces overlap`);
     await pg._ctx.close()}});
 
   await scen('touch-scrub',async()=>{const pg=await open(seed('normal'),{touch:true});await go(pg,'#graphs');
@@ -240,19 +252,19 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
 
   await scen('close-across-minute',async()=>{const pg=await open(null);await go(pg,'#session');
     // start a session, then make the clock cross into the next minute before tapping Close (a session shorter than a minute)
-    await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');await pg.fill('#add-name','Q');await pg.keyboard.press('Enter');await pg.waitForTimeout(200);
+    await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');await setup(pg);await pg.fill('#add-name','Q');await pg.keyboard.press('Enter');await pg.waitForTimeout(200);
     await tap(pg,'[data-act=bust] >> nth=0');await tap(pg,'[data-act=end-start]');
     await pg.evaluate(()=>{const s=Object.values(S.sessions).find(x=>x.status==='open');const m=Math.floor(Date.now()/6e4)*6e4-6e4;s.startedAt=m+30e3;const f=document.querySelector('#f-end');f.value=toLocalInput(m)});
     await tap(pg,'[data-act=end]');
     if(await pg.evaluate(()=>Object.values(S.sessions).some(s=>s.status==='open')))bad('a session under a minute long would not close');
     await pg._ctx.close()});
-  // the message bar on Home floats under the game buttons: nothing moves, everything stays tappable
+  // the message bar on Home floats under the date: nothing moves, everything stays tappable
   await scen('home-message',async()=>{for(const [w,h] of [[390,844],[375,667],[320,568],[844,390]]){
     const pg=await open(seed('normal'),{vw:w,vh:h});await pg.setViewportSize({width:w,height:h});await go(pg,'#session');await pg.waitForTimeout(300);
-    const at=()=>pg.evaluate(()=>['.go','.linkbtn','.pills'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)}));
+    const at=()=>pg.evaluate(()=>['.go','.linkbtn','.st-date'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)}));
     const a=JSON.stringify(await at());await pg.evaluate(()=>{S.bkMsg='Session saved on this phone. It’ll sync when you’re back online.';render()});await pg.waitForTimeout(300);
     if(JSON.stringify(await at())!==a)bad(`${w}x${h}: the message moved the Home screen`);
-    const c=await pg.evaluate(()=>{const R=s=>document.querySelector(s).getBoundingClientRect(),hit=s=>{const r=R(s),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!(e&&e.closest(s))},b=R('.h-bars .banner');return {past:hit('.linkbtn'),go:hit('.go'),under:b.top>=R('.pills').bottom-1,clear:b.bottom<=R('.linkbtn').top,in:b.left>=0&&b.right<=innerWidth}});
+    const c=await pg.evaluate(()=>{const R=s=>document.querySelector(s).getBoundingClientRect(),hit=s=>{const r=R(s),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!(e&&e.closest(s))},b=R('.h-bars .banner');return {past:hit('.linkbtn'),go:hit('.go'),under:b.top>=R('.st-date').bottom-1,clear:b.bottom<=R('.linkbtn').top,in:b.left>=0&&b.right<=innerWidth}});
     for(const k in c)if(!c[k])bad(`${w}x${h}: home message check failed: ${k}`);
     if(h>600){await pg.evaluate(()=>{S.note='A notice that stays at the top of the page';render()});await pg.waitForTimeout(200);if(!await pg.evaluate(()=>{const r=document.querySelector('.linkbtn').getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!(e&&e.closest('.linkbtn'))}))bad(`${w}x${h}: a notice at the top hides Log a past night`);await pg.evaluate(()=>{S.note='';render()})}
     await pg.click('.h-bars [data-act=bk-dismiss]');await pg.waitForTimeout(150);if(await pg.locator('.h-bars').count())bad(`${w}x${h}: OK did not close the message`);
@@ -269,7 +281,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await go(pg,'#session');await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=sky-move]');
     await pg.reload();await pg.waitForTimeout(500);const r=await pg.evaluate(()=>[S.role,S.skyMove,document.querySelector('#logo-l').textContent]);
     if(r[0]!=='play'||r[2]!=='P')bad('role not remembered after reload');if(r[1]!==false)bad('moving background setting not remembered');
-    await go(pg,'#session');await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');await pg.fill('#add-name','Zed');await tap(pg,'[data-act=add]');
+    await go(pg,'#session');await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');await setup(pg);await pg.fill('#add-name','Zed');await tap(pg,'[data-act=add]');
     await pg.reload();await pg.waitForTimeout(500);const live=await pg.evaluate(()=>{const s=Object.values(S.sessions).find(s=>s.status==='open');return s&&s.entries.length});if(live!==1)bad('live session lost on reload');
     await pg.fill('[data-f=cashOut][data-i="0"]','77');await pg.locator('[data-f=cashOut][data-i="0"]').blur();await pg.reload();await pg.waitForTimeout(500);
     const co=await pg.evaluate(()=>{const s=Object.values(S.sessions).find(s=>s.status==='open');return s&&s.entries[0].cashOut});if(co!==77)bad('quick edit lost when app closed right away (got '+co+')');

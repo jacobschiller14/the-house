@@ -44,7 +44,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
   for(const [w,h] of [[375,667],[390,844],[430,932],[844,390]]){const pg=await page(w,h);await go(pg,'#session');
     const f=await pg.evaluate(()=>{const nav=document.querySelector('nav').getBoundingClientRect().top;const lp=document.querySelector('[data-act=toggle-past]');const lb=lp&&lp.getBoundingClientRect();const go=document.querySelector('.go').getBoundingClientRect();
       return {scroll:document.documentElement.scrollHeight>innerHeight+1,lp:!!lb&&lb.bottom<=nav+1,go:go.bottom<=nav,banner:!!document.querySelector('.banner')}});
-    if(f.scroll)bad(`Home ${w}x${h}: page scrolls`);if(!(await pg.evaluate(()=>{const g=document.querySelector('.go').getBoundingClientRect(),l=document.querySelector('[data-act=toggle-past]').getBoundingClientRect(),p=Math.max(...[...document.querySelectorAll('.pills>*')].map(e=>e.getBoundingClientRect().bottom));return g.top>=p-1&&g.bottom<=l.top+1})))bad(`Home ${w}x${h}: Start button overlaps games or Log a past night`);if(!f.go)bad(`Home ${w}x${h}: Start button hidden`);if(!f.lp&&!f.banner)bad(`Home ${w}x${h}: Log a past night hidden`);
+    if(f.scroll)bad(`Home ${w}x${h}: page scrolls`);if(!(await pg.evaluate(()=>{const g=document.querySelector('.go').getBoundingClientRect(),l=document.querySelector('[data-act=toggle-past]').getBoundingClientRect(),p=Math.max(...[...document.querySelectorAll('.st-date')].map(e=>e.getBoundingClientRect().bottom));return g.top>=p-1&&g.bottom<=l.top+1})))bad(`Home ${w}x${h}: Start button overlaps the date or Log a past night`);if(!f.go)bad(`Home ${w}x${h}: Start button hidden`);if(!f.lp&&!f.banner)bad(`Home ${w}x${h}: Log a past night hidden`);
     await check(pg,`home-${w}`,false);await pg.close()}
   const pg=await page(390,844);
   for(const role of ['host','play']){
@@ -73,14 +73,14 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
   await go(pg,'#session');await click(pg,'[data-act=exp-menu]','⋯ menu');await click(pg,'[data-act=exp-pick]','Export');await check(pg,'menu',false);await click(pg,'[data-act=exp-menu]','close menu');
   await click(pg,'#hlogo','H/P token');await check(pg,'role-menu',false);await click(pg,'[data-act=role-set][data-r=host]','Hosting');
   // live hosting session
-  await go(pg,'#session');await click(pg,'.go','Start');await click(pg,'[data-act=role-pick][data-r=host]','Hosting choice');
+  await go(pg,'#session');await click(pg,'.go','Start');await click(pg,'[data-act=role-pick][data-r=host]','Hosting choice');await pg.waitForTimeout(400);await check(pg,'setup-host',false);await pg.fill('#su-place','My place');await click(pg,'[data-act=su-game] >> nth=0','a game');await click(pg,'[data-act=su-go]','Start session');
   await pg.fill('#add-name','Zed Test');await pg.keyboard.press('Enter').catch(()=>{});await pg.waitForTimeout(300);
   if(!(await pg.locator('.prow').count())){await click(pg,'[data-act=add]','Add player')}
   await check(pg,'live-host');
   await click(pg,'[data-act=bust] >> nth=0','Busted');await click(pg,'[data-act=end-start]','End session');await check(pg,'end-host');await click(pg,'[data-act=end]','Close session');
   if(!(await pg.evaluate(()=>!Object.values(S.sessions).some(s=>s.status==='open')))){bad('hosting session did not close');console.log('   debug:',await pg.evaluate(()=>JSON.stringify({u:location.href,on:cloud.on(),seed:!!window.PREVIEW_SEED,open:Object.values(S.sessions).filter(s=>s.status==='open').length,end:!!S.ending,confirm:S.confirm,msg:S.msg})))}
   // live playing session
-  await go(pg,'#session');await click(pg,'.go','Start');await click(pg,'[data-act=role-pick][data-r=play]','Playing choice');await check(pg,'live-play');
+  await go(pg,'#session');await click(pg,'.go','Start');await click(pg,'[data-act=role-pick][data-r=play]','Playing choice');await pg.waitForTimeout(400);await check(pg,'setup-play',false);await pg.fill('#su-place','My place');await click(pg,'[data-act=su-game] >> nth=0','a game');await click(pg,'[data-act=su-go]','Start session');await check(pg,'live-play');
   await click(pg,'[data-act=me-bust]','Busted');await click(pg,'[data-act=end-start]','End session');await click(pg,'[data-act=end]','Close session');
   if(!(await pg.evaluate(()=>!Object.values(S.sessions).some(s=>s.status==='open'))))bad('playing session did not close');
   // past night
