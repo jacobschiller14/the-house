@@ -249,7 +249,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
   // every week of several years, in time zones whose clocks change in opposite halves of the year
   await scen('week-numbers',async()=>{for(const tz of ['America/New_York','Australia/Sydney','Europe/London','UTC']){
     const c=await b.newContext({timezoneId:tz});const pg=await c.newPage();await pg.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await pg.goto(APP);await pg.waitForTimeout(400);
-    const err=await pg.evaluate(()=>{for(let y=2024;y<2030;y++){let want=1;for(let d=bdWeek(new Date(y,0,8));d.getFullYear()===y;d=bdPlus(d,7)){want++;if(bdWeekNo(d)!==want)return `${d.toDateString()} is week ${bdWeekNo(d)}, expected ${want}`;if(bdPlus(d,6).getDay()!==6)return `${d.toDateString()} week does not end on a Saturday`}}return ''});
+    const err=await pg.evaluate(()=>{if(bdWeekNo(new Date(2027,0,3))!==1)return 'Jan 3 2027 is not week 1';for(let y=2024;y<2030;y++){let want=0;for(let d=bdWeek(new Date(y,0,7));d.getFullYear()===y;d=bdPlus(d,7)){want++;if(bdWeekNo(d)!==want)return `${d.toDateString()} is week ${bdWeekNo(d)}, expected ${want}`;if(bdPlus(d,6).getDay()!==6)return `${d.toDateString()} week does not end on a Saturday`}}return ''});
     if(err)bad(tz+': '+err);await c.close()}});
 
   await scen('persistence',async()=>{const pg=await open(seed('normal'));await tap(pg,'#hlogo');await tap(pg,'[data-act=role-set][data-r=play]');

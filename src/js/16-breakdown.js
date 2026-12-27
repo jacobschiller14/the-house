@@ -20,7 +20,8 @@ function bdFmt(a,m){
 const bdWeek=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d};
 /* days are counted on the calendar, not in 24-hour blocks: when the clocks change a day is 23 or 25 hours long */
 const bdPlus=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return d};
-const bdWeekNo=d=>{const j=new Date(d.getFullYear(),0,1);return Math.floor((Math.round((d-j)/864e5)+j.getDay())/7)+1};
+/* Week 1 starts on the first Sunday of the year; a week belongs to the year its Sunday is in. d is that Sunday */
+const bdWeekNo=d=>Math.floor(Math.round((d-new Date(d.getFullYear(),0,1))/864e5)/7)+1;
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function bdGroups(kind,pts){
   if(kind==='loc'){const m={};pts.forEach(x=>{const k=(x.s.location||'').trim()||'No location';(m[k]||(m[k]=[])).push(x)});return m}
