@@ -35,10 +35,24 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitVars);
 [60,250,700,1500].forEach(t=>setTimeout(fitVars,t));
 (()=>{if(!('ResizeObserver' in window))return;const ro=new ResizeObserver(()=>fitVars());const hook=()=>{const hd=document.querySelector('header'),nv=document.getElementById('nav');if(hd)ro.observe(hd,{box:'border-box'});if(nv)ro.observe(nv,{box:'border-box'})};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook()})();
-/* planets keep their place across redraws: start each orbit where the clock says it should be */
-/* planet clock: stops while Moving background is off, then carries on from the same spot */
+/* orbit clock: stops while Moving background is off, then carries on from the same spot */
 const orbClock={paused:0,at:null};
 function orbT(){return (orbClock.at!==null?orbClock.at:performance.now())-orbClock.paused}
 function orbSet(move){const n=performance.now();if(!move&&orbClock.at===null)orbClock.at=n;else if(move&&orbClock.at!==null){orbClock.paused+=n-orbClock.at;orbClock.at=null}}
 if(!S.skyMove)orbSet(false);
-const orbD=(dur,off)=>-(((orbT()/1000)+off)%dur).toFixed(3);
+
+/* space station: circles the moon on a tilted path, in front of it on the lower half of the orbit and behind it on the upper half.
+   Positioned from the orbit clock every frame, so redraws never make it jump. */
+const ST_PERIOD=30,ST_TILT=-0.24,RM=matchMedia('(prefers-reduced-motion: reduce)');
+function stationFrame(){
+  const el=document.querySelector('.station'),moon=el&&el.parentElement.querySelector('.go');
+  if(el&&moon){const w=moon.offsetWidth,a=RM.matches?2.4:(orbT()/1000/ST_PERIOD)*Math.PI*2+2.4,
+    ex=Math.cos(a)*w*.76,ey=Math.sin(a)*w*.2,x=ex*Math.cos(ST_TILT)-ey*Math.sin(ST_TILT),y=ex*Math.sin(ST_TILT)+ey*Math.cos(ST_TILT),front=Math.sin(a)>0;
+    el.style.transform=`translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${front?1:.8})`;
+    el.style.zIndex=front?3:0;el.style.opacity=front?1:.65}
+  requestAnimationFrame(stationFrame)}
+requestAnimationFrame(stationFrame);
+/* rocket: lifts off the moon when Start is tapped (skipped when motion is off) */
+function launchRocket(){
+  if(!S.skyMove||RM.matches)return;const sys=document.querySelector('.go-sys');if(!sys)return;
+  const r=document.createElement('i');r.className='rocket';r.setAttribute('aria-hidden','true');r.innerHTML=IC_ROCKET;sys.appendChild(r);setTimeout(()=>r.remove(),1500)}

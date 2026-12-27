@@ -120,17 +120,18 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
   expect(await A.inputValue('#pf-name')==='Jake','name box untouched');
   await A.click('.gf-x[data-act=acct-close]');
 
-  console.log('2b. Planets stop with Moving background off');
-  const orb=()=>A.evaluate(()=>[...document.querySelectorAll('.orbit')].map(o=>getComputedStyle(o).animationPlayState+':'+o.style.animationDelay));
+  console.log('2b. The space station stops with Moving background off');
+  const st=()=>A.evaluate(()=>{const e=document.querySelector('.station');return e?e.style.transform:'none'});
+  const moving=async()=>{const a=await st();await A.waitForTimeout(700);return a!==await st()};
   await A.evaluate(()=>{location.hash='#session'});await A.waitForTimeout(300);
-  expect((await orb()).every(x=>x.startsWith('running')),'planets move with it on');
+  expect(await moving(),'station moves with it on');
   await A.click('[data-act=exp-menu]');await A.click('[data-act=sky-move]');await A.waitForTimeout(300);await A.click('main',{position:{x:5,y:5}}).catch(()=>{});
-  const o1=await orb();expect(o1.length===3&&o1.every(x=>x.startsWith('paused')),'planets stop with it off');
-  await A.waitForTimeout(1200);await A.evaluate(()=>render());const o2=await orb();
-  expect(JSON.stringify(o1)===JSON.stringify(o2),'stopped planets stay put after a redraw');
-  await A.reload();await A.waitForTimeout(700);expect((await orb()).every(x=>x.startsWith('paused')),'still stopped after reopening the app');
+  const o1=await st();expect(o1!=='none'&&!(await moving()),'station stops with it off');
+  await A.waitForTimeout(500);await A.evaluate(()=>render());await A.waitForTimeout(100);
+  expect(o1===await st(),'stopped station stays put after a redraw');
+  await A.reload();await A.waitForTimeout(700);expect(!(await moving()),'still stopped after reopening the app');
   await A.click('[data-act=exp-menu]');await A.click('[data-act=sky-move]');await A.waitForTimeout(300);
-  expect((await orb()).every(x=>x.startsWith('running')),'turning it back on starts them again');
+  expect(await moving(),'turning it back on starts it again');
 
   console.log('3. Phone with sessions already on it: keep them');
   let B=await phone(DATA);

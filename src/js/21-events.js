@@ -76,7 +76,7 @@ document.addEventListener('click',ev=>{
         if(en>Date.now()+6e4){err.textContent='The end time can’t be in the future. Use Start session for a game that’s still going.';return}
         keepDraft();S.roleAsk={g:b.dataset.g,st,en,loc:($('#f-loc')?.value||'').trim(),anim:true}}
       else S.roleAsk={g:b.dataset.g,anim:true};
-      renderRole();return}
+      launchRocket();renderRole();return}
     case 'role-close':S.roleAsk=null;renderRole();return;
     case 'role-pick':{
       const ra=S.roleAsk;if(!ra)return;S.roleAsk=null;renderRole();

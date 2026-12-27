@@ -16,7 +16,7 @@ function viewSession(){
       <label style="grid-column:1/-1">Location<input id="f-loc" placeholder="e.g. My place" value="${esc(S.draft?.loc??(last?.location||''))}"></label></div>
       <div id="past-err" class="err"></div>
       <p class="hint">No clock runs. You'll add players and their buy-ins and cash-outs on the next screen.</p></section>`:''}
-    <div class="st-go"><div class="go-sys"><div class="orbit o1${S.skyMove?'':' still'}" aria-hidden="true" style="animation-delay:${orbD(26,3)}s"><i class="planet p-teal"></i></div><div class="orbit o2${S.skyMove?'':' still'}" aria-hidden="true" style="animation-delay:${orbD(26,16)}s"><i class="planet p-red"></i></div><div class="orbit o3${S.skyMove?'':' still'}" aria-hidden="true" style="animation-delay:${orbD(44,30)}s"><i class="planet p-band"></i></div><button class="go" data-act="start" data-g="${esc(g)}"><span class="go-t">${S.past?'Log session':'Start session'}</span></button></div></div>
+    <div class="st-go"><i class="earth" aria-hidden="true"></i><div class="go-sys"><i class="station" aria-hidden="true">${IC_STATION}</i><button class="go" data-act="start" data-g="${esc(g)}"><span class="go-t">${S.past?'Log session':'Start session'}</span></button></div></div>
     <button class="linkbtn" data-act="toggle-past">${S.past?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Start now instead':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>Log a past night'}</button>
   </div>`;
 }
@@ -33,9 +33,9 @@ function editor(s,mode){
   const conf=(k,label,tap)=>S.confirm===k?`<button class="btn danger" data-act="${k}">${tap}</button>`:`<button class="btn danger ghost" data-act="ask" data-k="${k}">${label}</button>`;
   return `<div data-sid="${s.id}">
   ${live?'':`<button class="btn ghost sm" data-act="back" style="margin-bottom:12px">← All sessions</button>`}
-  <section class="card">
+  <section class="card${live?' live-card':''}">
     <div class="row between">
-      <div><div class="eyebrow">${live?'<span class="dot"></span> Live session':'Editing session'}${play?' · Playing':''}</div>
+      <div><div class="eyebrow">${live?'<span class="lmoon" aria-hidden="true"></span> Live session':'Editing session'}${play?' · Playing':''}</div>
       <div class="timer mono" id="timer"></div></div>
       <div class="muted" style="font-size:13px;text-align:right">${live?'Started '+tfmt(s.startedAt):dfmt(s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</div>
     </div>
