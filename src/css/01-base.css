@@ -1,3 +1,6 @@
+/* Numbers inside Orbitron text (dates, counts) use Space Grotesk digits instead of Orbitron's slashed zero */
+@font-face{font-family:'TitleNum';src:url(fonts/numbers-500.woff2) format('woff2');font-weight:100 599;font-display:swap;unicode-range:U+0030-0039,U+0024,U+0025}
+@font-face{font-family:'TitleNum';src:url(fonts/numbers-700.woff2) format('woff2');font-weight:600 900;font-display:swap;unicode-range:U+0030-0039,U+0024,U+0025}
 :root{
   color-scheme:dark;
   --bg:#08090a; --panel:#0d0f13; --panel2:#15181e; --line:#1e2229; --line2:#2d323b;
@@ -6,7 +9,7 @@
   --pos:#4ade80; --neg:#f05252; --posbg:rgba(74,222,128,.12); --negbg:rgba(240,82,82,.14); --warn:#f5c862;
   --grid:rgba(207,230,255,.07); --line-c:#cfe6ff; --fill:rgba(207,230,255,.12); --shadow:none;
   --glow:rgba(207,230,255,.25);
-  --display:'Space Grotesk',system-ui,sans-serif; --title:'Orbitron','Space Grotesk',system-ui,sans-serif;
+  --display:'Space Grotesk',system-ui,sans-serif; --title:'TitleNum','Orbitron','Space Grotesk',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}

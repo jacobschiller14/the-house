@@ -24,4 +24,5 @@ R("    if(d){S.players=d.players||{};S.sessions=d.sessions||{};S.games=d.games||
   "    if(d){S.players=d.players||{};S.sessions=d.sessions||{};S.games=d.games||null}\n    else if(window.PREVIEW_SEED){const s=window.PREVIEW_SEED;S.players=JSON.parse(JSON.stringify(s.players));S.sessions=JSON.parse(JSON.stringify(s.sessions))}\n    localStorage")
 R("  let html='';\n","  let html='';\n  if(window.PREVIEW_SEED)html+=`<div class=\"banner\">Preview with sample data. This is not your real app or your real sessions.</div>`;\n")
 out=os.path.join(ROOT,'tests/out/preview');os.makedirs(out,exist_ok=True)
+import shutil;shutil.copytree(os.path.join(ROOT,'fonts'),os.path.join(out,'fonts'),dirs_exist_ok=True)
 open(os.path.join(out,'play.html'),'w').write(src); print('preview built')

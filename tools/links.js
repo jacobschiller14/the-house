@@ -6,6 +6,8 @@ const html=fs.readFileSync(path.join(R,'index.html'),'utf8');
 for(const m of html.matchAll(/<(?:link|script|img)\b[^>]*?\b(?:href|src)="([^"]+)"/g)){
   const u=m[1];if(/^(https?:|data:|#|\/\/)/.test(u))continue;const f=u.split(/[?#]/)[0];
   if(!fs.existsSync(path.join(R,f)))E(`index.html points to ${f}, which is missing`)}
+for(const m of html.matchAll(/url\((['"]?)([^'")]+)\1\)/g)){const u=m[2];if(/^(https?:|data:|#)/.test(u)||u.includes("${"))continue;
+  if(!fs.existsSync(path.join(R,u.split(/[?#]/)[0])))E(`index.html CSS uses ${u}, which is missing`)}
 let man;try{man=JSON.parse(fs.readFileSync(path.join(R,'manifest.webmanifest'),'utf8'))}catch(e){E('manifest.webmanifest is not valid JSON: '+e.message)}
 if(man)for(const ic of man.icons||[]){const p=path.join(R,ic.src);
   if(!fs.existsSync(p)){E(`manifest icon ${ic.src} is missing`);continue}
