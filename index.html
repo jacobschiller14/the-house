@@ -1075,12 +1075,12 @@ function renderGate(){
     <div class="g-or"><span>New to Lonestar?</span></div>
     <button class="btn wide g-new" data-act="g-to-signup">Create an account</button>
     <p class="g-fine" style="text-align:center">Made your account before passwords? Tap Forgot password to set one.</p>`;
-  else if(g.step==='signup')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Create your account</h2><p class="g-tag">We’ll email you a 6-digit code to confirm it’s you.</p>
+  else if(g.step==='signup')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Create your account</h2><p class="g-tag">We’ll email you a 8-digit code to confirm it’s you.</p>
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','new-password','Password (8+ characters)',g.pwKeep)}${err}${go('g-signup','Create account','Creating…')}</form>`;
-  else if(g.step==='forgot')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Reset your password</h2><p class="g-tag">Enter your email and we’ll send you a 6-digit code.</p>
+  else if(g.step==='forgot')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Reset your password</h2><p class="g-tag">Enter your email and we’ll send you a 8-digit code.</p>
     <form class="g-form" autocomplete="on">${em()}${err}${go('g-recover','Send code','Sending…')}</form>`;
-  else if(g.step==='code')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Check your email</h2><p class="g-tag">Enter the 6-digit code we sent to <b>${esc(g.email)}</b>. Check spam if it isn’t there in a minute.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
-    <form class="g-form"><input id="g-code" class="acct-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" aria-label="6-digit code" value="${esc(g.code||'')}">${err}${go('g-verify',g.mode==='recovery'?'Continue':'Confirm account','Checking…')}</form>
+  else if(g.step==='code')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Check your email</h2><p class="g-tag">Enter the 8-digit code we sent to <b>${esc(g.email)}</b>. Check spam if it isn’t there in a minute.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
+    <form class="g-form"><input id="g-code" class="acct-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="12345678" aria-label="8-digit code" value="${esc(g.code||'')}">${err}${go('g-verify',g.mode==='recovery'?'Continue':'Confirm account','Checking…')}</form>
     <button class="tlink g-alt" data-act="g-resend" ${g.busy?'disabled':''}>Send a new code</button>`;
   else if(g.step==='newpw')body=`<h2>Choose a new password</h2><p class="g-tag">At least 8 characters. You’ll use it with <b>${esc(g.email)}</b> to sign in.</p>
     <form class="g-form" autocomplete="on"><input type="email" name="email" autocomplete="username" value="${esc(g.email||'')}" hidden>${pwField('g-pw','new-password','New password',g.pwKeep)}${err}${go('g-newpw','Save password','Saving…')}</form>`;
@@ -1137,7 +1137,7 @@ async function gateHandle(act,b){
   if(act==='g-resend'){g.fail=e=>/rate|too many|seconds/i.test(e.message)?'Please wait a minute before asking for another code.':'Couldn’t send a code: '+e.message;
     await run(async()=>{if(g.mode==='recovery')await cloud.recover(g.email);else await cloud.resendSignup(g.email);g.busy=false;g.code='';g.note='We sent a new code.';renderGate()});return}
   if(act==='g-verify'){const code=($('#g-code')?.value||'').replace(/\D/g,'');g.code=code;
-    if(code.length<6){g.err='Enter the 6-digit code from the email.';renderGate();return}
+    if(code.length<8){g.err='Enter the 8-digit code from the email.';renderGate();return}
     g.fail=e=>/expired|invalid/i.test(e.message)?'That code didn’t work or has expired. Check it, or tap Send a new code.':'Couldn’t check the code: '+e.message;
     await run(async()=>{await cloud.verify(g.email,code,g.mode==='recovery'?'recovery':'signup');
       if(g.mode==='recovery'){step('newpw');return}await gateAfterSignIn()});return}
@@ -1196,8 +1196,8 @@ function renderAcct(){
         <div id="acct-err" class="err">${esc(a.err||'')}</div>
         <button class="gf-go" data-act="acct-save-name" ${a.busy?'disabled':''}>${a.busy?'Saving…':a.edit?'Save':'Continue'}</button>
         ${a.edit?'':`<button class="linkbtn acct-alt" data-act="acct-close">Skip for now</button>`}`
-      :a.step==='code'?`<p class="hint" style="margin:0 0 14px">We emailed a 6-digit code to <b>${esc(a.email)}</b>. It can take a minute, so check spam too.</p>
-        <input id="acct-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" aria-label="6-digit code" class="acct-code" value="${esc(a.code||'')}">
+      :a.step==='code'?`<p class="hint" style="margin:0 0 14px">We emailed a 8-digit code to <b>${esc(a.email)}</b>. It can take a minute, so check spam too.</p>
+        <input id="acct-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="12345678" aria-label="8-digit code" class="acct-code" value="${esc(a.code||'')}">
         <div id="acct-err" class="err">${esc(a.err||'')}</div>
         <button class="gf-go" data-act="acct-verify" ${a.busy?'disabled':''}>${a.busy?'Checking…':'Sign in'}</button>
         <button class="linkbtn acct-alt" data-act="acct-back">Use a different email</button>`
@@ -1242,7 +1242,7 @@ async function acctSend(){
 async function acctVerify(){
   const a=S.acct, el=$('#acct-code'), code=(el?el.value:'').replace(/\D/g,'');
   a.code=code;
-  if(code.length<6){a.err='Enter the 6-digit code from the email.';renderAcct();return}
+  if(code.length<8){a.err='Enter the 8-digit code from the email.';renderAcct();return}
   a.busy=true;a.err='';renderAcct();
   try{await cloud.verify(a.email,code);S.msg=null;S.bkMsg='Signed in. Your sessions are now synced.';if(cloud.username){S.acct=null}else{a.step='name';a.busy=false;a.err=''}renderAcct();render()}
   catch(e){a.busy=false;a.err=/expired|invalid/i.test(e.message)?'That code didn’t work or has expired. Check it, or go back and send a new one.':'Couldn’t sign in: '+e.message;renderAcct()}
@@ -2245,7 +2245,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-28t';
+const BUILD='2026-12-28u';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
