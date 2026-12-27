@@ -100,12 +100,20 @@ async function setActive(b){
   try{await rpc('admin_set_active',{account:a.id,active:on})}
   catch(e){if(e.out||e.status===401){keep(null);return gate('You were signed out. Sign in again.')}if(location.hash==='#'+a.id)access(a,true,e.status?e.message:'Can’t connect. Check your internet and try again.');return}
   await load()}
+/* ---- update itself: phones keep an old copy of the page, so compare with the published one ---- */
+const VER=(document.currentScript.src.match(/\?v=(\w+)/)||[])[1];
+async function checkUpdate(){
+  try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const v=((await r.text()).match(/admin\.js\?v=(\w+)/)||[])[1],f=document.activeElement;
+    if(!v||v===VER||f&&/INPUT|SELECT/.test(f.tagName)||document.querySelector('[data-a=set]')||sessionStorage.getItem('lunality.tried')===v)return;
+    sessionStorage.setItem('lunality.tried',v);location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});checkUpdate();
 /* ---- navigation ---- */
 function route(){if(!data)return;const id=location.hash.slice(1);if(/^[0-9a-f-]{36}$/.test(id))account(id);else overview()}
 addEventListener('hashchange',route);
 root.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='open')location.hash=b.dataset.id;else if(a==='back')location.hash='';else if(a==='out')signOut();
   else if(a==='ask')access(cur,true);else if(a==='ask-no')access(cur);else if(a==='set')setActive(b);
-  else if(a==='refresh'&&!busy){busy=true;b.disabled=true;b.textContent='Loading…';await load();busy=false;if(b.isConnected){b.disabled=false;b.textContent='Refresh';const n=$('#note');if(n)n.hidden=!n.textContent}}});
+  else if(a==='refresh'&&!busy){busy=true;checkUpdate();b.disabled=true;b.textContent='Loading…';await load();busy=false;if(b.isConnected){b.disabled=false;b.textContent='Refresh';const n=$('#note');if(n)n.hidden=!n.textContent}}});
 if(auth){root.innerHTML='<p class="empty">Loading…</p>';load()}else gate();
 })();

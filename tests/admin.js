@@ -41,6 +41,11 @@ const post=(p,b,t)=>fetch(M+p,{method:'POST',headers:{'Content-Type':'applicatio
     await p.goBack();await p.waitForTimeout(200);ok(await p.locator('#q').count()===1,'back does not return to the list');
     await p.reload();await p.waitForTimeout(500);ok(await p.locator('.row').count()===2,'not remembered after reload');
     await p.click('[data-a=out]');await p.waitForTimeout(200);await p.reload();await p.waitForTimeout(300);ok(await p.locator('#pw').count()===1,'still signed in after Sign out');await c.close()}
+  /* updates itself: the fingerprint is current, and an old copy reloads into the published one */
+  const fs=require('fs'),D=__dirname+'/../admin/',V=require('crypto').createHash('sha256').update(fs.readFileSync(D+'admin.js')).update(fs.readFileSync(D+'admin.css')).digest('hex').slice(0,8),HT=fs.readFileSync(D+'index.html','utf8');
+  ok(HT.includes('admin.js?v='+V+'"')&&HT.includes('admin.css?v='+V+'"'),'admin/index.html needs ?v='+V+' on admin.js and admin.css');
+  {const c=await b.newContext(),p=await c.newPage();let n=0;await p.route(u=>u.pathname==='/admin/index.html'&&!u.search,r=>{n++;r.fulfill({contentType:'text/html',body:HT.split('?v='+V).join('?v=old')})});
+    await p.goto(U+'#keep');await p.waitForTimeout(1200);ok(p.url().endsWith('?v='+V+'#keep')&&await p.locator('#pw').count()===1,'an old copy did not update itself: '+p.url());ok(n===1,'update reloads in a loop');await c.close()}
   /* the real content policy: page must work with it on */
   const c=await b.newContext();const p=await c.newPage();p.on('console',m=>{if(/Content Security Policy|Content-Security/.test(m.text()))ok(0,'blocked by its own policy: '+m.text().slice(0,160))});await p.goto(U);await p.waitForTimeout(500);ok(await p.locator('#pw').count()===1,'sign-in missing with the policy on');
   await b.close();console.log(bad?bad+' problem(s) found':'admin: all passed');process.exit(bad?1:0)})();
