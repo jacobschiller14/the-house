@@ -66,6 +66,19 @@ class H(BaseHTTPRequestHandler):
             for t,i in list(TOK.items()):
                 if i==uid:del TOK[t]
             return self._h(204)
+        if u.path in('/rest/v1/rpc/admin_accounts','/rest/v1/rpc/admin_account'):
+            uid=self.user();mail={i:e for e,i in USERS.items()}
+            if not uid:return self._h(401,{'message':'JWT'})
+            if mail.get(uid)!='boss@test.com':return self._h(403,{'code':'42501','message':'Not an admin'})
+            now=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime());docs=lambda i:[{'col':k[1],'id':k[2],'data':v['data'],'updated_at':v['updated_at']} for k,v in ROWS.items() if k[0]==i and not v.get('deleted')]
+            base=lambda i:{'id':i,'email':mail[i],'created_at':now,'last_sign_in_at':now,'confirmed':True,'name':PROF.get(i,{}).get('display_name'),'color':PROF.get(i,{}).get('color')}
+            if u.path.endswith('admin_account'):
+                i=b['account'];return self._h(200,{**base(i),'avatar':PROF.get(i,{}).get('avatar'),'docs':docs(i)} if i in mail else None)
+            out=[]
+            for i in mail:
+                s=[d['data'] for d in docs(i) if d['col']=='sessions' and d['data'].get('status')=='closed']
+                out.append({**base(i),'last_active':now,'hosted':len(s),'played':0,'live':0,'players':0,'host_net':sum(float(e['buyIn'])-float(e['cashOut']) for x in s for e in x.get('entries',[])),'play_net':0})
+            return self._h(200,{'accounts':out,'sessions':[{'t':d['data']['startedAt'],'g':d['data'].get('game'),'r':'host'} for i in mail for d in docs(i) if d['col']=='sessions']})
         if u.path=='/rest/v1/docs':
             uid=self.user()
             if not uid:return self._h(401,{'message':'JWT'})

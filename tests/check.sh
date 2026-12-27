@@ -32,6 +32,8 @@ run(){ # name, command...  (browser checks get one retry, so a timing hiccup isn
 }
 curl -s localhost:8790/_reset >/dev/null
 run "accounts" node tests/accounts.js
+curl -s localhost:8790/_reset >/dev/null
+run "admin app" node tests/admin.js
 run "bug hunt" node tests/hunt.js
 run "screens with sample data" node tests/regress.js http://localhost:8766/play.html
 run "screens on an empty app" node tests/regress.js http://localhost:8765/index.html

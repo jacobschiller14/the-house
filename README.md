@@ -81,3 +81,6 @@ Rules that keep one change from breaking another:
 ## Data
 
 Sessions are saved on the phone first and synced to Supabase (`docs` table, one row per player, session or setting) when signed in. Profiles live in `profiles`. Row-level security limits every user to their own rows. Codes are 8 digits and use the Confirm signup and Reset Password email templates (`{{ .Token }}`).
+
+## Admin app
+`admin/` is a separate read-only page (`/the-house/admin/`) with its own sign-in. It calls two database functions, `admin_accounts()` and `admin_account(account)`, which refuse anyone not in the `admins` table; that table can only be changed in the Supabase SQL editor. Its content policy allows no inline scripts or styles. Tested by `tests/admin.js`.
