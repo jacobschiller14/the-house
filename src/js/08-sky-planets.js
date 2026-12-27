@@ -92,12 +92,12 @@ function launchRocket(done){
   const step=dt=>{ /* dt in seconds */
     const up=climb(sim),power=clamp((sim-LAUNCH.ignite)/500);
     /* pad smoke: blasted sideways, slows down, then billows upward. Fades out as the rocket gets away from the ground */
-    if(sim>LAUNCH.smoke&&up<130*k){const n=(2.1*power+.4)*(1-up/(130*k));for(let i=0,c=Math.floor(n+Math.random());i<c;i++){const s=Math.random()<.5?-1:1;
-      smoke.push({pad:1,d:s*rnd(1,9)*k,h:rnd(0,5)*k,vd:s*rnd(50,350)*k*(.45+.55*power),vh:rnd(0,16)*k,r:rnd(9,15)*k,gr:rnd(26,50)*k,a:0,life:rnd(1.5,2.5),o:rnd(.6,.95),rot:rnd(0,6.28),vr:rnd(-.7,.7),v:Math.random()*5|0})}}
+    if(sim>LAUNCH.smoke&&up<90*k){const n=(.95*power+.25)*(1-up/(90*k));for(let i=0,c=Math.floor(n+Math.random());i<c;i++){const s=Math.random()<.5?-1:1;
+      smoke.push({pad:1,d:s*rnd(1,9)*k,h:rnd(0,5)*k,vd:s*rnd(40,250)*k*(.45+.55*power),vh:rnd(0,16)*k,r:rnd(8,12)*k,gr:rnd(16,32)*k,a:0,life:rnd(1,1.7),o:rnd(.5,.8),rot:rnd(0,6.28),vr:rnd(-.7,.7),v:Math.random()*5|0})}}
     /* the column left hanging in the air: one puff for every few pixels climbed */
-    while(trail<up-34*k&&trail<rise){trail+=7*k;const j=trail/rise;smoke.push({x:x0+rnd(-3,3)*k,y:base-trail+34*k,vx:rnd(-9,9)*k,vy:rnd(6,26)*k,r:rnd(6,9)*k,gr:rnd(15,25)*k,a:0,life:rnd(1,1.6),o:.62-.22*j,rot:rnd(0,6.28),vr:rnd(-.6,.6),v:Math.random()*5|0})}
+    while(trail<up-34*k&&trail<rise){trail+=7*k;const j=trail/rise;smoke.push({x:x0+rnd(-3,3)*k,y:base-trail+34*k,vx:rnd(-9,9)*k,vy:rnd(6,26)*k,r:rnd(5,7)*k,gr:rnd(9,16)*k,a:0,life:rnd(.6,1),o:.46-.18*j,rot:rnd(0,6.28),vr:rnd(-.6,.6),v:Math.random()*5|0})}
     for(const p of smoke){p.a+=dt;p.rot+=p.vr*dt;p.r+=p.gr*dt*Math.exp(-p.a*1.1);
-      if(p.pad){p.d+=p.vd*dt;p.vd*=Math.exp(-2.7*dt);p.vh+=26*k*dt;p.h+=p.vh*dt}else{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy*=Math.exp(-1.6*dt)}}
+      if(p.pad){p.d+=p.vd*dt;p.vd*=Math.exp(-2.7*dt);p.vh+=16*k*dt;p.h+=p.vh*dt}else{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy*=Math.exp(-1.6*dt)}}
     for(let i=smoke.length-1;i>=0;i--)if(smoke[i].a>smoke[i].life)smoke.splice(i,1);
     sim+=dt*1000};
   const spr=(s,x,y,rx,ry,a)=>{if(a<=.01)return;g.globalAlpha=Math.min(1,a);g.drawImage(s,x-rx,y-ry,2*rx,2*ry)};
