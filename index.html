@@ -648,7 +648,7 @@ input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spaci
 body.launching nav .seg,body.launching .hact{opacity:.35}
 nav .seg,.hact{transition:opacity .25s}
 .launch .puff{position:absolute;border-radius:50%;opacity:0;will-change:transform,opacity;background:radial-gradient(circle at 42% 36%,rgba(246,249,253,.95),rgba(196,206,219,.7) 42%,rgba(150,163,180,0) 70%)}
-.launch .ignite{position:absolute;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0 7%,rgba(120,180,255,.95) 20%,rgba(70,130,235,.5) 42%,transparent 70%)}
+.launch .ignite{position:absolute;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff3ea 0 6%,rgba(255,96,64,.96) 20%,rgba(226,28,28,.55) 42%,transparent 70%)}
 .rocket{position:absolute;filter:drop-shadow(0 0 8px rgba(var(--acc-rgb),.45))}
 .rocket svg{display:block;overflow:visible}
 .rk-flame{transform-origin:17px 45px;transform:scale(0)}
@@ -1003,7 +1003,7 @@ const NAVIC={session:NI('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 
 
 /* space station that orbits the moon on Home, and the rocket that lifts off when Start is tapped */
 const IC_STATION='<svg viewBox="0 0 48 20" width="44" height="18"><rect x="0" y="5" width="15" height="10" rx="1" fill="#8fb4e8"/><path d="M5 5v10M10 5v10" stroke="#0b0d10" stroke-width=".8" opacity=".45"/><rect x="33" y="5" width="15" height="10" rx="1" fill="#8fb4e8"/><path d="M38 5v10M43 5v10" stroke="#0b0d10" stroke-width=".8" opacity=".45"/><rect x="15" y="9" width="18" height="2" fill="#cfd8e3"/><rect x="19" y="5.5" width="10" height="9" rx="2.5" fill="#eef3f9"/><circle cx="24" cy="10" r="1.6" fill="#8fb4e8"/><circle class="st-blink" cx="24" cy="3.6" r="1.4" fill="#4ade80"/></svg>';
-const IC_ROCKET='<svg viewBox="0 0 34 68" width="100%" height="100%"><g class="rk-flame"><g class="rk-flick"><path d="M10.5 45 Q17 82 23.5 45 Z" fill="#4d8df0" opacity=".9"/><path d="M12.5 45 Q17 70 21.5 45 Z" fill="#fff"/></g></g><path d="M9 28 L2.5 40 L2.5 47 L10 42 Z M25 28 L31.5 40 L31.5 47 L24 42 Z" fill="#7fa3d6"/><path d="M17 2 C25 10 26.5 24 24.5 43 L9.5 43 C7.500 24 9 10 17 2 Z" fill="#eef3f9"/><path d="M17 2 C25 10 26.5 24 24.5 43 L19 43 C22 24 21.500 10 17 2 Z" fill="#b9c5d4"/><path d="M17 2 C20.200 5.200 22.300 9.300 23.500 14 L10.500 14 C11.700 9.300 13.800 5.200 17 2 Z" fill="#8fb4e8"/><circle cx="17" cy="21" r="3.800" fill="#26374f" stroke="#8fb4e8" stroke-width="1.500"/><rect x="11.500" y="43" width="11" height="3.500" rx="1.200" fill="#7b8592"/></svg>';
+const IC_ROCKET='<svg viewBox="0 0 34 68" width="100%" height="100%"><g class="rk-flame"><g class="rk-flick"><path d="M10.5 45 Q17 82 23.5 45 Z" fill="#ee2b24" opacity=".95"/><path d="M12.5 45 Q17 70 21.5 45 Z" fill="#ffd9c2"/></g></g><path d="M9 28 L2.5 40 L2.5 47 L10 42 Z M25 28 L31.5 40 L31.5 47 L24 42 Z" fill="#7fa3d6"/><path d="M17 2 C25 10 26.5 24 24.5 43 L9.5 43 C7.500 24 9 10 17 2 Z" fill="#eef3f9"/><path d="M17 2 C25 10 26.5 24 24.5 43 L19 43 C22 24 21.500 10 17 2 Z" fill="#b9c5d4"/><path d="M17 2 C20.200 5.200 22.300 9.300 23.500 14 L10.500 14 C11.700 9.300 13.800 5.200 17 2 Z" fill="#8fb4e8"/><circle cx="17" cy="21" r="3.800" fill="#26374f" stroke="#8fb4e8" stroke-width="1.500"/><rect x="11.500" y="43" width="11" height="3.500" rx="1.200" fill="#7b8592"/></svg>';
 /* ---------- home sky: drifting stars, drifting nebula, twinkles, shooting stars ---------- */
 let skyEl=null,shootT=null;
 function space(on){
@@ -2167,7 +2167,7 @@ window.addEventListener('hashchange',()=>{
   if(launching){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture during a launch: stay on Home */
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-29l';
+const BUILD='2026-12-29m';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

@@ -53,7 +53,7 @@ input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spaci
 body.launching nav .seg,body.launching .hact{opacity:.35}
 nav .seg,.hact{transition:opacity .25s}
 .launch .puff{position:absolute;border-radius:50%;opacity:0;will-change:transform,opacity;background:radial-gradient(circle at 42% 36%,rgba(246,249,253,.95),rgba(196,206,219,.7) 42%,rgba(150,163,180,0) 70%)}
-.launch .ignite{position:absolute;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0 7%,rgba(120,180,255,.95) 20%,rgba(70,130,235,.5) 42%,transparent 70%)}
+.launch .ignite{position:absolute;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff3ea 0 6%,rgba(255,96,64,.96) 20%,rgba(226,28,28,.55) 42%,transparent 70%)}
 .rocket{position:absolute;filter:drop-shadow(0 0 8px rgba(var(--acc-rgb),.45))}
 .rocket svg{display:block;overflow:visible}
 .rk-flame{transform-origin:17px 45px;transform:scale(0)}
