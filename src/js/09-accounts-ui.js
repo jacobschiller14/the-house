@@ -39,7 +39,7 @@ function renderGate(){
   const g=S.gate||(S.gate={step:cloud.signedIn?'profile':'welcome'});
   if(g.step==='profile'&&!g.p)g.p={display_name:cloud.profile?.display_name||cloud.username||'',color:AV_COLORS[0]};
   document.body.classList.add('gated');
-  const logo=`<svg class="g-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 7"/><path d="M50 30.5L55.2 44.6L70.2 45L58.3 54.2L62.6 68.6L50 60.1L37.4 68.6L41.7 54.2L29.8 45L44.8 44.6Z" fill="var(--accent)"/></svg>`;
+  const logo=`<svg class="g-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 7"/><mask id="g-moon"><rect width="100" height="100" fill="#fff"/><circle cx="57" cy="45" r="13" fill="#000"/></mask><circle cx="50" cy="50" r="15.5" fill="var(--accent)" mask="url(#g-moon)"/></svg>`;
   let body='';
   const em=(auto)=>`<label class="pf-lab">Email<input id="g-email" name="email" type="email" inputmode="email" autocomplete="${auto||'username'}" autocapitalize="none" spellcheck="false" placeholder="you@email.com" value="${esc(g.email||'')}"></label>`;
   const err=`<div class="err" id="g-err" role="alert">${esc(g.err||'')}</div>`;

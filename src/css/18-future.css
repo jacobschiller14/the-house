@@ -1,11 +1,6 @@
-/* Futuristic space theme: glass panels, HUD corner brackets, glow accents, sci-fi type.
+/* Futuristic space theme: glass panels, glow accents, sci-fi type.
    Colours come from the variables in 01-base.css; this file only adds the effects. */
 body{background:radial-gradient(1100px 700px at 90% -10%,rgba(var(--acc2-rgb),.13),transparent 60%),radial-gradient(900px 600px at -10% 105%,rgba(var(--acc-rgb),.09),transparent 60%),var(--bg);background-attachment:fixed}
-
-/* HUD corner brackets on panels */
-.card::before{content:'';position:absolute;inset:-1px;pointer-events:none;opacity:.75;background:
-  linear-gradient(var(--accent),var(--accent)) left top/16px 1.5px no-repeat,linear-gradient(var(--accent),var(--accent)) left top/1.5px 16px no-repeat,
-  linear-gradient(var(--acc2),var(--acc2)) right bottom/16px 1.5px no-repeat,linear-gradient(var(--acc2),var(--acc2)) right bottom/1.5px 16px no-repeat}
 
 /* type: Orbitron headings and readouts, small caps labels */
 .card h2{font-family:var(--title);font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}

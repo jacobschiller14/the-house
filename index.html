@@ -604,14 +604,9 @@ body.homefit .go-t{font-size:clamp(16px,2.4lvh,20px)}
 }
 /* iPhone zooms into any text box under 16px and can stay zoomed; keep every box at 16px or more */
 input,select,textarea{font-size:max(16px,1em)}
-/* Futuristic space theme: glass panels, HUD corner brackets, glow accents, sci-fi type.
+/* Futuristic space theme: glass panels, glow accents, sci-fi type.
    Colours come from the variables in 01-base.css; this file only adds the effects. */
 body{background:radial-gradient(1100px 700px at 90% -10%,rgba(var(--acc2-rgb),.13),transparent 60%),radial-gradient(900px 600px at -10% 105%,rgba(var(--acc-rgb),.09),transparent 60%),var(--bg);background-attachment:fixed}
-
-/* HUD corner brackets on panels */
-.card::before{content:'';position:absolute;inset:-1px;pointer-events:none;opacity:.75;background:
-  linear-gradient(var(--accent),var(--accent)) left top/16px 1.5px no-repeat,linear-gradient(var(--accent),var(--accent)) left top/1.5px 16px no-repeat,
-  linear-gradient(var(--acc2),var(--acc2)) right bottom/16px 1.5px no-repeat,linear-gradient(var(--acc2),var(--acc2)) right bottom/1.5px 16px no-repeat}
 
 /* type: Orbitron headings and readouts, small caps labels */
 .card h2{font-family:var(--title);font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
@@ -1079,7 +1074,7 @@ function renderGate(){
   const g=S.gate||(S.gate={step:cloud.signedIn?'profile':'welcome'});
   if(g.step==='profile'&&!g.p)g.p={display_name:cloud.profile?.display_name||cloud.username||'',color:AV_COLORS[0]};
   document.body.classList.add('gated');
-  const logo=`<svg class="g-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 7"/><path d="M50 30.5L55.2 44.6L70.2 45L58.3 54.2L62.6 68.6L50 60.1L37.4 68.6L41.7 54.2L29.8 45L44.8 44.6Z" fill="var(--accent)"/></svg>`;
+  const logo=`<svg class="g-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 7"/><mask id="g-moon"><rect width="100" height="100" fill="#fff"/><circle cx="57" cy="45" r="13" fill="#000"/></mask><circle cx="50" cy="50" r="15.5" fill="var(--accent)" mask="url(#g-moon)"/></svg>`;
   let body='';
   const em=(auto)=>`<label class="pf-lab">Email<input id="g-email" name="email" type="email" inputmode="email" autocomplete="${auto||'username'}" autocapitalize="none" spellcheck="false" placeholder="you@email.com" value="${esc(g.email||'')}"></label>`;
   const err=`<div class="err" id="g-err" role="alert">${esc(g.err||'')}</div>`;
@@ -2107,7 +2102,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-29e';
+const BUILD='2026-12-29f';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
