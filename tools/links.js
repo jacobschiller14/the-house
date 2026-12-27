@@ -1,0 +1,14 @@
+/* Checks that every local file the app points to exists: links and scripts in index.html,
+   and the icons in manifest.webmanifest (which must be real PNGs of the size they claim). */
+const fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');let bad=0;
+const E=m=>{console.log('  ✗ '+m);bad++};
+const html=fs.readFileSync(path.join(R,'index.html'),'utf8');
+for(const m of html.matchAll(/<(?:link|script|img)\b[^>]*?\b(?:href|src)="([^"]+)"/g)){
+  const u=m[1];if(/^(https?:|data:|#|\/\/)/.test(u))continue;const f=u.split(/[?#]/)[0];
+  if(!fs.existsSync(path.join(R,f)))E(`index.html points to ${f}, which is missing`)}
+let man;try{man=JSON.parse(fs.readFileSync(path.join(R,'manifest.webmanifest'),'utf8'))}catch(e){E('manifest.webmanifest is not valid JSON: '+e.message)}
+if(man)for(const ic of man.icons||[]){const p=path.join(R,ic.src);
+  if(!fs.existsSync(p)){E(`manifest icon ${ic.src} is missing`);continue}
+  const b=fs.readFileSync(p);if(b.readUInt32BE(0)!==0x89504e47){E(`${ic.src} is not a PNG`);continue}
+  const w=b.readUInt32BE(16),h=b.readUInt32BE(20);if(ic.sizes&&ic.sizes!==`${w}x${h}`)E(`${ic.src} is ${w}x${h} but the manifest says ${ic.sizes}`)}
+console.log(bad?`links: ${bad} problem(s)`:'links: ok');process.exit(bad?1:0);

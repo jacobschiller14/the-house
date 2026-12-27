@@ -50,7 +50,7 @@ CSS files are named for the screen they style.
 2. `node tools/build.js` to rebuild `index.html`.
 3. `bash tests/check.sh` runs everything. `bash tests/check.sh quick` runs build and lint only.
 4. Bump `BUILD` in `src/js/22-auto-update.js` so phones pick up the new version.
-5. Commit and push. The hooks in `.githooks/` run the checks for you: a commit is blocked if `index.html` is out of date or lint fails, and a push is blocked unless every check passes. Turn the hooks on once per clone with `git config core.hooksPath .githooks`.
+5. Commit and push. The hooks in `.githooks/` run the checks for you: a commit is blocked if `index.html` is out of date or lint fails, and a push is blocked unless every check passes. A push that only changes images, `manifest.webmanifest` or `.md` notes runs the quick checks (build, lint, and `tools/links.js`, which makes sure every linked file and manifest icon exists at the right size); anything else runs the full check. Turn the hooks on once per clone with `git config core.hooksPath .githooks`.
 
 Rules that keep one change from breaking another:
 

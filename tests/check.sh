@@ -10,6 +10,7 @@ record(){ if [ "$2" = 0 ]; then RESULTS+=("  ok    $1"); else RESULTS+=("  FAIL 
 
 step "index.html matches src/"; node tools/build.js --check; record "build up to date" $?
 step "lint"; node tools/lint.js; record "lint" $?
+step "files the app links to"; node tools/links.js; record "links and icons" $?
 if [ "${1:-}" = quick ]; then printf '%s\n' "${RESULTS[@]}"; exit $FAIL; fi
 
 [ -d tests/node_modules/chart.js ] || (cd tests && npm install --silent)
