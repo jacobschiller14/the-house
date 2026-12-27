@@ -120,7 +120,7 @@ document.addEventListener('click',ev=>{
       p.name=name;save('players',p,0);S.renaming=null;S.rnDraft=null;break}
     case 'p-cancel':S.renaming=null;S.rnDraft=null;break;
     case 'bk-json':case 'bk-csv':{const j=act==='bk-json',d=new Date().toISOString().slice(0,10);
-      download(j?`lonestar-backup-${d}.json`:`lonestar-${d}.csv`,j?JSON.stringify(backupObj(),null,1):csvText(),j?'application/json':'text/csv').then(r=>{
+      download(j?`parallax-backup-${d}.json`:`parallax-${d}.csv`,j?JSON.stringify(backupObj(),null,1):csvText(),j?'application/json':'text/csv').then(r=>{
         S.bkMsg=r==='saved'?(j?'Backup saved.':'CSV saved. It opens in Excel, Google Sheets or Numbers.'):r==='declined'?'Download cancelled.':'Couldn’t download here. Open the app in a normal browser tab and try again.';render()});return}
     case 'p-del':remove('players',b.dataset.id);S.confirm=null;S.renaming=null;S.rnDraft=null;S.popen=null;break;
     case 'host-clear':s.hostPid=null;s.hostName='';save('sessions',s,0);break;

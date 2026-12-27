@@ -1,4 +1,4 @@
-# Minimal stand-in for the Supabase auth + PostgREST endpoints Lonestar uses
+# Minimal stand-in for the Supabase auth + PostgREST endpoints Parallax uses
 import json,time,uuid,sys
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlparse,parse_qs
