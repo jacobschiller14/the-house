@@ -23,7 +23,7 @@ async function rpc(name,body){
 /* ---- sign in ---- */
 function gate(msg,email){
   data=null;
-  root.innerHTML=`<main class="gate"><img src="../lunality-192.png" alt=""><div class="logo">LUNALITY<span>ADMIN</span></div>
+  root.innerHTML=`<main class="gate"><img src="admin-icon-192.png" alt=""><div class="logo">LUNALITY<span>ADMIN</span></div>
     <form id="f"><label>Email<input id="em" type="email" autocomplete="username" required value="${esc(email||'')}"></label><label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
     <button class="btn main" id="go">Sign in</button><p class="err" id="err" role="alert">${esc(msg||'')}</p></form></main>`;
   $('#f').addEventListener('submit',async ev=>{ev.preventDefault();const em=$('#em').value.trim();$('#go').disabled=true;$('#err').textContent='';
