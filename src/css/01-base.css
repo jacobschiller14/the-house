@@ -1,12 +1,12 @@
 :root{
   color-scheme:dark;
-  --bg:#03050c; --panel:#0a1124; --panel2:#111b36; --line:#17244a; --line2:#25366a;
-  --text:#e7f2ff; --muted:#8a9bbd; --faint:#4b5b80; --accent:#4fe3ff; --onaccent:#021018;
-  --acc-rgb:79,227,255; --acc2:#a46bff; --acc2-rgb:164,107,255; --hi-rgb:205,247,255;
-  --pos:#38f5a6; --neg:#ff4d7a; --posbg:rgba(56,245,166,.12); --negbg:rgba(255,77,122,.14); --warn:#ffc65c;
-  --grid:rgba(120,180,255,.08); --line-c:#4fe3ff; --fill:rgba(79,227,255,.14); --shadow:none;
-  --glow:rgba(79,227,255,.3);
-  --display:'Space Grotesk',system-ui,sans-serif; --title:'Orbitron','Space Grotesk',system-ui,sans-serif; --mono:var(--display);
+  --bg:#08090a; --panel:#0d0f13; --panel2:#15181e; --line:#1e2229; --line2:#2d323b;
+  --text:#f2f5f9; --muted:#9aa1ab; --faint:#575d66; --accent:#cfe6ff; --onaccent:#0a0a0c;
+  --acc-rgb:207,230,255; --acc2:#8fb4e8; --acc2-rgb:143,180,232; --hi-rgb:207,230,255;
+  --pos:#4ade80; --neg:#f05252; --posbg:rgba(74,222,128,.12); --negbg:rgba(240,82,82,.14); --warn:#f5c862;
+  --grid:rgba(207,230,255,.07); --line-c:#cfe6ff; --fill:rgba(207,230,255,.12); --shadow:none;
+  --glow:rgba(207,230,255,.25);
+  --display:'Space Grotesk',system-ui,sans-serif; --title:'Orbitron','Space Grotesk',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
