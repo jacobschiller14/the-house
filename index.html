@@ -544,7 +544,8 @@ html{min-height:100%;background:var(--bg)}
 body{min-height:100vh;min-height:100lvh}
 body.homefit{overflow:hidden;height:100vh;height:100lvh}
 body.homefit main{height:calc(100vh - var(--hh,90px) - var(--nh,72px));height:calc(100lvh - var(--hh,90px) - var(--nh,72px));padding-bottom:0;overflow:hidden;box-sizing:border-box}
-body.homefit .start{height:100%;min-height:0;gap:clamp(10px,2lvh,20px);padding-top:clamp(0px,1lvh,12px);padding-bottom:clamp(8px,2lvh,18px);box-sizing:border-box}
+body.homefit main{display:flex;flex-direction:column}body.homefit main>*{flex:none}
+body.homefit main>.start{flex:1 1 0;min-height:0;gap:clamp(10px,2lvh,20px);padding-top:clamp(0px,1lvh,12px);padding-bottom:clamp(8px,2lvh,18px);box-sizing:border-box}
 body.homefit .st-go{min-height:0;padding:0}
 body.homefit .go{width:clamp(150px,26lvh,220px);height:clamp(150px,26lvh,220px)}
 html.sa nav{bottom:auto;top:calc(var(--fullh) - var(--nh,72px))}
@@ -576,6 +577,11 @@ body.homefit .go-t{font-size:clamp(16px,2.4lvh,20px)}
 .addgame{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:12px}
 
 
+/* message bars on Home: float under the game buttons, over the sky, so the moon and "Log a past night" stay put */
+.h-bars{position:absolute;top:0;left:20px;right:20px;z-index:5;max-width:560px;margin:0 auto}
+.h-bars .banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;background:#15181e;border-color:rgba(var(--acc-rgb),.22);color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.h-bars .btn{flex:none}
+@media (orientation:landscape) and (max-height:520px){.h-bars{right:auto;width:calc(50vw - 100px)}}
 @media (max-width:680px){
   .prow{grid-template-columns:1fr 1fr;align-items:start}
   .pname{grid-column:1/-1}
@@ -1385,9 +1391,12 @@ function render(){
   let html='';
   if(S.mode==='local'&&!S.localOK)html+=`<div class="banner bad">This browser won’t let the app save. Your sessions will be lost when you close the page.</div>`;
   if(!S.canWrite)html+=`<div class="banner">View only: you can see the numbers but not change them.</div>`;
-  if(S.update)html+=`<div class="banner">A new version of the app is ready. <button class="btn sm" data-act="update">Load it</button></div>`;
+  /* on Home these float under the game buttons (viewSession places them), so nothing gets pushed down */
+  let bars='';
+  if(S.update)bars+=`<div class="banner">A new version of the app is ready. <button class="btn sm" data-act="update">Load it</button></div>`;
   if(S.note)html+=`<div class="banner">${esc(S.note)}</div>`;
-  if(S.bkMsg)html+=`<div class="banner">${esc(S.bkMsg)} <button class="btn sm ghost" data-act="bk-dismiss">OK</button></div>`;
+  if(S.bkMsg)bars+=`<div class="banner">${esc(S.bkMsg)} <button class="btn sm ghost" data-act="bk-dismiss">OK</button></div>`;
+  homeBars='';if(S.view==='session'&&!open&&!S.past)homeBars=bars;else html+=bars;
   if(S.msg){html+=`<div class="banner bad toast" role="alert">${esc(S.msg)} <button class="btn sm ghost" data-act="dismiss">OK</button></div>`;clearTimeout(S.msgT);const m=S.msg;S.msgT=setTimeout(()=>{if(S.msg===m){S.msg=null;const t=document.querySelector('.banner.toast');if(t)t.remove()}},5000)}
   if(S.mode==='loading')html+=`<div class="empty">Loading your book…</div>`;
   else html+=({session:viewSession,graphs:viewGraphs,stats:viewStats,history:viewHistory}[S.view])();
@@ -1402,6 +1411,7 @@ function render(){
   tick();
 }
 
+let homeBars=''; /* message bars for Home, set by render() */
 function viewSession(){
   const s=openSession();
   if(s)return editor(s,'live');
@@ -1420,7 +1430,7 @@ function viewSession(){
       <label style="grid-column:1/-1">Location<input id="f-loc" placeholder="e.g. My place" value="${esc(S.draft?.loc??(last?.location||''))}"></label></div>
       <div id="past-err" class="err"></div>
       <p class="hint">No clock runs. You'll add players and their buy-ins and cash-outs on the next screen.</p></section>`:''}
-    <div class="st-go"><div class="go-sys"><i class="station" aria-hidden="true">${IC_STATION}</i><button class="go" data-act="start" data-g="${esc(g)}"><span class="go-t">${S.past?'Log session':'Start session'}</span></button></div></div>
+    <div class="st-go">${homeBars?`<div class="h-bars" role="status">${homeBars}</div>`:''}<div class="go-sys"><i class="station" aria-hidden="true">${IC_STATION}</i><button class="go" data-act="start" data-g="${esc(g)}"><span class="go-t">${S.past?'Log session':'Start session'}</span></button></div></div>
     <button class="linkbtn" data-act="toggle-past">${S.past?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Start now instead':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>Log a past night'}</button>
   </div>`;
 }
@@ -2226,7 +2236,7 @@ window.addEventListener('hashchange',()=>{
   if(launching){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture during a launch: stay on Home */
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-29r';
+const BUILD='2026-12-29s';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

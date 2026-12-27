@@ -22,9 +22,12 @@ function render(){
   let html='';
   if(S.mode==='local'&&!S.localOK)html+=`<div class="banner bad">This browser won’t let the app save. Your sessions will be lost when you close the page.</div>`;
   if(!S.canWrite)html+=`<div class="banner">View only: you can see the numbers but not change them.</div>`;
-  if(S.update)html+=`<div class="banner">A new version of the app is ready. <button class="btn sm" data-act="update">Load it</button></div>`;
+  /* on Home these float under the game buttons (viewSession places them), so nothing gets pushed down */
+  let bars='';
+  if(S.update)bars+=`<div class="banner">A new version of the app is ready. <button class="btn sm" data-act="update">Load it</button></div>`;
   if(S.note)html+=`<div class="banner">${esc(S.note)}</div>`;
-  if(S.bkMsg)html+=`<div class="banner">${esc(S.bkMsg)} <button class="btn sm ghost" data-act="bk-dismiss">OK</button></div>`;
+  if(S.bkMsg)bars+=`<div class="banner">${esc(S.bkMsg)} <button class="btn sm ghost" data-act="bk-dismiss">OK</button></div>`;
+  homeBars='';if(S.view==='session'&&!open&&!S.past)homeBars=bars;else html+=bars;
   if(S.msg){html+=`<div class="banner bad toast" role="alert">${esc(S.msg)} <button class="btn sm ghost" data-act="dismiss">OK</button></div>`;clearTimeout(S.msgT);const m=S.msg;S.msgT=setTimeout(()=>{if(S.msg===m){S.msg=null;const t=document.querySelector('.banner.toast');if(t)t.remove()}},5000)}
   if(S.mode==='loading')html+=`<div class="empty">Loading your book…</div>`;
   else html+=({session:viewSession,graphs:viewGraphs,stats:viewStats,history:viewHistory}[S.view])();

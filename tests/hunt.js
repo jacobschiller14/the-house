@@ -246,6 +246,19 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await tap(pg,'[data-act=end]');
     if(await pg.evaluate(()=>Object.values(S.sessions).some(s=>s.status==='open')))bad('a session under a minute long would not close');
     await pg._ctx.close()});
+  // the message bar on Home floats under the game buttons: nothing moves, everything stays tappable
+  await scen('home-message',async()=>{for(const [w,h] of [[390,844],[375,667],[320,568],[844,390]]){
+    const pg=await open(seed('normal'),{vw:w,vh:h});await pg.setViewportSize({width:w,height:h});await go(pg,'#session');await pg.waitForTimeout(300);
+    const at=()=>pg.evaluate(()=>['.go','.linkbtn','.pills'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)}));
+    const a=JSON.stringify(await at());await pg.evaluate(()=>{S.bkMsg='Session saved on this phone. It’ll sync when you’re back online.';render()});await pg.waitForTimeout(300);
+    if(JSON.stringify(await at())!==a)bad(`${w}x${h}: the message moved the Home screen`);
+    const c=await pg.evaluate(()=>{const R=s=>document.querySelector(s).getBoundingClientRect(),hit=s=>{const r=R(s),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!(e&&e.closest(s))},b=R('.h-bars .banner');return {past:hit('.linkbtn'),go:hit('.go'),under:b.top>=R('.pills').bottom-1,clear:b.bottom<=R('.linkbtn').top,in:b.left>=0&&b.right<=innerWidth}});
+    for(const k in c)if(!c[k])bad(`${w}x${h}: home message check failed: ${k}`);
+    if(h>600){await pg.evaluate(()=>{S.note='A notice that stays at the top of the page';render()});await pg.waitForTimeout(200);if(!await pg.evaluate(()=>{const r=document.querySelector('.linkbtn').getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!(e&&e.closest('.linkbtn'))}))bad(`${w}x${h}: a notice at the top hides Log a past night`);await pg.evaluate(()=>{S.note='';render()})}
+    await pg.click('.h-bars [data-act=bk-dismiss]');await pg.waitForTimeout(150);if(await pg.locator('.h-bars').count())bad(`${w}x${h}: OK did not close the message`);
+    await pg.evaluate(()=>{S.bkMsg='x';location.hash='#stats'});await pg.waitForTimeout(300);if(await pg.locator('.h-bars').count()||await pg.locator('.banner [data-act=bk-dismiss]').count()!==1)bad('message missing on Stats');
+    await pg._ctx.close()}});
+
   // every week of several years, in time zones whose clocks change in opposite halves of the year
   await scen('week-numbers',async()=>{for(const tz of ['America/New_York','Australia/Sydney','Europe/London','UTC']){
     const c=await b.newContext({timezoneId:tz});const pg=await c.newPage();await pg.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await pg.goto(APP);await pg.waitForTimeout(400);
