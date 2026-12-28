@@ -13,6 +13,13 @@ for(const m of html.matchAll(/url\((['"]?)([^'")]+)\1\)/g)){const u=m[2];if(/^(h
  for(const f of L)if(f!=='./'&&!fs.existsSync(path.join(R,f)))E(`sw.js saves ${f}, which is missing`);
  const used=new Set([...html.matchAll(/url\((?!data:|https?:|#)([\w./-]+)\)/g)].map(m=>m[1]));for(const m of html.matchAll(/(?:src|href)="([\w./-]+\.(?:js|woff2|png))"/g))used.add(m[1]);
  for(const f of used)if(!L.includes(f))E(`${f} is not in sw.js, so it won't show offline`)}
+/* and Cloudflare only publishes what tools/site.js lists */
+{const {PUBLIC}=require('./site.js'),sw=fs.readFileSync(path.join(R,'sw.js'),'utf8');
+ for(const f of PUBLIC)if(!fs.existsSync(path.join(R,f)))E(`tools/site.js lists ${f}, which is missing`);
+ const need=new Set(['index.html','sw.js','manifest.webmanifest','admin']);for(const m of sw.match(/CORE=\[([\s\S]*?)\]/)[1].matchAll(/'([^']+)'/g))if(m[1]!=='./')need.add(m[1].split('/')[0]);
+ for(const m of html.matchAll(/<(?:link|script|img)\b[^>]*?\b(?:href|src)="(?!https?:|data:|#)([^"?#]+)/g))need.add(m[1].split('/')[0]);
+ try{for(const i of JSON.parse(fs.readFileSync(path.join(R,'manifest.webmanifest'),'utf8')).icons)need.add(i.src.split('/')[0])}catch(e){}
+ for(const f of need)if(!PUBLIC.includes(f))E(`${f} is not in tools/site.js, so it wouldn't be published`)}
 let man;try{man=JSON.parse(fs.readFileSync(path.join(R,'manifest.webmanifest'),'utf8'))}catch(e){E('manifest.webmanifest is not valid JSON: '+e.message)}
 if(man)for(const ic of man.icons||[]){const p=path.join(R,ic.src);
   if(!fs.existsSync(p)){E(`manifest icon ${ic.src} is missing`);continue}

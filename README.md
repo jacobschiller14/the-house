@@ -11,6 +11,7 @@ src/shell.html      the page skeleton (head, header, nav); @@CSS@@ and @@JS@@ ma
 src/css/NN-*.css    styles, joined in number order
 src/js/NN-*.js      code, joined in number order into one script
 tools/build.js      joins them into index.html
+tools/site.js       packs the public files into dist/ for Cloudflare Pages (not committed)
 tools/lint.js       static checks (see below)
 tests/              browser checks, a stand-in Supabase server, sample data
 ```
