@@ -44,13 +44,11 @@ input:focus,select:focus{box-shadow:0 0 0 3px rgba(var(--acc-rgb),.15),0 0 18px 
 input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:0}
 @media (max-width:360px){.kpi small,.fr span{white-space:normal}}
 
-/* Home: the rings and satellites round the moon, the lift-off rocket */
+/* Home: the rings and space station round the moon, the lift-off rocket */
 .orbits{display:contents}
 .rings{position:absolute;left:50%;top:50%;width:250%;height:250%;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
 .rings.far{z-index:0}.rings.near{z-index:3}
 .rings path{fill:none;stroke:var(--accent);stroke-width:1.1;vector-effect:non-scaling-stroke}
-.sat{position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:#f1f7ff;box-shadow:0 0 10px 3px rgba(var(--acc-rgb),.5);pointer-events:none}
-.sat.b{background:#a3c9ff}
 /* the station's size follows the moon: a third of its width */
 .stn{position:absolute;left:33.5%;top:36.4%;width:33%;height:27.2%;background:url(img/station.webp) center/contain no-repeat;pointer-events:none}
 .launch{position:fixed;left:0;top:0;z-index:40;pointer-events:none}

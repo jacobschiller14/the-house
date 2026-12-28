@@ -41,21 +41,18 @@ function orbT(){return (orbClock.at!==null?orbClock.at:performance.now())-orbClo
 function orbSet(move){const n=performance.now();if(!move&&orbClock.at===null)orbClock.at=n;else if(move&&orbClock.at!==null){orbClock.paused+=n-orbClock.at;orbClock.at=null}}
 if(!S.skyMove)orbSet(false);
 
-/* orbit rings: three tilted rings round the moon with satellites and a space station on them. Each ring is drawn twice, the far half behind the moon and
-   the near half in front. Satellites are positioned from the orbit clock every frame, so redraws never make them jump.
-   Sizes are in moon widths. */
-const ORB_TILT=-18*Math.PI/180,RINGS=[{a:.67,b:.19,p:34},{a:.79,b:.26,p:-52},{a:.9,b:.34,p:74}],RM=matchMedia('(prefers-reduced-motion: reduce)');
-/* ring, starting angle, size in px, look: blue, white or the station (which sizes itself in the CSS). The station keeps to the outer ring, clear of the button text */
-const SATS=[[0,2.6,8,'b'],[0,5.9,5.5,'w'],[1,.5,7,'w'],[1,3.7,5,'b'],[2,3.9,7,'w'],[2,5.2,5.5,'w'],[2,.8,6.5,'b'],[2,2.4,0,'stn']];
+/* orbit rings: three tilted rings round the moon, with the space station on the outer one, clear of the button text. Each ring is drawn twice,
+   the far half behind the moon and the near half in front. The station is positioned from the orbit clock every frame, so redraws never make it jump.
+   Sizes are in moon widths; ST_PERIOD is seconds per lap and ST_START the angle it starts from. */
+const ORB_TILT=-18*Math.PI/180,RINGS=[{a:.67,b:.19},{a:.79,b:.26},{a:.9,b:.34}],ST_PERIOD=74,ST_START=2.4,RM=matchMedia('(prefers-reduced-motion: reduce)');
 function orbits(){
   const half=f=>`<svg class="rings ${f?'near':'far'}" viewBox="-125 -125 250 250"><g transform="rotate(-18)">${RINGS.map(({a,b},i)=>`<path d="M${-a*100} 0A${a*100} ${b*100} 0 0 ${f?0:1} ${a*100} 0" opacity="${f?[.75,.6,.45][i]:.26}"/>`).join('')}</g></svg>`;
-  return `<span class="orbits" aria-hidden="true">${half(false)}${half(true)}${SATS.map(([,,d,c])=>c==='stn'?'<i class="stn"></i>':`<i class="sat ${c}" style="--d:${d}px"></i>`).join('')}</span>`}
+  return `<span class="orbits" aria-hidden="true">${half(false)}${half(true)}<i class="stn"></i></span>`}
 function orbitFrame(){
-  const box=document.querySelector('.orbits'),moon=box&&box.parentElement.querySelector('.go');
-  if(moon){const w=moon.offsetWidth,t=RM.matches?0:orbT()/1000,cs=Math.cos(ORB_TILT),sn=Math.sin(ORB_TILT),els=box.querySelectorAll('.sat,.stn');
-    SATS.forEach(([k,a0,,c],i)=>{const R=RINGS[k],a=a0+t/R.p*Math.PI*2,ex=Math.cos(a)*w*R.a,ey=Math.sin(a)*w*R.b,near=ey>0,e=els[i];
-      e.style.transform=`translate(${(ex*cs-ey*sn).toFixed(1)}px,${(ex*sn+ey*cs).toFixed(1)}px) scale(${near?1:.8})`;
-      e.style.zIndex=near?4:0;e.style.opacity=near||c==='stn'?1:.7})}
+  const e=document.querySelector('.stn'),moon=e&&e.closest('.go-sys').querySelector('.go');
+  if(moon){const w=moon.offsetWidth,R=RINGS[2],a=ST_START+(RM.matches?0:orbT()/1000/ST_PERIOD*Math.PI*2),cs=Math.cos(ORB_TILT),sn=Math.sin(ORB_TILT),
+    ex=Math.cos(a)*w*R.a,ey=Math.sin(a)*w*R.b,near=ey>0;
+    e.style.transform=`translate(${(ex*cs-ey*sn).toFixed(1)}px,${(ex*sn+ey*cs).toFixed(1)}px) scale(${near?1:.8})`;e.style.zIndex=near?4:0}
   requestAnimationFrame(orbitFrame)}
 requestAnimationFrame(orbitFrame);
 /* Start sequence: the rocket appears on top of the moon, the engine lights, smoke rolls down both sides, it lifts off,
