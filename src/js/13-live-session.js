@@ -28,7 +28,7 @@ function editor(s,mode){
     </div>`).join('');
   const conf=(k,label,tap)=>S.confirm===k?`<button class="btn danger" data-act="${k}">${tap}</button>`:`<button class="btn danger ghost" data-act="ask" data-k="${k}">${label}</button>`;
   return `<div data-sid="${s.id}">
-  ${live?'':`<button class="btn ghost sm" data-act="back" style="margin-bottom:12px">← All sessions</button>`}
+  ${live?'':`<div class="ed-top"><button class="btn ghost sm" data-act="back">← All sessions</button>${settled(s)?`<button class="btn sm" data-act="sh-open" data-id="${s.id}">Share</button>`:''}</div>`}
   <section class="card${live?' live-card':''}">
     <div class="row between">
       <div><div class="eyebrow">${live?'<span class="lmoon" aria-hidden="true"></span> Live session':'Editing session'}${play?' · Playing':''}</div>

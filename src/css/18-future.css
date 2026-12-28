@@ -33,7 +33,7 @@ input:focus,select:focus{box-shadow:0 0 0 3px rgba(var(--acc-rgb),.15),0 0 18px 
 /* start button: black hole with a cyan-violet disk */
 
 /* sheets and gate */
-.gate .g-in h1{font-family:var(--title);text-transform:uppercase;letter-spacing:.16em;background:linear-gradient(90deg,#dee8f7,var(--accent) 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate .g-in h1{letter-spacing:.14em;padding-left:.14em}
 
 /* stat tiles and readout labels */
 .kpi small,.fr span,.card .between>div>small{font-family:var(--title);text-transform:uppercase;letter-spacing:.07em;font-size:9.5px;white-space:nowrap}
@@ -69,7 +69,4 @@ nav .seg,.hact{transition:opacity .25s}
 @keyframes astroDrift{0%,100%{transform:translate(-3px,4px) rotate(-13deg)}50%{transform:translate(5px,-7px) rotate(7deg)}}
 #sky.still~main .astro{animation-play-state:paused}
 
-/* History: the line under each session breaks between facts, never inside one */
-.hist .h-meta{font-size:12px;letter-spacing:-.005em}
-.h-meta span{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.astro,.lmoon{animation:none!important}}

@@ -36,7 +36,7 @@ function render(){
   space(S.mode!=='loading');
   document.body.classList.toggle('homefit',S.view==='session'&&!open&&!S.past&&S.mode!=='loading');
   fitVars();fitText();
-  $('#app').classList.toggle('anim',!!S.anim);S.anim=false;
+  {const c=$('#app').classList;c.toggle('anim',!!S.anim);c.toggle('sl-r',!!S.anim&&S.slide==='r');c.toggle('sl-l',!!S.anim&&S.slide==='l');S.anim=false;S.slide=''}
   if(!S.canWrite)$('#app').querySelectorAll('input,select,button[data-act]:not([data-act=range]):not([data-act=persp]):not([data-act=dismiss]):not([data-act=back]):not([data-act=open])').forEach(el=>el.disabled=true);
   if(S.view==='graphs'&&!S.bd&&S.mode!=='loading')drawCharts();
   tick();

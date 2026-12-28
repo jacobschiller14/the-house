@@ -36,14 +36,14 @@ const NOW=new Date('2026-12-27T20:00:00+11:00').getTime();
     }
   }
   // sign-in screen on the real app (cloud on, not signed in)
-  const g=await page(APP,390,844,()=>{window.LONESTAR_CLOUD={url:'http://127.0.0.1:9',key:'x'}});await snap(g,'phone-welcome');
+  const g=await page(APP,390,844,()=>{window.LONESTAR_CLOUD={url:'http://127.0.0.1:9',key:'x'}});if(await g.locator('[data-act=g-tour-next]').count()){for(const i of [1,2,3]){await snap(g,'phone-tour'+i);if(i<3)await g.click('[data-act=g-tour-next]')}await g.click('[data-act=g-tour-skip]')}await snap(g,'phone-welcome');
   await g.click('[data-act=g-to-signup]');await snap(g,'phone-signup');
   // live hosting session, close-out panel, playing session, past night
   {const pg=await page(PREV,390,844);
    await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');await setup(pg,1);
    await pg.fill('#add-name','Zed');await pg.keyboard.press('Enter');await pg.waitForTimeout(300);await pg.evaluate(()=>document.activeElement.blur());await snap(pg,'phone-live-host');
    await tap(pg,'[data-act=bust] >> nth=0');await tap(pg,'[data-act=end-start]');await snap(pg,'phone-end-host');
-   await tap(pg,'[data-act=end]');await snap(pg,'phone-after-close');
+   await tap(pg,'[data-act=end]');if(await pg.locator('.rs').count()){await snap(pg,'phone-result');await tap(pg,'[data-act=sh-open]');await pg.waitForTimeout(900);await snap(pg,'phone-share');await tap(pg,'[data-act=sh-close]');await tap(pg,'[data-act=rs-done]')}await snap(pg,'phone-after-close');
    await pg.evaluate(()=>{location.hash='#session'});await pg.waitForTimeout(300);await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=play]');await setup(pg);await snap(pg,'phone-live-play');
    await pg.evaluate(()=>{location.hash='#session'});await pg.waitForTimeout(200);}
   {const pg=await page(PREV,390,844);await tap(pg,'[data-act=toggle-past]');await snap(pg,'phone-past-night');}

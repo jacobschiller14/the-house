@@ -518,22 +518,26 @@ tr:last-child td{border-bottom:0}
 td.n,th.n{text-align:right;font-family:var(--display)}
 .ptd{display:flex;align-items:center;gap:10px;font-weight:500}
 .tw{overflow-x:auto}
-.hist{display:flex;align-items:center;gap:11px;padding:14px 8px;border-radius:14px;cursor:pointer;transition:background .15s}
-.hist+.hist{border-top:1px solid var(--line)}
-.hist:hover{background:var(--panel2)}
-.hist .d{width:46px;height:50px;flex:none;border-radius:12px;background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.hist .d b{display:block;font-family:var(--display);font-size:19px;font-weight:600;line-height:1}
-.hist .d small{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.hm{margin-bottom:22px}
+.hm h3{font-size:21px;font-weight:700;letter-spacing:-.01em;margin:0 4px 10px}
+.hm-c{background:rgba(16,20,27,.62);border:1px solid rgba(var(--acc-rgb),.14);border-radius:20px;padding:2px 14px}
+.hist{display:flex;align-items:center;gap:12px;padding:13px 0;cursor:pointer;transition:transform .12s}
+.hist+.hist{border-top:1px solid rgba(var(--acc-rgb),.1)}
+.hist:active{transform:scale(.98)}
+.hist .d{width:42px;flex:none;text-align:center}
+.hist .d b{display:block;font-size:21px;font-weight:700;line-height:1.1}
+.hist .d small{font-size:12px;color:var(--muted)}
 .hist .m{flex:1;min-width:0}
-.hist .m div{font-weight:600}
-.hist .m small{color:var(--muted)}
-.chartbox{position:relative;height:280px}
+.hist .m div{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist .m small{display:block;font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:340px){.hist .m div{font-size:14.5px}.hist .m small{font-size:12px}}
+.hist .v{flex:none;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.ed-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}
+.chartbox{position:relative;height:clamp(230px,38lvh,330px);margin:14px 0 4px}
 #c1{touch-action:pan-y}
-.g-night{font-size:12.5px;color:var(--muted);margin-top:3px;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #g-eye{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gf-top>div:first-child{flex:1;min-width:0}
 .chartbox,.gf-top{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.chartbox.sm{height:180px}
 
 .empty{color:var(--muted);padding:36px 0;text-align:center}
 .endpanel{border-color:var(--line2)}
@@ -646,7 +650,7 @@ input:focus,select:focus{box-shadow:0 0 0 3px rgba(var(--acc-rgb),.15),0 0 18px 
 /* start button: black hole with a cyan-violet disk */
 
 /* sheets and gate */
-.gate .g-in h1{font-family:var(--title);text-transform:uppercase;letter-spacing:.16em;background:linear-gradient(90deg,#dee8f7,var(--accent) 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate .g-in h1{letter-spacing:.14em;padding-left:.14em}
 
 /* stat tiles and readout labels */
 .kpi small,.fr span,.card .between>div>small{font-family:var(--title);text-transform:uppercase;letter-spacing:.07em;font-size:9.5px;white-space:nowrap}
@@ -682,13 +686,135 @@ nav .seg,.hact{transition:opacity .25s}
 @keyframes astroDrift{0%,100%{transform:translate(-3px,4px) rotate(-13deg)}50%{transform:translate(5px,-7px) rotate(7deg)}}
 #sky.still~main .astro{animation-play-state:paused}
 
-/* History: the line under each session breaks between facts, never inside one */
-.hist .h-meta{font-size:12px;letter-spacing:-.005em}
-.h-meta span{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.astro,.lmoon{animation:none!important}}
+/* The moon pages (loading, welcome tour, sign-in, result, share), Graphs, and the motion on the redesigned pages */
+
+/* the moon with its ring; --m is its width */
+.mart{--m:200px;position:relative;width:var(--m);height:var(--m)}
+.mart-m{position:absolute;inset:0;z-index:1;border-radius:50%;background:url(img/moon.webp) center/100.5% no-repeat;box-shadow:0 0 34px 5px rgba(225,240,255,.5),0 0 90px 16px rgba(170,205,255,.3)}
+.mart-s{position:absolute;z-index:4;left:-9%;top:67%;width:28%;aspect-ratio:1.21;background:url(img/station.webp) center/contain no-repeat}
+
+/* loading screen: the moon is where Home's moon will be */
+#splash{position:fixed;inset:0;z-index:300;overflow:hidden;background:#050609;transition:opacity .36s ease}
+#splash::before{content:'';position:absolute;inset:0;background:url(img/milky-way.webp) center/cover no-repeat;opacity:.7}
+#splash .mart{--m:min(30.3lvh,65vw,300px);position:absolute;left:50%;top:48.5lvh;transform:translate(-50%,-50%)}
+#splash.out{opacity:0;pointer-events:none}
+.sp-t{position:absolute;left:0;right:0;top:calc(48.5lvh + min(15.2lvh,32vw,150px) + 5lvh);display:grid;justify-items:center;gap:20px;transition:opacity .2s}
+.sp-t b,.gate .g-in h1{font-family:var(--title);font-weight:700;text-transform:uppercase;background:linear-gradient(90deg,#eef6ff,#a9ccf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sp-t b{font-size:clamp(24px,8.4vw,34px);letter-spacing:.12em;padding-left:.12em}
+.sp-t span{width:120px;height:3px;border-radius:3px;background:rgba(var(--acc-rgb),.18);overflow:hidden}
+.sp-t i{display:block;height:100%;border-radius:3px;background:var(--accent);animation:spFill .95s cubic-bezier(.3,.1,.2,1) both}
+@keyframes spFill{from{width:4%}to{width:100%}}
+
+/* sign-in pages: the moon hangs over the top, its lit edge down */
+.g-sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:#050609}
+.g-sky::before{content:'';position:absolute;inset:0;background:url(img/milky-way.webp) center/cover no-repeat;opacity:.85}
+.g-sky::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 24%,rgba(5,6,9,.74) 58%)}
+.g-moon2{position:absolute;left:50%;width:560px;height:560px;top:calc(clamp(26px,50lvh - 288px,190px) - 560px);border-radius:50%;transform:translateX(-50%) rotate(155deg);background:url(img/moon.webp) center/100.5% no-repeat;box-shadow:0 0 34px 5px rgba(225,240,255,.45),0 0 90px 16px rgba(170,205,255,.28)}
+.gate .g-in{position:relative;z-index:1}
+.gate input:not([type=file]),.gate .g-new{background:rgba(16,20,27,.78)}
+.gate .g-in.in{animation:gIn .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gIn{from{opacity:0;transform:translateX(22px)}}
+
+/* welcome tour */
+.gate.tour .g-moon2{display:none}
+.gate.tour .g-in{margin:0 auto;min-height:100%;height:max-content}
+.gate.tour{padding-top:max(18px,env(safe-area-inset-top))}
+.t-skip{display:flex;justify-content:flex-end;min-height:44px}
+.t-skip .tlink{color:#c3cedd;font-size:15px}
+.t-art{flex:1;min-height:0;display:grid;place-items:center;margin:0 -22px;padding:14px 22px;overflow-x:clip}
+.t-art .mart{--m:min(32lvh,68vw,280px)}
+@media (max-height:500px){.t-art{flex:none;padding:14px 22px 26px}}
+.t-txt{text-align:center;text-wrap:balance}
+.gate .t-txt h2{font-size:clamp(24px,7.6vw,30px);line-height:1.15;letter-spacing:-.02em;margin:0 0 12px}
+.t-txt p{font-size:17px;line-height:1.4;color:#b3becd;margin:0}
+.t-dots{display:flex;justify-content:center;gap:8px;margin:clamp(14px,3.4lvh,30px) 0 clamp(4px,1.6lvh,14px)}
+.t-dots i{width:8px;height:8px;border-radius:9px;background:rgba(var(--acc-rgb),.28)}
+.t-dots i.on{width:24px;background:var(--accent)}
+.t-card{width:100%;max-width:330px;background:rgba(14,18,25,.85);border:1px solid rgba(var(--acc-rgb),.16);border-radius:20px;padding:6px 18px}
+.t-row{display:flex;justify-content:space-between;align-items:center;padding:clamp(6px,1.35lvh,12px) 0;font-size:17px}
+.t-row+.t-row{border-top:1px solid rgba(var(--acc-rgb),.1)}
+.t-row small{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.t-row.t-you{border-top-color:rgba(var(--acc-rgb),.32)}
+@media (max-height:600px){.t-row small{display:none}}
+.t-graph{padding:20px}
+.t-graph small{display:block;font-size:15px;color:var(--muted)}
+.t-graph>b{display:block;font-size:48px;letter-spacing:-.03em;line-height:1.2}
+.t-graph svg{display:block;width:100%;overflow:visible;margin-top:8px}
+.t-graph circle{fill:var(--pos);animation:gfFade .3s 1.15s ease both}
+.t-line{fill:none;stroke:#eef6ff;stroke-width:2.6;stroke-dasharray:1;animation:tDraw 1.1s .15s cubic-bezier(.4,0,.2,1) both}
+.t-line.gl{stroke:#a9ceff;stroke-width:8;opacity:.35;filter:blur(5px)}
+@keyframes tDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* result and share pages */
+.rs,.sh{position:fixed;inset:0;z-index:120;background:#050609;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sh{z-index:130;background:#0d1016}
+.rs-in,.sh-in{position:relative;max-width:460px;min-height:100%;margin:0 auto;padding:0 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.rs-sky{position:absolute;left:50%;top:0;width:100vw;height:100%;transform:translateX(-50%);overflow:hidden;pointer-events:none}
+.rs-sky::before{content:'';position:absolute;inset:0;background:url(img/milky-way.webp) center top/cover no-repeat;opacity:.55}
+.rs-moon{--m:min(92vw,400px);position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 92px);width:var(--m);height:var(--m);margin-left:calc(var(--m)/-2);border-radius:50%;background:linear-gradient(transparent 8%,rgba(5,6,9,.86) 38%,#050609 72%),url(img/moon.webp) center/100.5% no-repeat;box-shadow:0 -14px 60px 2px rgba(190,218,255,.3)}
+.rs-sky::after{content:'';position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 230px);bottom:0;background:linear-gradient(transparent,#050609 130px,rgba(5,6,9,.8))}
+.rs-ship{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 14px);width:42px;height:84px;margin-left:-21px;background:url(img/rocket.webp) center/contain no-repeat}
+.rs-top{position:relative;text-align:center;padding-top:calc(env(safe-area-inset-top) + 178px)}
+.rs-top h2{font-family:var(--title);font-size:18px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;margin:0;text-shadow:0 1px 8px #000}
+.rs-net{display:block;font-size:68px;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin:12px 0 2px;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.rs-net.pos{text-shadow:0 0 34px rgba(74,222,128,.45)}.rs-net.neg{text-shadow:0 0 34px rgba(240,82,82,.45)}
+.rs-top p{margin:0;font-size:16px;color:#aab5c4;overflow-wrap:anywhere}
+.rs-cells{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin-top:24px;padding:15px 8px;background:rgba(16,20,27,.66);border:1px solid rgba(var(--acc-rgb),.14);border-radius:20px}
+.rs-cells b{display:block;font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden}
+.rs-cells small{font-size:13px;color:var(--muted)}
+.rs-list{position:relative;margin-top:14px;padding:4px 16px;background:rgba(16,20,27,.66);border:1px solid rgba(var(--acc-rgb),.14);border-radius:20px}
+.rs-row{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:16px}
+.rs-row+.rs-row{border-top:1px solid rgba(var(--acc-rgb),.1)}
+.rs-row>span:not(.av){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs-row b{flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs-foot{position:relative;display:flex;gap:12px;margin-top:auto;padding-top:20px}
+.rs .rs-foot{position:sticky;bottom:0;z-index:2;padding-bottom:calc(20px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#050609 34%)}
+.rs .rs-in{padding-bottom:0}
+.rs:focus{outline:0}
+.rs-foot button{flex:1;width:auto;min-height:52px;font-size:16px}
+.ghostb{border:1px solid rgba(var(--acc-rgb),.45);background:rgba(12,16,22,.6);color:var(--accent);border-radius:999px;font-family:inherit;font-weight:700;cursor:pointer}
+.sh-in{padding-top:env(safe-area-inset-top)}
+.sh-head{display:flex;align-items:center;justify-content:space-between;padding:12px 0;font-size:17px}
+.sh-head span{width:44px}
+.sh-pic{flex:1;display:grid;place-items:center;min-height:240px}
+.sh-pic canvas{display:block;height:min(100lvh - 250px,150vw,600px);min-height:240px;aspect-ratio:3/5;border-radius:24px;background:#050609;box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 0 1px rgba(var(--acc-rgb),.2)}
+.sh-tog{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin-top:14px;padding:0 4px;background:none;border:0;font-size:16px;text-align:left;cursor:pointer}
+.sh .err{margin:0;text-align:center}
+.sh .rs-foot{padding-top:10px}
+
+/* Graphs */
+.gr-eye{font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#g-total{display:block;font-size:48px;font-weight:700;letter-spacing:-.03em;line-height:1.2}
+.gr-top{padding:2px 2px 0}
+.gr-none{padding:70px 0}
+.g-tip{position:absolute;top:0;left:0;max-width:180px;padding:9px 13px;border-radius:13px;background:rgba(26,33,44,.95);border:1px solid rgba(var(--acc-rgb),.28);pointer-events:none;opacity:0;transition:opacity .12s}
+.g-tip.on{opacity:1}
+.g-tip small{display:block;font-size:12.5px;color:#aab5c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-tip b{font-size:19px;line-height:1.25}
+.gr-seg{display:flex;gap:4px;margin:12px 0 18px;padding:4px;border-radius:14px;background:rgba(16,20,27,.72)}
+.gr-seg button{flex:1;min-height:42px;border:0;border-radius:11px;background:none;color:#aab5c4;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s,color .2s,transform .12s}
+.gr-seg button.on{background:var(--accent);color:var(--onaccent)}
+
+/* motion on these pages */
+.gr-seg button:active,.bd-row:active,.gf-go:active,.ghostb:active,.gate .btn:active{transform:scale(.97)}
+.gf-go,.ghostb,.bd-row{transition:transform .12s}
+main.anim{overflow-x:clip}
+main.anim.sl-r>*{animation:slR .34s cubic-bezier(.2,.8,.2,1) both}
+main.anim.sl-l>*{animation:slL .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slR{from{opacity:0;transform:translateX(46px)}}
+@keyframes slL{from{opacity:0;transform:translateX(-46px)}}
+main.anim .hm{animation:rsUp .42s calc(var(--i)*60ms) cubic-bezier(.2,.8,.2,1) both}
+.rs.anim,.sh.anim{animation:gfFade .25s ease both}
+.rs.anim .rs-cells{animation:rsUp .5s .35s cubic-bezier(.2,.8,.2,1) both}
+.rs.anim .rs-list{animation:rsUp .5s .48s cubic-bezier(.2,.8,.2,1) both}
+.rs.anim .rs-foot{animation:rsUp .5s .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rsUp{from{opacity:0;transform:translateY(24px)}}
+@media (prefers-reduced-motion:reduce){.gate .g-in.in,.t-line,.t-graph circle,.sp-t i,main.anim>*,main.anim .hm,.rs.anim,.rs.anim *,.sh.anim{animation:none!important}}
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Loading Lunality"><div class="mart" aria-hidden="true"><svg class="rings far" viewBox="-125 -125 250 250"><g transform="rotate(-18)"><path d="M-67 0A67 30 0 0 1 67 0" opacity=".3"/></g></svg><svg class="rings near" viewBox="-125 -125 250 250"><g transform="rotate(-18)"><path d="M-67 0A67 30 0 0 0 67 0" opacity=".65"/></g></svg><div class="mart-m"></div></div><div class="sp-t"><b>Lunality</b><span><i></i></span></div></div>
 <header>
   <div class="hwrap">
     <div class="brand"><button type="button" id="hlogo" class="hlogo" data-act="role-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Switch between hosting and playing"><svg class="logo" aria-hidden="true" width="26" height="26" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="33" fill="none" stroke="var(--accent)" stroke-width="8" stroke-dasharray="8.3 12.4"/><text id="logo-l" x="50" y="52" text-anchor="middle" dominant-baseline="central" fill="var(--accent)" font-family="Orbitron, Space Grotesk, sans-serif" font-size="38" font-weight="800">H</text></svg><svg class="hcaret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="bname">Lunality</span><span id="hrole"></span></div>
@@ -731,8 +857,6 @@ const fromLocalInput=v=>{const t=new Date(v).getTime();if(!isFinite(t))return nu
 const dur=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h+'h '+String(m).padStart(2,'0')+'m'};
 const clock=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1e3);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map((x,i)=>i?String(x).padStart(2,'0'):x).join(':')};
 const dfmt=(ms,o)=>new Date(ms).toLocaleDateString(undefined,o||{month:'short',day:'numeric'});
-/* "8–11:30 PM", "9 PM–1 AM": a time range short enough for one line. 24-hour clocks keep their full times */
-const trange=(a,b)=>{const f=t=>{const m=tfmt(t).match(/^(.*?)(?::00)?([\s\u202f]*[ap]\.?m\.?)$/i);return m?[m[1],m[2]]:[tfmt(t),'']},x=f(a),y=f(b);return x[0]+(x[1]===y[1]?'':x[1])+'–'+y[0]+y[1]};
 const tfmt=ms=>new Date(ms).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const clone=o=>JSON.parse(JSON.stringify(o));
 const av=name=>`<span class="av" aria-hidden="true">${esc(String(name||'').trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase()||'?')}</span>`;
@@ -992,7 +1116,7 @@ async function init(){
   const t=setTimeout(()=>{if(S.mode==='loading'){S.note='Still connecting to your saved data…';render()}},10000);
   try{db=window.claude?await claude.use('db'):null}catch(e){db=null}
   if(!db){clearTimeout(t);loadLocal();S.mode='local';
-    if(cloud.on()&&cloud.signedIn){try{if(!localStorage.getItem('lonestar.linked'))localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
+    if(cloud.on()&&cloud.signedIn){tourDone();try{if(!localStorage.getItem('lonestar.linked'))localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
       if(!cloud.profile)cloud.getProfile().then(p=>{if(!p&&cloud.signedIn){S.needProfile=true;S.gate={step:'profile'};render()}else cloudUI()}).catch(()=>{});
       cloud.soon(200)}
     render();return}
@@ -1206,7 +1330,7 @@ function renderGate(){
   let root=$('#gate-root');
   if(!root){root=document.createElement('div');root.id='gate-root';document.body.appendChild(root)}
   if(!needGate()){if(root.innerHTML){root.innerHTML='';document.body.classList.remove('gated')}return}
-  const g=S.gate||(S.gate={step:cloud.signedIn?'profile':'welcome'});
+  const g=S.gate||(S.gate={step:cloud.signedIn?'profile':!localCount()&&!tourSeen()?'tour':'welcome'});
   if(g.step==='profile'&&!g.p)g.p={display_name:cloud.profile?.display_name||cloud.username||'',color:AV_COLORS[0]};
   document.body.classList.add('gated');
   const logo=`<svg class="g-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 7"/><mask id="g-moon"><rect width="100" height="100" fill="#fff"/><circle cx="57" cy="45" r="13" fill="#000"/></mask><circle cx="50" cy="50" r="15.5" fill="var(--accent)" mask="url(#g-moon)"/></svg>`;
@@ -1214,15 +1338,15 @@ function renderGate(){
   const em=(auto)=>`<label class="pf-lab">Email<input id="g-email" name="email" type="email" inputmode="email" autocomplete="${auto||'username'}" autocapitalize="none" spellcheck="false" placeholder="you@email.com" value="${esc(g.email||'')}"></label>`;
   const err=`<div class="err" id="g-err" role="alert">${esc(g.err||'')}</div>`;
   const go=(act,label,busy)=>`<button type="submit" class="gf-go" data-act="${act}" ${g.busy?'disabled':''}>${g.busy?busy:label}</button>`;
-  if(g.step==='welcome')body=`${logo}<h1>Lunality</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
+  if(g.step==='tour')body=tourHTML(g.i||0);
+  else if(g.step==='welcome')body=`${logo}<h1>Lunality</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','current-password','Password',g.pwKeep)}${err}${go('g-signin','Sign in','Signing in…')}</form>
     <button class="tlink g-alt" data-act="g-forgot">Forgot password?</button>
     <div class="g-or"><span>New to Lunality?</span></div>
-    <button class="btn wide g-new" data-act="g-to-signup">Create an account</button>
-    <p class="g-fine" style="text-align:center">Made your account before passwords? Tap Forgot password to set one.</p>`;
-  else if(g.step==='signup')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Create your account</h2><p class="g-tag">We’ll email you a 8-digit code to confirm it’s you.</p>
+    <button class="btn wide g-new" data-act="g-to-signup">Create an account</button>`;
+  else if(g.step==='signup')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Create your account</h2><p class="g-tag">We’ll email you an 8-digit code to confirm it’s you.</p>
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','new-password','Password (8+ characters)',g.pwKeep)}${err}${go('g-signup','Create account','Creating…')}</form>`;
-  else if(g.step==='forgot')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Reset your password</h2><p class="g-tag">Enter your email and we’ll send you a 8-digit code.</p>
+  else if(g.step==='forgot')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Reset your password</h2><p class="g-tag">Enter your email and we’ll send you an 8-digit code.</p>
     <form class="g-form" autocomplete="on">${em()}${err}${go('g-recover','Send code','Sending…')}</form>`;
   else if(g.step==='code')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Check your email</h2><p class="g-tag">Enter the 8-digit code we sent to <b>${esc(g.email)}</b>. Check spam if it isn’t there in a minute.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
     <form class="g-form"><input id="g-code" class="acct-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="12345678" aria-label="8-digit code" value="${esc(g.code||'')}">${err}${go('g-verify',g.mode==='recovery'?'Continue':'Confirm account','Checking…')}</form>
@@ -1236,7 +1360,10 @@ function renderGate(){
   else if(g.step==='profile')body=`<h2>Set up your profile</h2><p class="g-tag">Add your name and a photo. You can change these anytime.</p>
     ${profileForm(g.p,'gate')}<div class="err" id="g-err">${esc(g.err||'')}</div>
     <button class="gf-go" data-act="g-profile" ${g.busy?'disabled':''}>${g.busy?'Saving…':'Start using Lunality'}</button>`;
-  root.innerHTML=`<div class="gate" role="dialog" aria-modal="true" aria-label="Sign in to Lunality"><div class="g-in">${body}</div></div>`;
+  /* the sky behind it stays put; only the page inside is redrawn */
+  if(!root.querySelector('.gate'))root.innerHTML='<div class="gate" role="dialog" aria-modal="true" aria-label="Sign in to Lunality"><div class="g-sky" aria-hidden="true"><i class="g-moon2"></i></div><div class="g-in"></div></div>';
+  const gt=root.querySelector('.gate'),key=g.step+(g.i||0);gt.classList.toggle('tour',g.step==='tour');
+  const gi=root.querySelector('.g-in');gi.innerHTML=body;if(gt.dataset.k!==key){gt.dataset.k=key;gt.scrollTop=0;gi.classList.remove('in');void gi.offsetWidth;gi.classList.add('in')}
   const f=root.querySelector('#g-code')||(g.step==='newpw'?root.querySelector('#g-pw'):null)||(['signup','forgot'].includes(g.step)&&!g.email?root.querySelector('#g-email'):null);if(f&&!g.busy)setTimeout(()=>f.focus(),80);
 }
 function goHome(){S.bd=null;S.editing=null;S.past=false;S.roleMenu=false;S.expMenu=false;S.acct=null;
@@ -1248,7 +1375,7 @@ async function gateAfterSignIn(){
   await gateFinish();
 }
 async function gateFinish(){
-  const g=S.gate;try{localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
+  const g=S.gate;tourDone();try{localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
   g.busy=true;renderGate();
   await cloud.syncNow().catch(()=>{});
   let p=null,ok=true;try{p=await cloud.getProfile()}catch(e){ok=false}
@@ -1263,6 +1390,8 @@ async function gateHandle(act,b){
   const okEmail=()=>{if(/^\S+@\S+\.\S+$/.test(g.email||''))return true;g.err='Enter a valid email.';renderGate();return false};
   const step=(st,extra)=>{Object.assign(g,{step:st,err:'',busy:false,confirm:false,note:'',pwKeep:''},extra||{});renderGate()};
   const run=async(fn)=>{g.busy=true;g.err='';renderGate();try{await fn()}catch(e){g.busy=false;g.err=off()||(e.code==='user_banned'||/user is banned/i.test(e.message)?'This account has been deactivated. Check your email for typos, or create an account.':g.fail(e));renderGate()}};
+  if(act==='g-tour-next'){const i=(g.i||0)+1;if(i<TOUR.length){g.i=i;renderGate();return}tourDone();step('signup',{i:0});return}
+  if(act==='g-tour-skip'){tourDone();step('welcome',{i:0});return}
   if(act==='g-to-signup'){rv();step('signup',{pwKeep:g.pwKeep});return}
   if(act==='g-forgot'){rv();step('forgot');return}
   if(act==='g-back'){rv();step(g.step==='code'?(g.mode==='recovery'?'forgot':'signup'):'welcome');return}
@@ -1436,7 +1565,7 @@ function render(){
   space(S.mode!=='loading');
   document.body.classList.toggle('homefit',S.view==='session'&&!open&&!S.past&&S.mode!=='loading');
   fitVars();fitText();
-  $('#app').classList.toggle('anim',!!S.anim);S.anim=false;
+  {const c=$('#app').classList;c.toggle('anim',!!S.anim);c.toggle('sl-r',!!S.anim&&S.slide==='r');c.toggle('sl-l',!!S.anim&&S.slide==='l');S.anim=false;S.slide=''}
   if(!S.canWrite)$('#app').querySelectorAll('input,select,button[data-act]:not([data-act=range]):not([data-act=persp]):not([data-act=dismiss]):not([data-act=back]):not([data-act=open])').forEach(el=>el.disabled=true);
   if(S.view==='graphs'&&!S.bd&&S.mode!=='loading')drawCharts();
   tick();
@@ -1472,7 +1601,7 @@ function editor(s,mode){
     </div>`).join('');
   const conf=(k,label,tap)=>S.confirm===k?`<button class="btn danger" data-act="${k}">${tap}</button>`:`<button class="btn danger ghost" data-act="ask" data-k="${k}">${label}</button>`;
   return `<div data-sid="${s.id}">
-  ${live?'':`<button class="btn ghost sm" data-act="back" style="margin-bottom:12px">← All sessions</button>`}
+  ${live?'':`<div class="ed-top"><button class="btn ghost sm" data-act="back">← All sessions</button>${settled(s)?`<button class="btn sm" data-act="sh-open" data-id="${s.id}">Share</button>`:''}</div>`}
   <section class="card${live?' live-card':''}">
     <div class="row between">
       <div><div class="eyebrow">${live?'<span class="lmoon" aria-hidden="true"></span> Live session':'Editing session'}${play?' · Playing':''}</div>
@@ -1830,45 +1959,57 @@ function renderBdSheet(){
 }
 function viewGraphs(){
   if(S.bd)return viewBreakdown();
-  const f=S.gf, pts=series(), p=S.players[f.player];
-  const total=pts.reduce((a,x)=>a+x.v,0), chips=gfChips(f);
-  if(!pts.length&&!chips.length)return noMissions('graphs');
+  const f=S.gf, pts=series(), p=S.players[f.player], quick=GQUICK.some(x=>x[0]===f.range);
+  const total=pts.reduce((a,x)=>a+x.v,0), all=gfChips(f), chips=quick?all.filter(c=>c[0]!=='range'):all;
+  if(!pts.length&&!all.length)return noMissions('graphs');
   const title=f.player==='all'?(S.role==='play'?'Playing net':'Hosting net'):(f.persp==='house'?`Your net vs ${esc(p?.name)}`:`${esc(p?.name)}’s net`);
-  return `<section class="card">
-    <div class="gf-top"><div style="min-width:0"><div class="eyebrow" id="g-eye">${title}</div>
-      <b class="mono ${cls(total)}" id="g-total" style="font-size:34px;letter-spacing:-.03em;display:block;margin-top:4px">${money(total)}</b>
-      <div class="g-night" id="g-night">&nbsp;</div></div>
+  return `<div class="gf-top gr-top"><div style="min-width:0"><div class="gr-eye" id="g-eye">${title}</div>
+      <b class="mono ${cls(total)}" id="g-total">${money(total)}</b></div>
       <button class="gf-btn ${chips.length?'on':''}" data-act="gf-open" aria-label="Filter${chips.length?`, ${chips.length} on`:''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter${chips.length?`<span class="gf-n">${chips.length}</span>`:''}</button></div>
-    ${chips.length?`<div class="gf-chips">${chips.map(([k,l])=>`<button class="gf-chip" data-act="gf-clear" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
-    ${pts.length?`<div class="chartbox" style="margin-top:10px"><canvas id="c1"></canvas></div>`:`<div class="empty">No sessions match ${chips.length?'these filters':'yet'}.${chips.length?' <button class="btn sm ghost" data-act="gf-reset">Clear filters</button>':''}</div>`}
-  </section>
+  ${chips.length?`<div class="gf-chips">${chips.map(([k,l])=>`<button class="gf-chip" data-act="gf-clear" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
+  ${pts.length?`<div class="chartbox"><canvas id="c1" role="img" aria-label="Running total over ${pts.length} session${pts.length===1?'':'s'}, now ${money(total)}"></canvas><div class="g-tip" id="g-tip" aria-hidden="true"></div></div>`:`<div class="empty gr-none">No sessions match these filters. <button class="btn sm ghost" data-act="gf-reset">Clear filters</button></div>`}
+  <div class="gr-seg" role="group" aria-label="Time range">${GQUICK.map(([k,l])=>`<button class="${f.range===k?'on':''}" data-act="gr-range" data-v="${k}" aria-pressed="${f.range===k}">${l}</button>`).join('')}</div>
   ${pts.length?bdList(pts):''}`;
 }
+const GQUICK=[['1m','1M'],['3m','3M'],['6m','6M'],['1y','1Y'],['all','All']];
+/* dollar labels down the side: short, so big totals don't squeeze the graph */
+const axisMoney=v=>{const a=Math.abs(v),s=v<0?'-$':'$';const k=(x,u)=>s+(+x.toFixed(x<10&&x%1?1:0))+u;return a>=1e6?k(a/1e6,'M'):a>=1e4?k(a/1e3,'K'):money(v,false)};
+/* the running total as a glowing line. It draws itself when the page opens or the range changes; slide a finger along it to read any night */
 function drawCharts(){
+  const first=$('#app').classList.contains('anim')||S.gDraw;S.gDraw=false;
+  const pts=series(), tot=$('#g-total'), eye=$('#g-eye');if(!pts.length)return;
+  const total=pts.reduce((a,x)=>a+x.v,0);if(first&&tot)countUp(tot,total);
   if(!window.Chart)return;
-  const pts=series(); if(!pts.length)return;
-  let run=0; const cum=pts.map(x=>run+=x.v);
-  const labels=pts.map(x=>dfmt(x.s.startedAt));
-  const css=getComputedStyle(document.documentElement),V=k=>css.getPropertyValue(k).trim();Chart.defaults.color=V('--muted');Chart.defaults.borderColor=V('--grid');Chart.defaults.font.family="'Space Grotesk', system-ui, sans-serif";
-  const grid={color:V('--grid')},noBorder={display:false}, tick={callback:v=>money(v,false)};
-  const tip={callbacks:{title:i=>dfmt(pts[i[0].dataIndex].s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'}),label:c=>' '+money(c.parsed.y)}};
-  const ctx=$('#c1').getContext('2d');
-  charts.push(new Chart(ctx,{type:'line',data:{labels:['Start',...labels],datasets:[{data:[0,...cum],borderColor:V('--line-c'),backgroundColor:V('--fill'),fill:'origin',tension:.25,pointRadius:pts.length>40?0:2.5,pointBackgroundColor:V('--line-c'),pointHoverRadius:4,borderWidth:1.5}]},
-    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},hover:{mode:'index',intersect:false},
-      onHover:(e,act)=>scrub(act.length?act[0].index:null),
-      plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{grid:{display:false},border:noBorder},y:{grid,ticks:tick,border:noBorder}}},
-    plugins:[{id:'crosshair',afterDatasetsDraw(c){const a=c.getActiveElements();if(!a.length)return;const x=a[0].element.x,{top,bottom}=c.chartArea,g=c.ctx;g.save();g.strokeStyle=V('--text');g.globalAlpha=.35;g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(x,top);g.lineTo(x,bottom);g.stroke();g.restore()}}]}));
-  const c1=charts[charts.length-1], cv=$('#c1'), eye=$('#g-eye'), tot=$('#g-total'), ngt=$('#g-night');
-  const base={eye:eye.textContent,tot:tot.textContent,cls:tot.className};
+  let run=0;const data=[0,...pts.map(x=>run+=x.v)],N=data.length;
+  const css=getComputedStyle(document.documentElement),V=k=>css.getPropertyValue(k).trim(),line='#e8f3ff',end=total>0?V('--pos'):total<0?V('--neg'):line;
+  Chart.defaults.color=V('--muted');Chart.defaults.font.family="'Space Grotesk', system-ui, sans-serif";
+  const cv=$('#c1'),tip=$('#g-tip'),box=cv.parentElement;let shown=first&&!RM.matches?0:1;
+  const show=[1,Math.round((N-1)/2)||1,N-1].filter((x,i,a)=>x>0&&a.indexOf(x)===i);
+  const c1=new Chart(cv.getContext('2d'),{type:'line',data:{labels:['',...pts.map(x=>dfmt(x.s.startedAt))],datasets:[{data,borderColor:line,borderWidth:2.6,borderJoinStyle:'round',cubicInterpolationMode:'monotone',fill:'origin',
+      backgroundColor:c=>{const a=c.chart.chartArea;if(!a)return 'transparent';const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,'rgba(143,192,255,.36)');g.addColorStop(1,'rgba(143,192,255,0)');return g},
+      pointRadius:c=>c.dataIndex===N-1&&shown===1?5:0,pointHoverRadius:6,pointBackgroundColor:c=>c.dataIndex===N-1?end:'#fff',pointHoverBackgroundColor:'#fff',pointBorderWidth:0,pointHoverBorderWidth:8,pointHoverBorderColor:'rgba(207,230,255,.28)'}]},
+    options:{animation:false,maintainAspectRatio:false,layout:{padding:{top:12,right:8}},interaction:{mode:'index',intersect:false},hover:{mode:'index',intersect:false},
+      onHover:(e,act)=>scrub(act.length?act[0].index:null),plugins:{legend:{display:false},tooltip:{enabled:false}},
+      scales:{x:{grid:{display:false},border:{display:false},afterBuildTicks:a=>{a.ticks=show.map(value=>({value}))},ticks:{autoSkip:false,maxRotation:0,align:'inner',font:{size:12.5}}},
+        y:{border:{display:false,dash:c=>c.tick.value===0?[3,5]:[]},grid:{drawTicks:false,color:c=>c.tick.value===0?'rgba(207,230,255,.4)':V('--grid')},ticks:{maxTicksLimit:6,padding:10,font:{size:12.5},callback:axisMoney}}}},
+    plugins:[{id:'glow',
+      beforeDatasetsDraw(c){const g=c.ctx,a=c.chartArea;g.save();if(shown<1){g.beginPath();g.rect(a.left-12,0,(a.right-a.left+24)*shown,c.height);g.clip()}},
+      beforeDatasetDraw(c){c.ctx.shadowColor='rgba(150,198,255,.85)';c.ctx.shadowBlur=16*(c.currentDevicePixelRatio||1)},
+      afterDatasetsDraw(c){const g=c.ctx;g.restore();const a=c.getActiveElements();if(!a.length)return;const x=a[0].element.x,{top,bottom}=c.chartArea;g.save();g.strokeStyle='rgba(207,230,255,.55)';g.lineWidth=1;g.beginPath();g.moveTo(x,top);g.lineTo(x,bottom);g.stroke();g.restore()}}]});
+  charts.push(c1);
+  if(shown<1){let t0=null;const f=t=>{if(!charts.includes(c1))return;if(t0===null)t0=t;const k=Math.min(1,(t-t0)/1000);shown=k<1?1-Math.pow(1-k,2.4):1;if(k<1)c1.draw();else c1.update('none');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+  const title=eye.textContent;let last=null;
   function scrub(i){
-    if(i===null){eye.textContent=base.eye;tot.textContent=base.tot;tot.className=base.cls;ngt.innerHTML='&nbsp;';fitOne(tot);return}
-    const v=i?cum[i-1]:0;
-    eye.textContent=i?dfmt(pts[i-1].s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'})+' · total':'Start';
+    if(i===last)return;last=i;tot._cu=null;
+    const x=i?pts[i-1]:null,v=i===null?total:data[i];
+    eye.textContent=x?dfmt(x.s.startedAt,{weekday:'short',month:'short',day:'numeric',year:'numeric'})+' · total':title;
     tot.textContent=money(v);tot.className='mono '+cls(v);fitOne(tot);
-    ngt.innerHTML=i?`<span class="${cls(pts[i-1].v)}">${money(pts[i-1].v)}</span> that night${pts[i-1].s.game?' · '+esc(pts[i-1].s.game):''}`:'&nbsp;';
-  }
-  const end=()=>{c1.setActiveElements([]);c1.update('none');scrub(null)};
-  cv.addEventListener('touchend',end);cv.addEventListener('touchcancel',end);cv.addEventListener('mouseleave',end);
+    tip.classList.toggle('on',!!x);if(!x)return;
+    tip.innerHTML=`<small>${dfmt(x.s.startedAt)}${x.s.game?', '+esc(x.s.game):''}</small><b class="${cls(x.v)}">${money(x.v)}</b>`;
+    /* beside the finger's line, on whichever side has room */
+    const px=c1.getDatasetMeta(0).data[i].x,w=tip.offsetWidth,W=box.clientWidth;tip.style.left=Math.max(0,Math.min(W-w,px-w-12>=0?px-w-12:px+12))+'px'}
+  const stop=()=>{c1.setActiveElements([]);c1.update('none');scrub(null)};
+  cv.addEventListener('touchend',stop);cv.addEventListener('touchcancel',stop);cv.addEventListener('mouseleave',stop);
 }
 function computeStats(list){
   const nets=list.map(houseNet), n=list.length;
@@ -2039,18 +2180,129 @@ function viewHistory(){
     ${chips.length?`<div class="gf-chips" style="margin:-4px 0 12px">${chips.map(([k,l])=>`<button class="gf-chip" data-act="gf-clear" data-t="hf" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
     <div id="hist-list">${histList()}</div>`;
 }
+/* sessions grouped by month, newest first */
 function histList(){
-  const q='';
-  const list=gfList(S.hf).reverse().filter(s=>!q||[s.game,s.location,isPlay(s)?'playing played':'hosting hosted',dfmt(s.startedAt,{month:'long',day:'numeric',year:'numeric'}),...pEntries(s).map(e=>S.players[e.pid]?.name||pn(e))].join(' ').toLowerCase().includes(q));
+  const list=gfList(S.hf).reverse();
   if(!list.length)return `<section class="card"><div class="empty">No sessions match.</div></section>`;
-  const tot=list.reduce((a,s)=>a+houseNet(s),0);
-  return `<section class="card" style="padding:10px">${list.map(s=>{const n=houseNet(s);return `<div class="hist" data-act="open" data-id="${s.id}">
-    <div class="d"><b>${new Date(s.startedAt).getDate()}</b><small>${dfmt(s.startedAt,{month:'short'})}</small></div>
-    <div class="m"><div>${esc(s.game||'Session')}${s.location?` · <span class="muted" style="font-weight:500">${esc(s.location)}</span>`:''}</div>
-    <small class="h-meta"><span>${trange(s.startedAt,s.endedAt)} ·</span> <span>${dur(s.endedAt-s.startedAt).replace(/(\dh) 00m$/,'$1')} ·</span> <span>${isPlay(s)?(s.hostPid?'At '+esc(S.players[s.hostPid]?.name||s.hostName||'')+'’s':'Playing'):`${(s.entries||[]).length} player${(s.entries||[]).length===1?'':'s'}`}</span></small></div>
-    <div class="v">${tag(n)}</div></div>`}).join('')}</section>`;
+  const y=new Date().getFullYear(),G=[];
+  list.forEach(s=>{const d=new Date(s.startedAt),k=d.getFullYear()*12+d.getMonth();if(!G.length||G[G.length-1].k!==k)G.push({k,t:dfmt(s.startedAt,d.getFullYear()===y?{month:'long'}:{month:'long',year:'numeric'}),L:[]});G[G.length-1].L.push(s)});
+  const row=s=>{const n=houseNet(s),k=(s.entries||[]).length,host=isPlay(s)&&s.hostPid?S.players[s.hostPid]?.name||s.hostName||'':'';
+    const who=isPlay(s)?(host?`hosted by ${host}`:'playing'):`${k} player${k===1?'':'s'}`,sub=[s.location,lasted(s),who].filter(Boolean).join(', ');
+    return `<div class="hist" data-act="open" data-id="${s.id}"><div class="d"><b>${new Date(s.startedAt).getDate()}</b><small>${dfmt(s.startedAt,{weekday:'short'})}</small></div>
+      <div class="m"><div>${esc(s.game||'Session')}</div><small>${esc(sub)}</small></div><b class="v ${cls(n)}">${money(n)}</b></div>`};
+  return G.map((g,i)=>`<section class="hm" style="--i:${Math.min(i,6)}"><h3>${g.t}</h3><div class="hm-c">${g.L.map(row).join('')}</div></section>`).join('');
+}
+/* ---------- motion helpers ---------- */
+/* counts a money figure up to its value. With motion off it just shows it. Calling it again, or setting el._cu to null, stops the last one */
+function countUp(el,to,ms=900){
+  if(RM.matches){el.textContent=money(to);return}
+  const tk=el._cu={},whole=Number.isInteger(to);let t0=null;
+  const f=t=>{if(el._cu!==tk||!el.isConnected)return;if(t0===null)t0=t;const k=Math.min(1,(t-t0)/ms),v=to*(1-Math.pow(1-k,3));
+    el.textContent=money(k<1&&whole?Math.round(v):k<1?v:to);if(k<1)requestAnimationFrame(f)};
+  requestAnimationFrame(f)}
+function topRoot(id){let r=document.getElementById(id);if(!r){r=document.createElement('div');r.id=id;document.body.appendChild(r)}return r}
+function pageLock(){document.body.classList.toggle('sheet-open',!!(S.result||S.share||S.fd||S.acct||S.roleAsk))}
+/* the moon with its ring (and the station), for the loading screen and the welcome tour. --m is the moon's width */
+const moonArt=st=>`<div class="mart" aria-hidden="true">${[0,1].map(f=>`<svg class="rings ${f?'near':'far'}" viewBox="-125 -125 250 250"><g transform="rotate(-18)"><path d="M-67 0A67 30 0 0 ${f?0:1} 67 0" opacity="${f?.65:.3}"/></g></svg>`).join('')}<div class="mart-m"></div>${st?'<i class="mart-s"></i>':''}</div>`;
+
+/* ---------- the result, shown when a session ends ---------- */
+const settled=s=>isPlay(s)?!(s.cashOut===null||s.cashOut===undefined||s.cashOut===''):(s.entries||[]).length>0;
+const lasted=s=>dur(s.endedAt-s.startedAt).replace(/^0h 0?/,'').replace(/ 00m$/,'').replace(/ 0(\d)m/,' $1m');
+function openResult(id){S.result={id,anim:true,at:Date.now()};renderResult()}
+function renderResult(){
+  const root=topRoot('result-root'),r=S.result,s=r&&S.sessions[r.id];
+  if(!s){S.result=null;root.innerHTML='';pageLock();return}
+  const n=houseNet(s),play=isPlay(s),h=(s.endedAt-s.startedAt)/36e5,E=(s.entries||[]).map(e=>({name:pn(e),v:pNet(e)})).filter(e=>e.v!==null).sort((a,b)=>b.v-a.v);
+  const host=play&&s.hostPid?(S.players[s.hostPid]?.name||s.hostName||''):'';
+  const cells=[[lasted(s),'Played'],[h>=1/60?money(Math.round(n/h*100)/100):'–','Per hour'],play?[money(num(s.buyIn),false),'Bought in']:[String((s.entries||[]).length),(s.entries||[]).length===1?'Player':'Players']];
+  const rows=play?[['Bought in',money(num(s.buyIn),false),''],['Cashed out',money(num(s.cashOut),false),''],...(host?[['Host',esc(host),'']]:[])].map(([a,b])=>`<div class="rs-row"><span>${a}</span><b>${b}</b></div>`).join('')
+    :E.map(e=>`<div class="rs-row">${av(e.name)}<span>${esc(e.name)}</span><b class="${cls(e.v)}">${money(e.v)}</b></div>`).join('');
+  const an=r.anim?' anim':'';r.anim=false;
+  root.innerHTML=`<div class="rs${an}" tabindex="-1" role="dialog" aria-modal="true" aria-label="Session result"><div class="rs-in">
+    <div class="rs-sky" aria-hidden="true"><i class="rs-moon"></i><i class="rs-ship"></i></div>
+    <div class="rs-top"><h2>Mission complete</h2><b class="rs-net ${cls(n)}" id="rs-net">${money(n)}</b><p>${[esc(s.game||'Session'),s.location?esc(s.location):''].filter(Boolean).join(' at ')}</p></div>
+    <div class="rs-cells">${cells.map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('')}</div>
+    ${rows?`<div class="rs-list">${rows}</div>`:''}
+    <div class="rs-foot"><button class="ghostb" data-act="sh-open" data-id="${s.id}">Share</button><button class="gf-go" data-act="rs-done">Done</button></div></div></div>`;
+  pageLock();const el=$('#rs-net');fitOne(el);root.querySelectorAll('.rs-cells b').forEach(fitOne);
+  if(an){countUp(el,n,1100);root.querySelector('.rs').focus({preventScroll:true})}
 }
 
+/* ---------- the share picture: drawn on a canvas, 1080 x 1800. Never includes players' names ---------- */
+const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const shareImg={};
+const loadImg=n=>shareImg[n]||(shareImg[n]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete shareImg[n];no(new Error(n))};i.src='img/'+n+'.webp'}));
+function openShare(id){let hide=false;try{hide=localStorage.getItem('lonestar.sharehide')==='1'}catch(e){}S.share={id,hide,anim:true};renderShare()}
+function canShareFiles(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]}))}catch(e){return false}}
+function renderShare(){
+  const root=topRoot('share-root'),h=S.share,s=h&&S.sessions[h.id];
+  if(!s){S.share=null;root.innerHTML='';pageLock();return}
+  const can=canShareFiles(),an=h.anim?' anim':'';h.anim=false;
+  root.innerHTML=`<div class="sh${an}" role="dialog" aria-modal="true" aria-label="Share your night"><div class="sh-in">
+    <div class="sh-head"><button class="gf-x" data-act="sh-close" aria-label="Close">×</button><b>Share your night</b><span></span></div>
+    <div class="sh-pic"><canvas id="sh-cv" width="1080" height="1800" role="img" aria-label="Picture of your night to share"></canvas></div>
+    <button class="sh-tog" data-act="sh-hide" role="switch" aria-checked="${h.hide}">Hide the dollar amount<span class="tgl ${h.hide?'on':''}"></span></button>
+    <div class="err" id="sh-err" role="alert"></div>
+    <div class="rs-foot">${can&&IS_IOS?'<button class="gf-go" data-act="sh-go">Share or save picture</button>':can?'<button class="ghostb" data-act="sh-save">Save picture</button><button class="gf-go" data-act="sh-go">Share</button>':'<button class="gf-go" data-act="sh-save">Save picture</button>'}</div></div></div>`;
+  pageLock();drawShare(s,h)}
+async function drawShare(s,h){
+  const tk=h.tk={};h.blob=null;const cv=$('#sh-cv');if(!cv)return;
+  const pic=n=>loadImg(n).catch(()=>null);
+  try{await Promise.race([Promise.all([document.fonts.load('700 200px "Space Grotesk"','+$0123456789'),document.fonts.load('600 50px "Space Grotesk"'),document.fonts.load('700 60px Orbitron','LUNALITY')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  const [moon,sky,st]=await Promise.all([pic('moon'),pic('milky-way'),pic('station')]);
+  if(h.tk!==tk||S.share!==h||!cv.isConnected)return;
+  const g=cv.getContext('2d'),W=1080,H=1800,F="'Space Grotesk',system-ui,sans-serif",n=houseNet(s),play=isPlay(s);
+  g.fillStyle='#050609';g.fillRect(0,0,W,H);
+  if(sky){const k=Math.max(W/sky.width,H/sky.height);g.globalAlpha=.85;g.drawImage(sky,(W-sky.width*k)/2,(H-sky.height*k)/2,sky.width*k,sky.height*k);g.globalAlpha=1}
+  const mw=1380,mx=380,my=728;
+  {const q=g.createRadialGradient(mx+mw/2,my+mw/2,mw*.47,mx+mw/2,my+mw/2,mw*.64);q.addColorStop(0,'rgba(190,218,255,.55)');q.addColorStop(.25,'rgba(170,205,255,.24)');q.addColorStop(1,'rgba(170,205,255,0)');g.fillStyle=q;g.fillRect(0,0,W,H)}
+  g.imageSmoothingQuality='high';if(moon)g.drawImage(moon,mx,my,mw,mw);
+  if(st)g.drawImage(st,300,975,276,276*st.height/st.width);
+  /* wordmark, letter by letter because spacing isn't supported on every phone */
+  g.textBaseline='alphabetic';g.font="700 60px Orbitron,"+F;const gr=g.createLinearGradient(84,0,560,0);gr.addColorStop(0,'#eef6ff');gr.addColorStop(1,'#a9ccf6');g.fillStyle=gr;let x=84;for(const c of 'LUNALITY'){g.fillText(c,x,146);x+=g.measureText(c).width+8}
+  const fit=(t,w,px,max)=>{do{g.font=`${w} ${px}px ${F}`;px-=2}while(g.measureText(t).width>max&&px>24)};
+  const d=new Date(s.startedAt),hr=d.getHours(),day=d.toLocaleDateString(undefined,{weekday:'long'})+(hr>=17||hr<5?' night':'');
+  g.fillStyle='#b9c4d3';fit(`${day}, ${play?'playing':'hosting'}`,400,52,900);g.fillText(`${day}, ${play?'playing':'hosting'}`,84,350);
+  const big=h.hide?(n>0?'Winning night':n<0?'Losing night':'Broke even'):money(n),col=n>0?'#4ade80':n<0?'#f05252':'#f2f5f9';
+  fit(big,700,h.hide?132:250,900);g.fillStyle=col;g.shadowColor=n>0?'rgba(74,222,128,.45)':n<0?'rgba(240,82,82,.45)':'rgba(207,230,255,.35)';g.shadowBlur=70;g.fillText(big,h.hide?84:76,h.hide?510:575);
+  g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=18;g.fillStyle='#f2f5f9';
+  const k=(s.entries||[]).length,lines=[s.game||'Session',/^\d+h$/.test(lasted(s))?lasted(s).replace(/^1h$/,'1 hour').replace(/h$/,' hours'):lasted(s),...(play?[]:[`${k} player${k===1?'':'s'}`])];
+  lines.forEach((t,i)=>{fit(t,600,54,900);g.fillText(t,84,H-84-(lines.length-1-i)*80)});g.shadowBlur=0;
+  cv.toBlob(b=>{if(h.tk===tk)h.blob=b},'image/png')}
+async function shareGo(save){
+  const h=S.share,s=h&&S.sessions[h.id],err=t=>{const e=$('#sh-err');if(e)e.textContent=t};if(!s)return;err('');
+  if(!h.blob){err('The picture is still loading. Try again in a second.');return}
+  const name=`lunality-${new Date(s.startedAt-new Date(s.startedAt).getTimezoneOffset()*6e4).toISOString().slice(0,10)}.png`;
+  if(!save){try{await navigator.share({files:[new File([h.blob],name,{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')err('Couldn’t open sharing here. Take a screenshot instead.')}return}
+  const r=await download(name,h.blob,'image/png');
+  if(r==='failed')err('Couldn’t save it here. Open the app in a normal browser tab and try again.');else if(r==='saved'){const b=$('[data-act=sh-save]');if(b){b.textContent='Saved';setTimeout(()=>{if(b.isConnected)b.textContent='Save picture'},1800)}}
+}
+document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(S.share){S.share=null;renderShare()}else if(S.result){S.result=null;renderResult()}});
+
+/* ---------- loading screen: in the page from the start, fades once the app is ready. The moon sits where Home's moon is ---------- */
+function endSplash(){
+  const el=$('#splash');if(!el)return;
+  const quick=RM.matches||/[?&]v=/.test(location.search),wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const place=()=>{const go=$('.go'),m=el.querySelector('.mart');if(go&&!document.body.classList.contains('gated')){const r=go.getBoundingClientRect();if(r.width>90){m.style.setProperty('--m',r.width+'px');m.style.top=r.top+r.height/2+'px';m.style.left=r.left+r.width/2+'px'}}};
+  const ready=(async()=>{for(let i=0;i<100&&S.mode==='loading';i++)await wait(50)})();
+  if(S.mode!=='loading')place();
+  Promise.all([wait(quick?0:900),ready,Promise.race([document.fonts?document.fonts.ready:0,wait(quick?0:1500)])]).then(()=>{if(quick){el.remove();return}place();el.classList.add('out');setTimeout(()=>el.remove(),380)});
+}
+/* ---------- welcome tour: three pages before the first sign-in on a new phone ---------- */
+const tourSeen=()=>{try{return localStorage.getItem('lonestar.tour')==='1'||!!localStorage.getItem('lonestar.linked')}catch(e){return true}};
+const tourDone=()=>{try{localStorage.setItem('lonestar.tour','1')}catch(e){}};
+const TOUR=[
+  ['Every night at the table, tracked','Host the game or just play in it. Lunality keeps score.','Next',()=>moonArt(true)],
+  ['No more math at 2 a.m.','Add buy-ins and cash-outs. Your total works itself out.','Next',()=>`<div class="t-card">${[['Marcus',100,-100],['Dev',60,-60],['Jay',50,45],['Sam',40,-25]].map(([n,b,v])=>`<div class="t-row"><span><b>${n}</b><small>Bought in $${b}</small></span><b class="${cls(v)}">${money(v)}</b></div>`).join('')}<div class="t-row t-you"><b>You</b><b class="pos">+$140</b></div></div>`],
+  ['See where you really stand','Your graph, your stats and every night you’ve logged.','Create my account',()=>`<div class="t-card t-graph"><small>Your season</small><b class="pos">+$350</b><svg viewBox="0 0 300 140" aria-hidden="true">${['gl',''].map(c=>`<path class="t-line ${c}" pathLength="1" d="M4 116C22 116 22 94 40 94S62 48 78 48S98 112 114 112S134 96 150 96S170 130 186 130S206 72 222 72S240 56 254 60S276 12 294 12"/>`).join('')}<circle cx="294" cy="12" r="5.5"/></svg></div>`]];
+function tourHTML(i){const [h,p,b,art]=TOUR[i];
+  return `<div class="t-skip"><button class="tlink" data-act="g-tour-skip">${i===2?'I have an account':'Skip'}</button></div><div class="t-art">${art()}</div>
+    <div class="t-txt"><h2>${h}</h2><p>${p}</p></div><div class="t-dots" role="img" aria-label="Page ${i+1} of 3">${[0,1,2].map(k=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+    <button class="gf-go" data-act="g-tour-next">${b}</button>`}
+{let x0=null,y0=0;const G=()=>S.gate&&S.gate.step==='tour';
+document.addEventListener('touchstart',e=>{x0=G()&&e.touches.length===1?e.touches[0].clientX:null;y0=x0===null?0:e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(x0===null||!G())return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  const i=(S.gate.i||0)+(dx<0?1:-1);if(i<0||i>2)return;S.gate.i=i;renderGate()},{passive:true})}
 /* ---------- events ---------- */
 function keepDraft(){const d={...(S.draft||{})};const st=$('#f-start'),en=$('#f-end');if(st)d.start=st.value;if(en)d.end=en.value;S.draft=d}
 function setGame(ctx,g){
@@ -2105,6 +2357,7 @@ document.addEventListener('click',ev=>{
     case 'gf-apply':S.fd.persp='house';S[S.ft||'gf']=S.fd;S.fd=null;break;
     case 'gf-dreset':S.fd=GF0();renderSheet();return;
     case 'gf-reset':S.gf=GF0();break;
+    case 'gr-range':if(S.gf.range===b.dataset.v)return;S.gf.range=b.dataset.v;S.gf.from='';S.gf.to='';S.gDraw=true;break;
     case 'gf-range':S.fd.range=b.dataset.v;S.fd.from='';S.fd.to='';renderSheet();return;
     case 'gf-player':S.fd.player=b.dataset.v;if(b.dataset.v==='all')S.fd.persp='house';renderSheet();return;
     case 'gf-game':case 'gf-loc':case 'gf-day':case 'gf-size':case 'gf-role':{
@@ -2205,7 +2458,13 @@ document.addEventListener('click',ev=>{
       /* the box only shows minutes, so a session shorter than a minute can read as ending before it started: end it now instead */
       if(t<=s.startedAt&&Math.floor(t/6e4)===Math.floor(s.startedAt/6e4))t=Math.max(Date.now(),s.startedAt+1000);
       if(t<=s.startedAt){S.msg='End time has to be after the start time.';break}
-      s.status='closed';s.endedAt=t;save('sessions',s,0);S.ending=false;if((S.role==='play')!==isPlay(s))setRole(isPlay(s)?'play':'host');location.hash='#stats';afterSessionSaved();break}
+      s.status='closed';s.endedAt=t;save('sessions',s,0);S.ending=false;if((S.role==='play')!==isPlay(s))setRole(isPlay(s)?'play':'host');location.hash='#stats';afterSessionSaved();render();openResult(s.id);return}
+    case 'rs-done':S.result=null;renderResult();return;
+    case 'sh-open':openShare(b.dataset.id);return;
+    case 'sh-close':S.share=null;renderShare();return;
+    case 'sh-hide':S.share.hide=!S.share.hide;try{localStorage.setItem('lonestar.sharehide',S.share.hide?'1':'0')}catch(e){}renderShare();return;
+    case 'sh-go':shareGo(false);return;
+    case 'sh-save':shareGo(true);return;
     case 'ask':if(S.renaming&&$('#rn-name'))S.rnDraft=$('#rn-name').value;S.confirm=b.dataset.k;break;
     case 'discard':remove('sessions',s.id);S.ending=false;S.confirm=null;break;
     case 'del':remove('sessions',s.id);S.editing=null;S.confirm=null;break;
@@ -2269,9 +2528,12 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{
   if(launching){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture during a launch: stay on Home */
+  /* the back gesture closes the result or share page (ending a session changes the page itself, hence the moment's grace) */
+  if(S.share||(S.result&&Date.now()-S.result.at>800)){S.share=null;S.result=null;renderShare();renderResult()}
+  const ix=v=>VIEWS.findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-30a';
+const BUILD='2026-12-30b';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
@@ -2285,7 +2547,7 @@ async function checkUpdate(){
 }
 function loadUpdate(v){Object.keys(pending).forEach(k=>{clearTimeout(timers[k]);flush(k)});location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
-S.anim=true;init();checkUpdate();
+S.anim=true;init();endSplash();checkUpdate();
 </script>
 </body>
 </html>

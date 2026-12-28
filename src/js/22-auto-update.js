@@ -1,5 +1,5 @@
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-30a';
+const BUILD='2026-12-30b';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
@@ -13,4 +13,4 @@ async function checkUpdate(){
 }
 function loadUpdate(v){Object.keys(pending).forEach(k=>{clearTimeout(timers[k]);flush(k)});location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
-S.anim=true;init();checkUpdate();
+S.anim=true;init();endSplash();checkUpdate();

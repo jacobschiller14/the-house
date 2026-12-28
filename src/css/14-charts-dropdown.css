@@ -1,10 +1,8 @@
-.chartbox{position:relative;height:280px}
+.chartbox{position:relative;height:clamp(230px,38lvh,330px);margin:14px 0 4px}
 #c1{touch-action:pan-y}
-.g-night{font-size:12.5px;color:var(--muted);margin-top:3px;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #g-eye{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gf-top>div:first-child{flex:1;min-width:0}
 .chartbox,.gf-top{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.chartbox.sm{height:180px}
 
 .empty{color:var(--muted);padding:36px 0;text-align:center}
 .endpanel{border-color:var(--line2)}

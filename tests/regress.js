@@ -34,7 +34,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await pg.addInitScript(SIGNED_IN);
     await pg.route('**/chart.umd*',r=>r.fulfill({path:path.join(NM,'chart.js/dist/chart.umd.js')}));
     await pg.route(/fonts\.(googleapis|gstatic)\.com/,fontRoute);await pg.route(/supabase/,r=>r.abort());
-    await pg.goto(FILE.startsWith('http')?FILE:'file://'+FILE);await pg.waitForTimeout(700);return pg}
+    await pg.goto(FILE.startsWith('http')?FILE:'file://'+FILE);await pg.waitForTimeout(300);await pg.waitForFunction(()=>!document.getElementById('splash'));return pg}
   const shot=async(pg,name,full)=>{await pg.waitForTimeout(350);await pg.screenshot({path:`${OUT}/${String(++n).padStart(2,'0')}-${name}.png`,fullPage:!!full})};
   const check=async(pg,name,full=true)=>{await overlaps(pg,name);await shot(pg,name,full)};
   const go=async(pg,h)=>{await pg.evaluate(h=>{location.hash=h},h);await pg.waitForTimeout(450)};
@@ -77,11 +77,11 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
   await pg.fill('#add-name','Zed Test');await pg.keyboard.press('Enter').catch(()=>{});await pg.waitForTimeout(300);
   if(!(await pg.locator('.prow').count())){await click(pg,'[data-act=add]','Add player')}
   await check(pg,'live-host');
-  await click(pg,'[data-act=bust] >> nth=0','Busted');await click(pg,'[data-act=end-start]','End session');await check(pg,'end-host');await click(pg,'[data-act=end]','Close session');
+  await click(pg,'[data-act=bust] >> nth=0','Busted');await click(pg,'[data-act=end-start]','End session');await check(pg,'end-host');await click(pg,'[data-act=end]','Close session');await pg.waitForTimeout(1300);await check(pg,'result',false);await click(pg,'[data-act=rs-done]','Done');
   if(!(await pg.evaluate(()=>!Object.values(S.sessions).some(s=>s.status==='open')))){bad('hosting session did not close');console.log('   debug:',await pg.evaluate(()=>JSON.stringify({u:location.href,on:cloud.on(),seed:!!window.PREVIEW_SEED,open:Object.values(S.sessions).filter(s=>s.status==='open').length,end:!!S.ending,confirm:S.confirm,msg:S.msg})))}
   // live playing session
   await go(pg,'#session');await click(pg,'.go','Start');await click(pg,'[data-act=role-pick][data-r=play]','Playing choice');await pg.waitForTimeout(400);await check(pg,'setup-play',false);await pg.fill('#su-place','My place');await click(pg,'[data-act=su-game] >> nth=0','a game');await click(pg,'[data-act=su-go]','Start session');await check(pg,'live-play');
-  await click(pg,'[data-act=me-bust]','Busted');await click(pg,'[data-act=end-start]','End session');await click(pg,'[data-act=end]','Close session');
+  await click(pg,'[data-act=me-bust]','Busted');await click(pg,'[data-act=end-start]','End session');await click(pg,'[data-act=end]','Close session');await pg.waitForTimeout(1300);await check(pg,'result',false);await click(pg,'[data-act=rs-done]','Done');
   if(!(await pg.evaluate(()=>!Object.values(S.sessions).some(s=>s.status==='open'))))bad('playing session did not close');
   // past night
   await go(pg,'#session');await click(pg,'[data-act=toggle-past]','Log a past night');await check(pg,'past-night');await click(pg,'text=← Back','Back');

@@ -13,15 +13,15 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
   await fetch(SB+'/_reset');
   const b=await chromium.launch({executablePath:CHROME});
   let shotN=0;
-  async function phone(seed,{w=375,h=667}={}){
+  async function phone(seed,{w=375,h=667,tour=false}={}){
     const ctx=await b.newContext({viewport:{width:w,height:h}});
-    await ctx.addInitScript(([sb,d])=>{window.LONESTAR_CLOUD={url:sb,key:'anon'};if(!localStorage.getItem('__seeded')){localStorage.clear();if(d)localStorage.setItem('thehouse.v1',JSON.stringify(d));localStorage.setItem('__seeded','1')}},[SB,seed||null]);
+    await ctx.addInitScript(([sb,d,tr])=>{window.LONESTAR_CLOUD={url:sb,key:'anon'};if(!localStorage.getItem('__seeded')){localStorage.clear();if(!tr)localStorage.setItem('lonestar.tour','1');if(d)localStorage.setItem('thehouse.v1',JSON.stringify(d));localStorage.setItem('__seeded','1')}},[SB,seed||null,tour]);
     const pg=await ctx.newPage();
     pg.on('pageerror',e=>bad('JS error: '+e.message));
     pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load|ERR_|net::/.test(m.text()))bad('console: '+m.text().slice(0,140))});
     await pg.route('**/chart.umd*',r=>r.fulfill({path:path.join(NM,'chart.js/dist/chart.umd.js')}));
     await pg.route(/fonts\.(googleapis|gstatic)\.com/,fontRoute);
-    await pg.goto(APP);await pg.waitForTimeout(700);return pg}
+    await pg.goto(APP);await pg.waitForTimeout(300);await pg.waitForFunction(()=>!document.getElementById('splash'));return pg}
   const shot=async(pg,n)=>{await pg.waitForTimeout(250);await pg.screenshot({path:`${path.join(OUTROOT,'accounts')}/${String(++shotN).padStart(2,'0')}-${n}.png`})};
   const gateOn=pg=>pg.evaluate(()=>!!document.querySelector('#gate-root .gate'));
   const small=pg=>pg.evaluate(()=>[...document.querySelectorAll('input')].filter(e=>e.type!=='file'&&e.offsetParent&&parseFloat(getComputedStyle(e).fontSize)<16).map(e=>e.id||e.type));
@@ -31,6 +31,12 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
   async function signIn(pg,email,pw=PW){await pg.fill('#g-email',email);await pg.fill('#g-pw',pw);await pg.click('[data-act=g-signin]');await pg.waitForTimeout(900)}
   async function signUp(pg,email,pw=PW){await pg.click('[data-act=g-to-signup]');await pg.fill('#g-email',email);await pg.fill('#g-pw',pw);await pg.click('[data-act=g-signup]');await pg.waitForSelector('#g-code');await pg.fill('#g-code','12345678');await pg.click('[data-act=g-verify]');await pg.waitForTimeout(900)}
   require('fs').rmSync(path.join(OUTROOT,'accounts'),{recursive:true,force:true});require('fs').mkdirSync(path.join(OUTROOT,'accounts'),{recursive:true});
+
+  console.log('0. Welcome tour');
+  for(const [w,h] of [[320,568],[390,844],[844,390]]){const T0=await phone(null,{w,h,tour:true});expect(await T0.isVisible('[data-act=g-tour-next]'),`${w}x${h}: tour shows first on a new phone`);
+    for(let i=0;i<3;i++){const o=await T0.evaluate(()=>{const g=document.querySelector('.gate'),b=document.querySelector('[data-act=g-tour-next]').getBoundingClientRect(),a=document.querySelector('.t-art').firstElementChild.getBoundingClientRect(),t=document.querySelector('.t-txt').getBoundingClientRect();return {b:b.bottom<=innerHeight+1||g.scrollHeight>g.clientHeight,o:a.bottom<=t.top+14,s:g.scrollWidth<=g.clientWidth+1}});expect(o.b&&o.o&&o.s,`page ${i+1} fits `+JSON.stringify(o));await shot(T0,'tour'+i);if(i<2){await T0.click('[data-act=g-tour-next]');await T0.waitForTimeout(400)}}
+    if(w===390){await T0.click('[data-act=g-tour-next]');expect(await T0.isVisible('[data-act=g-signup]'),'the last page leads to Create account');await T0.click('[data-act=g-back]')}else await T0.click('[data-act=g-tour-skip]');
+    expect(await T0.isVisible('[data-act=g-signin]'),'then the sign-in page');await T0.reload();await T0.waitForTimeout(1500);expect(await T0.isVisible('[data-act=g-signin]'),'tour shows only once');await T0.context().close()}
 
   console.log('1. Brand-new phone, new account');
   let A=await phone(null);

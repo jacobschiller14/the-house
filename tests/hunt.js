@@ -37,7 +37,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load|ERR_|net::/.test(m.text()))bad('console: '+m.text().slice(0,140))});
     await pg.route('**/chart.umd*',r=>r.fulfill({path:path.join(NM,'chart.js/dist/chart.umd.js')}));
     await pg.route(/fonts\.(googleapis|gstatic)\.com/,fontRoute);await pg.route(/supabase/,r=>r.abort());
-    await pg.goto(APP);await pg.waitForTimeout(600);pg._ctx=ctx;return pg}
+    await pg.goto(APP);await pg.waitForTimeout(300);await pg.waitForFunction(()=>!document.getElementById('splash'));pg._ctx=ctx;return pg}
   const go=async(pg,h)=>{await pg.evaluate(h=>{location.hash=h},h);await pg.waitForTimeout(400)};
   const tap=async(pg,sel,l)=>{try{await pg.click(sel,{timeout:6000});await pg.waitForTimeout(120);return true}catch(e){const why=(e.message.split('\n').find(x=>/intercepts|disabled|not visible|waiting for locator/.test(x))||'').trim().slice(0,110);bad('could not tap '+(l||sel)+' — '+why);await pg.screenshot({path:OUT+'/FAIL-'+cur+'-'+Date.now()+'.png'}).catch(()=>{});return false}};
   const has=async(pg,sel)=>(await pg.locator(sel).count())>0;
@@ -63,6 +63,14 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
   const model=pg=>pg.evaluate(()=>({S:JSON.parse(JSON.stringify({sessions:S.sessions,players:S.players,role:S.role}))}));
   /* step 2 of starting: pick a place and a game */
   const setup=async(pg,g='Blackjack',l='My place')=>{await pg.waitForTimeout(400);await pg.fill('#su-place',l);await tap(pg,`[data-act=su-game][data-g="${g}"]`);await tap(pg,'[data-act=su-go]')};
+  /* the result page after closing a session: right number, share picture draws, Done leaves you on Stats */
+  const result=async pg=>{await pg.waitForTimeout(1500);if(!await has(pg,'.rs')){bad('no result page after closing a session');return}
+    const o=await pg.evaluate(()=>{const s=S.sessions[S.result.id],b=document.querySelector('[data-act=rs-done]').getBoundingClientRect();return {shown:document.querySelector('#rs-net').textContent,want:money(houseNet(s)),rows:document.querySelectorAll('.rs-list .rs-row').length,n:isPlay(s)?0:s.entries.length}});
+    if(o.shown!==o.want)bad('result page shows '+o.shown+' instead of '+o.want);if(o.n&&o.rows!==o.n)bad('result page is missing players');await sane(pg,'result');await shot(pg,'result');
+    await tap(pg,'[data-act=sh-open]');const pic=()=>pg.waitForFunction(()=>S.share&&S.share.blob&&S.share.blob.size>50000,null,{timeout:9000}).catch(()=>bad('share picture was not made'));await pic();await sane(pg,'share');await shot(pg,'share');
+    await tap(pg,'[data-act=sh-hide]');await pic();if(!await pg.evaluate(()=>S.share.hide))bad('hide amount did not turn on');await tap(pg,'[data-act=sh-hide]');
+    if(await has(pg,'[data-act=sh-save]')){await pic();const dl=pg.waitForEvent('download',{timeout:6000}).catch(()=>null);await tap(pg,'[data-act=sh-save]');const f=await dl;if(!f||!/\.png$/.test(f.suggestedFilename()))bad('Save picture did not save a PNG')}
+    await tap(pg,'[data-act=sh-close]');await tap(pg,'[data-act=rs-done]');if(await has(pg,'.rs,.sh'))bad('result page did not close');if(await pg.evaluate(()=>location.hash+document.body.classList.contains('sheet-open'))!=='#statsfalse')bad('Done should leave you on Stats')};
   const scen=async(name,fn)=>{if(process.env.ONLY&&!process.env.ONLY.split(',').includes(name))return;cur=name;console.log('• '+name);try{await fn()}catch(e){bad('crashed: '+e.message.split('\n')[0])}};
 
   await scen('empty-app',async()=>{const pg=await open(null);await tour(pg,'empty');
@@ -93,7 +101,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await pg.fill('#f-end',iso);await tap(pg,'[data-act=end]');if(!(await pg.evaluate(()=>Object.values(S.sessions).some(s=>s.status==='open'))))bad('closed with end before start');
     if(await has(pg,'[data-act=dismiss]'))await tap(pg,'[data-act=dismiss]');
     if(!(await has(pg,'[data-act=end]')))await tap(pg,'[data-act=end-start]');
-    await pg.fill('#f-end','');await tap(pg,'[data-act=end]');
+    await pg.fill('#f-end','');await tap(pg,'[data-act=end]');await result(pg);
     const m=await pg.evaluate(()=>{const s=Object.values(S.sessions).sort((a,b)=>b.createdAt-a.createdAt)[0];return {st:s.status,net:houseNet(s),sum:-(s.entries||[]).reduce((a,e)=>a+(pNet(e)||0),0),neg:s.entries.map(e=>e.buyIn)}});
     if(m.st!=='closed')bad('session did not close');if(Math.abs(m.net-m.sum)>1e-9)bad('house net != -sum of players');
     if(m.neg.some(x=>x<0))bad('negative buy-in accepted: '+m.neg.join(','));
@@ -113,7 +121,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await sane(pg,'live play');await shot(pg,'liveplay');
     await tap(pg,'[data-act=end-start]');if(!(await pg.locator('[data-act=end]').isDisabled()))bad('can close play session without cash-out');
     await pg.fill('[data-pf=cashOut]','75.5');await pg.locator('[data-pf=cashOut]').blur();await pg.waitForTimeout(200);
-    await tap(pg,'[data-act=end]');const m=await pg.evaluate(()=>{const s=Object.values(S.sessions).filter(isPlay).sort((a,b)=>b.createdAt-a.createdAt)[0];return [s.status,s.buyIn,s.cashOut,houseNet(s),S.role,location.hash,S.players[s.hostPid]?.name]});
+    await tap(pg,'[data-act=end]');await result(pg);const m=await pg.evaluate(()=>{const s=Object.values(S.sessions).filter(isPlay).sort((a,b)=>b.createdAt-a.createdAt)[0];return [s.status,s.buyIn,s.cashOut,houseNet(s),S.role,location.hash,S.players[s.hostPid]?.name]});
     if(m[0]!=='closed')bad('play session not closed');if(m[4]!=='play')bad('did not switch to Playing after ending');
     if(Number.isNaN(m[3]))bad('play net NaN');
     await tour(pg,'play');
@@ -249,6 +257,29 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     if(h>w){if(f.go>f.nav)bad(`${w}x${h}: Start button under tab bar`);if(f.lp>f.nav+1)bad(`${w}x${h}: Log a past night under tab bar`)}
     const o=await pg.evaluate(()=>{const g=document.querySelector('.go').getBoundingClientRect(),l=document.querySelector('[data-act=toggle-past]').getBoundingClientRect(),p=Math.max(...[...document.querySelectorAll('.st-date')].map(e=>e.getBoundingClientRect().bottom)),n=document.querySelector('nav').getBoundingClientRect().top;return g.top>=p-1&&g.bottom<=l.top+1&&l.bottom<=n+1});if(!o)bad(`${w}x${h}: Home pieces overlap`);
     await pg._ctx.close()}});
+
+  await scen('new-pages',async()=>{
+    for(const [w,h] of [[320,568],[375,667],[390,844],[844,390]]){const pg=await open(seed('weird'),{w,h});
+      /* results and share for every odd session, at every size */
+      for(const id of await pg.evaluate(()=>Object.keys(S.sessions))){await pg.evaluate(id=>openResult(id),id);await pg.waitForTimeout(80);
+        const o=await pg.evaluate(()=>{const r=document.querySelector('.rs');r.scrollTop=9e9;const b=document.querySelector('[data-act=rs-done]').getBoundingClientRect(),t=document.querySelector('.rs-top').getBoundingClientRect(),c=document.querySelector('.rs-cells').getBoundingClientRect();return {done:b.bottom<=innerHeight+1&&b.top>=0,wide:r.scrollWidth>r.clientWidth+1,over:t.bottom>c.top+1}});
+        if(!o.done)bad(`${w}x${h}: cannot reach Done`);if(o.wide)bad(`${w}x${h}: result page scrolls sideways`);if(o.over)bad(`${w}x${h}: result page overlaps`);await sane(pg,'result '+id)}
+      await pg.evaluate(()=>{openShare(S.result.id)});await pg.waitForTimeout(200);const s=await pg.evaluate(()=>{const r=document.querySelector('.sh'),b=document.querySelector('.sh .gf-go').getBoundingClientRect();return {wide:r.scrollWidth>r.clientWidth+1,fits:b.bottom<=innerHeight+1}});
+      if(s.wide)bad(`${w}x${h}: share page scrolls sideways`);if(!s.fits&&h>600)bad(`${w}x${h}: share buttons are off the screen`);await pg._ctx.close()}
+    const pg=await open(seed('normal'));
+    /* Graphs: dollars up the side, range buttons, no doubled-up range chip */
+    await go(pg,'#graphs');await pg.waitForTimeout(1200);
+    const y=await pg.evaluate(()=>charts[0].scales.y.ticks.map(t=>t.label));if(!y.length||!y.every(v=>/^-?\$/.test(v)))bad('no dollar amounts on the graph: '+y);
+    if(await pg.textContent('#g-total')!==await pg.evaluate(()=>money(series().reduce((a,x)=>a+x.v,0))))bad('graph total is wrong after counting up');
+    for(const r of ['1m','3m','6m','1y','all']){await tap(pg,`[data-act=gr-range][data-v="${r}"]`);if(await pg.evaluate(()=>S.gf.range)!==r)bad('range button '+r+' did nothing');if(await has(pg,'.gf-chip'))bad('range shows twice');await sane(pg,'graph '+r)}
+    await pg.evaluate(()=>{for(const s of Object.values(S.sessions)){s.startedAt-=400*864e5;s.endedAt-=400*864e5}render()});await tap(pg,'[data-act=gr-range][data-v="1m"]');if(!/No sessions match/.test(await pg.innerText('main')))bad('empty range has no message');await tap(pg,'[data-act=gf-reset]');if(!await has(pg,'#c1'))bad('Clear filters did not bring the graph back');
+    if(await pg.evaluate(()=>[axisMoney(1234567),axisMoney(-25000),axisMoney(1500),axisMoney(0)].join())!=='$1.2M,-$25K,$1,500,$0')bad('axis labels wrong');
+    /* History: one heading per month, no totals beside them, names on one line */
+    await go(pg,'#history');const h=await pg.evaluate(()=>{const L=gfList(S.hf),m=new Set(L.map(s=>{const d=new Date(s.startedAt);return d.getFullYear()*12+d.getMonth()}));return {m:m.size,got:document.querySelectorAll('.hm h3').length,rows:document.querySelectorAll('.hist').length,n:L.length,money:[...document.querySelectorAll('.hm h3')].some(e=>/\$/.test(e.textContent)),tall:[...document.querySelectorAll('.hist .m div')].some(e=>e.offsetHeight>30)}});
+    if(h.m!==h.got||h.rows!==h.n)bad('History months or rows are wrong '+JSON.stringify(h));if(h.money)bad('month headings show money');if(h.tall)bad('game name wraps');
+    /* share from a past session, back gesture closes it */
+    await tap(pg,'.hist >> nth=0');await tap(pg,'[data-act=sh-open]');if(!await has(pg,'.sh'))bad('no Share from a past session');await pg.evaluate(()=>{location.hash='#stats'});await pg.waitForTimeout(300);if(await has(pg,'.sh'))bad('back did not close the share page');
+    await pg._ctx.close()});
 
   await scen('touch-scrub',async()=>{const pg=await open(seed('normal'),{touch:true});await go(pg,'#graphs');
     const c=await pg.locator('#c1').boundingBox();const cdp=await pg._ctx.newCDPSession(pg);

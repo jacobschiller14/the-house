@@ -36,7 +36,7 @@ function renderGate(){
   let root=$('#gate-root');
   if(!root){root=document.createElement('div');root.id='gate-root';document.body.appendChild(root)}
   if(!needGate()){if(root.innerHTML){root.innerHTML='';document.body.classList.remove('gated')}return}
-  const g=S.gate||(S.gate={step:cloud.signedIn?'profile':'welcome'});
+  const g=S.gate||(S.gate={step:cloud.signedIn?'profile':!localCount()&&!tourSeen()?'tour':'welcome'});
   if(g.step==='profile'&&!g.p)g.p={display_name:cloud.profile?.display_name||cloud.username||'',color:AV_COLORS[0]};
   document.body.classList.add('gated');
   const logo=`<svg class="g-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 7"/><mask id="g-moon"><rect width="100" height="100" fill="#fff"/><circle cx="57" cy="45" r="13" fill="#000"/></mask><circle cx="50" cy="50" r="15.5" fill="var(--accent)" mask="url(#g-moon)"/></svg>`;
@@ -44,15 +44,15 @@ function renderGate(){
   const em=(auto)=>`<label class="pf-lab">Email<input id="g-email" name="email" type="email" inputmode="email" autocomplete="${auto||'username'}" autocapitalize="none" spellcheck="false" placeholder="you@email.com" value="${esc(g.email||'')}"></label>`;
   const err=`<div class="err" id="g-err" role="alert">${esc(g.err||'')}</div>`;
   const go=(act,label,busy)=>`<button type="submit" class="gf-go" data-act="${act}" ${g.busy?'disabled':''}>${g.busy?busy:label}</button>`;
-  if(g.step==='welcome')body=`${logo}<h1>Lunality</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
+  if(g.step==='tour')body=tourHTML(g.i||0);
+  else if(g.step==='welcome')body=`${logo}<h1>Lunality</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','current-password','Password',g.pwKeep)}${err}${go('g-signin','Sign in','Signing in…')}</form>
     <button class="tlink g-alt" data-act="g-forgot">Forgot password?</button>
     <div class="g-or"><span>New to Lunality?</span></div>
-    <button class="btn wide g-new" data-act="g-to-signup">Create an account</button>
-    <p class="g-fine" style="text-align:center">Made your account before passwords? Tap Forgot password to set one.</p>`;
-  else if(g.step==='signup')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Create your account</h2><p class="g-tag">We’ll email you a 8-digit code to confirm it’s you.</p>
+    <button class="btn wide g-new" data-act="g-to-signup">Create an account</button>`;
+  else if(g.step==='signup')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Create your account</h2><p class="g-tag">We’ll email you an 8-digit code to confirm it’s you.</p>
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','new-password','Password (8+ characters)',g.pwKeep)}${err}${go('g-signup','Create account','Creating…')}</form>`;
-  else if(g.step==='forgot')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Reset your password</h2><p class="g-tag">Enter your email and we’ll send you a 8-digit code.</p>
+  else if(g.step==='forgot')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Reset your password</h2><p class="g-tag">Enter your email and we’ll send you an 8-digit code.</p>
     <form class="g-form" autocomplete="on">${em()}${err}${go('g-recover','Send code','Sending…')}</form>`;
   else if(g.step==='code')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Check your email</h2><p class="g-tag">Enter the 8-digit code we sent to <b>${esc(g.email)}</b>. Check spam if it isn’t there in a minute.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
     <form class="g-form"><input id="g-code" class="acct-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="12345678" aria-label="8-digit code" value="${esc(g.code||'')}">${err}${go('g-verify',g.mode==='recovery'?'Continue':'Confirm account','Checking…')}</form>
@@ -66,7 +66,10 @@ function renderGate(){
   else if(g.step==='profile')body=`<h2>Set up your profile</h2><p class="g-tag">Add your name and a photo. You can change these anytime.</p>
     ${profileForm(g.p,'gate')}<div class="err" id="g-err">${esc(g.err||'')}</div>
     <button class="gf-go" data-act="g-profile" ${g.busy?'disabled':''}>${g.busy?'Saving…':'Start using Lunality'}</button>`;
-  root.innerHTML=`<div class="gate" role="dialog" aria-modal="true" aria-label="Sign in to Lunality"><div class="g-in">${body}</div></div>`;
+  /* the sky behind it stays put; only the page inside is redrawn */
+  if(!root.querySelector('.gate'))root.innerHTML='<div class="gate" role="dialog" aria-modal="true" aria-label="Sign in to Lunality"><div class="g-sky" aria-hidden="true"><i class="g-moon2"></i></div><div class="g-in"></div></div>';
+  const gt=root.querySelector('.gate'),key=g.step+(g.i||0);gt.classList.toggle('tour',g.step==='tour');
+  const gi=root.querySelector('.g-in');gi.innerHTML=body;if(gt.dataset.k!==key){gt.dataset.k=key;gt.scrollTop=0;gi.classList.remove('in');void gi.offsetWidth;gi.classList.add('in')}
   const f=root.querySelector('#g-code')||(g.step==='newpw'?root.querySelector('#g-pw'):null)||(['signup','forgot'].includes(g.step)&&!g.email?root.querySelector('#g-email'):null);if(f&&!g.busy)setTimeout(()=>f.focus(),80);
 }
 function goHome(){S.bd=null;S.editing=null;S.past=false;S.roleMenu=false;S.expMenu=false;S.acct=null;
@@ -78,7 +81,7 @@ async function gateAfterSignIn(){
   await gateFinish();
 }
 async function gateFinish(){
-  const g=S.gate;try{localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
+  const g=S.gate;tourDone();try{localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
   g.busy=true;renderGate();
   await cloud.syncNow().catch(()=>{});
   let p=null,ok=true;try{p=await cloud.getProfile()}catch(e){ok=false}
@@ -93,6 +96,8 @@ async function gateHandle(act,b){
   const okEmail=()=>{if(/^\S+@\S+\.\S+$/.test(g.email||''))return true;g.err='Enter a valid email.';renderGate();return false};
   const step=(st,extra)=>{Object.assign(g,{step:st,err:'',busy:false,confirm:false,note:'',pwKeep:''},extra||{});renderGate()};
   const run=async(fn)=>{g.busy=true;g.err='';renderGate();try{await fn()}catch(e){g.busy=false;g.err=off()||(e.code==='user_banned'||/user is banned/i.test(e.message)?'This account has been deactivated. Check your email for typos, or create an account.':g.fail(e));renderGate()}};
+  if(act==='g-tour-next'){const i=(g.i||0)+1;if(i<TOUR.length){g.i=i;renderGate();return}tourDone();step('signup',{i:0});return}
+  if(act==='g-tour-skip'){tourDone();step('welcome',{i:0});return}
   if(act==='g-to-signup'){rv();step('signup',{pwKeep:g.pwKeep});return}
   if(act==='g-forgot'){rv();step('forgot');return}
   if(act==='g-back'){rv();step(g.step==='code'?(g.mode==='recovery'?'forgot':'signup'):'welcome');return}

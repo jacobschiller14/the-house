@@ -52,6 +52,7 @@ document.addEventListener('click',ev=>{
     case 'gf-apply':S.fd.persp='house';S[S.ft||'gf']=S.fd;S.fd=null;break;
     case 'gf-dreset':S.fd=GF0();renderSheet();return;
     case 'gf-reset':S.gf=GF0();break;
+    case 'gr-range':if(S.gf.range===b.dataset.v)return;S.gf.range=b.dataset.v;S.gf.from='';S.gf.to='';S.gDraw=true;break;
     case 'gf-range':S.fd.range=b.dataset.v;S.fd.from='';S.fd.to='';renderSheet();return;
     case 'gf-player':S.fd.player=b.dataset.v;if(b.dataset.v==='all')S.fd.persp='house';renderSheet();return;
     case 'gf-game':case 'gf-loc':case 'gf-day':case 'gf-size':case 'gf-role':{
@@ -152,7 +153,13 @@ document.addEventListener('click',ev=>{
       /* the box only shows minutes, so a session shorter than a minute can read as ending before it started: end it now instead */
       if(t<=s.startedAt&&Math.floor(t/6e4)===Math.floor(s.startedAt/6e4))t=Math.max(Date.now(),s.startedAt+1000);
       if(t<=s.startedAt){S.msg='End time has to be after the start time.';break}
-      s.status='closed';s.endedAt=t;save('sessions',s,0);S.ending=false;if((S.role==='play')!==isPlay(s))setRole(isPlay(s)?'play':'host');location.hash='#stats';afterSessionSaved();break}
+      s.status='closed';s.endedAt=t;save('sessions',s,0);S.ending=false;if((S.role==='play')!==isPlay(s))setRole(isPlay(s)?'play':'host');location.hash='#stats';afterSessionSaved();render();openResult(s.id);return}
+    case 'rs-done':S.result=null;renderResult();return;
+    case 'sh-open':openShare(b.dataset.id);return;
+    case 'sh-close':S.share=null;renderShare();return;
+    case 'sh-hide':S.share.hide=!S.share.hide;try{localStorage.setItem('lonestar.sharehide',S.share.hide?'1':'0')}catch(e){}renderShare();return;
+    case 'sh-go':shareGo(false);return;
+    case 'sh-save':shareGo(true);return;
     case 'ask':if(S.renaming&&$('#rn-name'))S.rnDraft=$('#rn-name').value;S.confirm=b.dataset.k;break;
     case 'discard':remove('sessions',s.id);S.ending=false;S.confirm=null;break;
     case 'del':remove('sessions',s.id);S.editing=null;S.confirm=null;break;
@@ -216,4 +223,7 @@ if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{
   if(launching){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture during a launch: stay on Home */
+  /* the back gesture closes the result or share page (ending a session changes the page itself, hence the moment's grace) */
+  if(S.share||(S.result&&Date.now()-S.result.at>800)){S.share=null;S.result=null;renderShare();renderResult()}
+  const ix=v=>VIEWS.findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});

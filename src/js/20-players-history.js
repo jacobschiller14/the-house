@@ -9,15 +9,15 @@ function viewHistory(){
     ${chips.length?`<div class="gf-chips" style="margin:-4px 0 12px">${chips.map(([k,l])=>`<button class="gf-chip" data-act="gf-clear" data-t="hf" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
     <div id="hist-list">${histList()}</div>`;
 }
+/* sessions grouped by month, newest first */
 function histList(){
-  const q='';
-  const list=gfList(S.hf).reverse().filter(s=>!q||[s.game,s.location,isPlay(s)?'playing played':'hosting hosted',dfmt(s.startedAt,{month:'long',day:'numeric',year:'numeric'}),...pEntries(s).map(e=>S.players[e.pid]?.name||pn(e))].join(' ').toLowerCase().includes(q));
+  const list=gfList(S.hf).reverse();
   if(!list.length)return `<section class="card"><div class="empty">No sessions match.</div></section>`;
-  const tot=list.reduce((a,s)=>a+houseNet(s),0);
-  return `<section class="card" style="padding:10px">${list.map(s=>{const n=houseNet(s);return `<div class="hist" data-act="open" data-id="${s.id}">
-    <div class="d"><b>${new Date(s.startedAt).getDate()}</b><small>${dfmt(s.startedAt,{month:'short'})}</small></div>
-    <div class="m"><div>${esc(s.game||'Session')}${s.location?` · <span class="muted" style="font-weight:500">${esc(s.location)}</span>`:''}</div>
-    <small class="h-meta"><span>${trange(s.startedAt,s.endedAt)} ·</span> <span>${dur(s.endedAt-s.startedAt).replace(/(\dh) 00m$/,'$1')} ·</span> <span>${isPlay(s)?(s.hostPid?'At '+esc(S.players[s.hostPid]?.name||s.hostName||'')+'’s':'Playing'):`${(s.entries||[]).length} player${(s.entries||[]).length===1?'':'s'}`}</span></small></div>
-    <div class="v">${tag(n)}</div></div>`}).join('')}</section>`;
+  const y=new Date().getFullYear(),G=[];
+  list.forEach(s=>{const d=new Date(s.startedAt),k=d.getFullYear()*12+d.getMonth();if(!G.length||G[G.length-1].k!==k)G.push({k,t:dfmt(s.startedAt,d.getFullYear()===y?{month:'long'}:{month:'long',year:'numeric'}),L:[]});G[G.length-1].L.push(s)});
+  const row=s=>{const n=houseNet(s),k=(s.entries||[]).length,host=isPlay(s)&&s.hostPid?S.players[s.hostPid]?.name||s.hostName||'':'';
+    const who=isPlay(s)?(host?`hosted by ${host}`:'playing'):`${k} player${k===1?'':'s'}`,sub=[s.location,lasted(s),who].filter(Boolean).join(', ');
+    return `<div class="hist" data-act="open" data-id="${s.id}"><div class="d"><b>${new Date(s.startedAt).getDate()}</b><small>${dfmt(s.startedAt,{weekday:'short'})}</small></div>
+      <div class="m"><div>${esc(s.game||'Session')}</div><small>${esc(sub)}</small></div><b class="v ${cls(n)}">${money(n)}</b></div>`};
+  return G.map((g,i)=>`<section class="hm" style="--i:${Math.min(i,6)}"><h3>${g.t}</h3><div class="hm-c">${g.L.map(row).join('')}</div></section>`).join('');
 }
-
