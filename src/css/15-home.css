@@ -34,25 +34,9 @@ body.homefit .go-t{font-size:clamp(16px,min(2.9lvh,6.2vw),28px)}
 .addgame{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:12px}
 
 
-/* message bars on Home: float under the date, over the stars, so the moon and "Log a past night" stay put */
+/* message bars on Home: float under the date, over the sky, so the moon and "Log a past night" stay put */
 .st-top{position:relative;z-index:5}
 .h-bars{position:absolute;top:calc(100% + 10px);left:0;right:0;z-index:5;max-width:560px;margin:0 auto}
 .h-bars .banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;background:#15181e;border-color:rgba(var(--acc-rgb),.22);color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.55)}
 .h-bars .btn{flex:none}
 @media (orientation:landscape) and (max-height:520px){body.homefit main{overflow-y:auto}body.homefit main>.start{flex:1 0 auto}.h-bars{right:auto;width:calc(50vw - 100px)}}
-
-/* the last 10 nights as a constellation */
-.st-line{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.st-con{font-size:14px;font-weight:600;color:var(--accent);white-space:nowrap}
-.st-top+.cst{margin-top:calc(-1*clamp(4px,1.4lvh,14px))}
-.cst-sky{display:block;width:100%;height:clamp(80px,16lvh,150px);margin-top:clamp(4px,1.2lvh,12px);overflow:visible}
-.cst-sky path{fill:none;stroke:var(--accent);stroke-width:1;opacity:.42;vector-effect:non-scaling-stroke}
-.cst-sky .up{color:var(--pos)}.cst-sky .dn{color:var(--neg)}.cst-sky .ev{color:var(--accent)}
-.cst-sky stop{stop-color:currentColor}
-.cst-sky .bd{fill:currentColor}.cst-sky .ct{fill:#fff}
-.cst-sky .un{fill:var(--accent);opacity:.4}
-.cst-sky .gl{animation:cstTwk 4s ease-in-out infinite}
-@keyframes cstTwk{0%,100%{opacity:.65}50%{opacity:1}}
-#sky.still~main .cst-sky .gl{animation-play-state:paused}
-@media (orientation:landscape) and (max-height:520px){.cst,.st-con{display:none}}
-@media (prefers-reduced-motion:reduce){.cst-sky .gl{animation:none}}
