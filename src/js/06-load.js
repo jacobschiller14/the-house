@@ -15,7 +15,7 @@ async function init(){
   const t=setTimeout(()=>{if(S.mode==='loading'){S.note='Still connecting to your saved data…';render()}},10000);
   try{db=window.claude?await claude.use('db'):null}catch(e){db=null}
   if(!db){clearTimeout(t);loadLocal();S.mode='local';
-    if(cloud.on()&&cloud.signedIn){tourDone();try{if(!localStorage.getItem('lonestar.linked'))localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
+    if(cloud.on()&&cloud.signedIn){try{if(!localStorage.getItem('lonestar.linked'))localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
       if(!cloud.profile)cloud.getProfile().then(p=>{if(!p&&cloud.signedIn){S.needProfile=true;S.gate={step:'profile'};render()}else cloudUI()}).catch(()=>{});
       cloud.soon(200)}
     render();return}

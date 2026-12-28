@@ -36,7 +36,7 @@ function renderGate(){
   let root=$('#gate-root');
   if(!root){root=document.createElement('div');root.id='gate-root';document.body.appendChild(root)}
   if(!needGate()){if(root.innerHTML){root.innerHTML='';document.body.classList.remove('gated')}return}
-  const g=S.gate||(S.gate={step:cloud.signedIn?'profile':!localCount()&&!tourSeen()?'tour':'welcome'});
+  const g=S.gate||(S.gate={step:cloud.signedIn?'profile':tourFirst()?'tour':'welcome'});
   if(g.step==='profile'&&!g.p)g.p={display_name:cloud.profile?.display_name||cloud.username||'',color:AV_COLORS[0]};
   document.body.classList.add('gated');
   const logo=`<svg class="g-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 7"/><mask id="g-moon"><rect width="100" height="100" fill="#fff"/><circle cx="57" cy="45" r="13" fill="#000"/></mask><circle cx="50" cy="50" r="15.5" fill="var(--accent)" mask="url(#g-moon)"/></svg>`;
@@ -44,7 +44,7 @@ function renderGate(){
   const em=(auto)=>`<label class="pf-lab">Email<input id="g-email" name="email" type="email" inputmode="email" autocomplete="${auto||'username'}" autocapitalize="none" spellcheck="false" placeholder="you@email.com" value="${esc(g.email||'')}"></label>`;
   const err=`<div class="err" id="g-err" role="alert">${esc(g.err||'')}</div>`;
   const go=(act,label,busy)=>`<button type="submit" class="gf-go" data-act="${act}" ${g.busy?'disabled':''}>${g.busy?busy:label}</button>`;
-  if(g.step==='tour')body=tourHTML(g.i||0);
+  if(g.step==='tour')body=tourHTML(g.i||0,g.after);
   else if(g.step==='welcome')body=`${logo}<h1>Lunality</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','current-password','Password',g.pwKeep)}${err}${go('g-signin','Sign in','Signing in…')}</form>
     <button class="tlink g-alt" data-act="g-forgot">Forgot password?</button>
@@ -81,13 +81,13 @@ async function gateAfterSignIn(){
   await gateFinish();
 }
 async function gateFinish(){
-  const g=S.gate;tourDone();try{localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
+  const g=S.gate;try{localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
   g.busy=true;renderGate();
   await cloud.syncNow().catch(()=>{});
   let p=null,ok=true;try{p=await cloud.getProfile()}catch(e){ok=false}
   g.busy=false;
   if(ok&&!p){S.needProfile=true;g.step='profile';g.p={display_name:cloud.username||'',color:AV_COLORS[0]};renderGate();return}
-  S.needProfile=false;S.gate=null;goHome();renderGate();render();
+  enterApp();
 }
 async function gateHandle(act,b){
   const g=S.gate;if(!g)return;
@@ -96,8 +96,8 @@ async function gateHandle(act,b){
   const okEmail=()=>{if(/^\S+@\S+\.\S+$/.test(g.email||''))return true;g.err='Enter a valid email.';renderGate();return false};
   const step=(st,extra)=>{Object.assign(g,{step:st,err:'',busy:false,confirm:false,note:'',pwKeep:''},extra||{});renderGate()};
   const run=async(fn)=>{g.busy=true;g.err='';renderGate();try{await fn()}catch(e){g.busy=false;g.err=off()||(e.code==='user_banned'||/user is banned/i.test(e.message)?'This account has been deactivated. Check your email for typos, or create an account.':g.fail(e));renderGate()}};
-  if(act==='g-tour-next'){const i=(g.i||0)+1;if(i<TOUR.length){g.i=i;renderGate();return}tourDone();step('signup',{i:0});return}
-  if(act==='g-tour-skip'){tourDone();step('welcome',{i:0});return}
+  if(act==='g-tour-next'){const i=(g.i||0)+1;if(i<TOUR.length){g.i=i;renderGate();return}tourDone();if(g.after){S.gate=null;renderGate();render();return}step('signup',{i:0});return}
+  if(act==='g-tour-skip'){tourDone();if(g.after){S.gate=null;renderGate();render();return}step('welcome',{i:0});return}
   if(act==='g-to-signup'){rv();step('signup',{pwKeep:g.pwKeep});return}
   if(act==='g-forgot'){rv();step('forgot');return}
   if(act==='g-back'){rv();step(g.step==='code'?(g.mode==='recovery'?'forgot':'signup'):'welcome');return}
@@ -109,8 +109,8 @@ async function gateHandle(act,b){
       g.pwKeep='';await gateAfterSignIn()});return}
   if(act==='g-signup'){rv();if(!okEmail())return;if((g.pwKeep||'').length<8){g.err='Use at least 8 characters for your password.';renderGate();return}
     g.fail=e=>e.code==='weak_password'?'Use at least 8 characters for your password.':/rate|too many/i.test(e.message)?'Too many tries. Wait a few minutes and try again.':'Couldn’t create your account: '+e.message;
-    await run(async()=>{const r=await cloud.signUp(g.email,g.pwKeep);
-      if(r==='exists'){g.busy=false;g.err='There’s already an account with this email. Go back to sign in, or reset your password.';renderGate();return}
+    await run(async()=>{g.isNew=true;const r=await cloud.signUp(g.email,g.pwKeep);
+      if(r==='exists'){g.isNew=false;g.busy=false;g.err='There’s already an account with this email. Go back to sign in, or reset your password.';renderGate();return}
       g.pwKeep='';if(r==='in'){await gateAfterSignIn();return}step('code',{mode:'signup',code:''})});return}
   if(act==='g-recover'){rv();if(!okEmail())return;g.fail=e=>/rate|too many|seconds/i.test(e.message)?'Please wait a minute before asking for another code.':'Couldn’t send the code: '+e.message;
     await run(async()=>{await cloud.recover(g.email);step('code',{mode:'recovery',code:''})});return}
@@ -128,7 +128,7 @@ async function gateHandle(act,b){
   if(act==='g-profile'){const name=($('#pf-name')?.value||'').trim().replace(/\s+/g,' ');g.p.display_name=name;
     if(!name){g.err='Add your name.';renderGate();return}
     g.busy=true;g.err='';renderGate();
-    try{await cloud.saveProfile(g.p);S.needProfile=false;S.gate=null;goHome();renderGate();S.bkMsg=`Welcome, ${name.split(' ')[0]}!`;render()}
+    try{await cloud.saveProfile(g.p);S.bkMsg=`Welcome, ${name.split(' ')[0]}!`;enterApp()}
     catch(e){g.busy=false;g.err=navigator.onLine===false?'You’re offline. Connect to save your profile.':'Couldn’t save: '+e.message;renderGate()}
     return}
 }

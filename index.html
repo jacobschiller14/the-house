@@ -1116,7 +1116,7 @@ async function init(){
   const t=setTimeout(()=>{if(S.mode==='loading'){S.note='Still connecting to your saved data…';render()}},10000);
   try{db=window.claude?await claude.use('db'):null}catch(e){db=null}
   if(!db){clearTimeout(t);loadLocal();S.mode='local';
-    if(cloud.on()&&cloud.signedIn){tourDone();try{if(!localStorage.getItem('lonestar.linked'))localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
+    if(cloud.on()&&cloud.signedIn){try{if(!localStorage.getItem('lonestar.linked'))localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
       if(!cloud.profile)cloud.getProfile().then(p=>{if(!p&&cloud.signedIn){S.needProfile=true;S.gate={step:'profile'};render()}else cloudUI()}).catch(()=>{});
       cloud.soon(200)}
     render();return}
@@ -1330,7 +1330,7 @@ function renderGate(){
   let root=$('#gate-root');
   if(!root){root=document.createElement('div');root.id='gate-root';document.body.appendChild(root)}
   if(!needGate()){if(root.innerHTML){root.innerHTML='';document.body.classList.remove('gated')}return}
-  const g=S.gate||(S.gate={step:cloud.signedIn?'profile':!localCount()&&!tourSeen()?'tour':'welcome'});
+  const g=S.gate||(S.gate={step:cloud.signedIn?'profile':tourFirst()?'tour':'welcome'});
   if(g.step==='profile'&&!g.p)g.p={display_name:cloud.profile?.display_name||cloud.username||'',color:AV_COLORS[0]};
   document.body.classList.add('gated');
   const logo=`<svg class="g-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 7"/><mask id="g-moon"><rect width="100" height="100" fill="#fff"/><circle cx="57" cy="45" r="13" fill="#000"/></mask><circle cx="50" cy="50" r="15.5" fill="var(--accent)" mask="url(#g-moon)"/></svg>`;
@@ -1338,7 +1338,7 @@ function renderGate(){
   const em=(auto)=>`<label class="pf-lab">Email<input id="g-email" name="email" type="email" inputmode="email" autocomplete="${auto||'username'}" autocapitalize="none" spellcheck="false" placeholder="you@email.com" value="${esc(g.email||'')}"></label>`;
   const err=`<div class="err" id="g-err" role="alert">${esc(g.err||'')}</div>`;
   const go=(act,label,busy)=>`<button type="submit" class="gf-go" data-act="${act}" ${g.busy?'disabled':''}>${g.busy?busy:label}</button>`;
-  if(g.step==='tour')body=tourHTML(g.i||0);
+  if(g.step==='tour')body=tourHTML(g.i||0,g.after);
   else if(g.step==='welcome')body=`${logo}<h1>Lunality</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','current-password','Password',g.pwKeep)}${err}${go('g-signin','Sign in','Signing in…')}</form>
     <button class="tlink g-alt" data-act="g-forgot">Forgot password?</button>
@@ -1375,13 +1375,13 @@ async function gateAfterSignIn(){
   await gateFinish();
 }
 async function gateFinish(){
-  const g=S.gate;tourDone();try{localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
+  const g=S.gate;try{localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
   g.busy=true;renderGate();
   await cloud.syncNow().catch(()=>{});
   let p=null,ok=true;try{p=await cloud.getProfile()}catch(e){ok=false}
   g.busy=false;
   if(ok&&!p){S.needProfile=true;g.step='profile';g.p={display_name:cloud.username||'',color:AV_COLORS[0]};renderGate();return}
-  S.needProfile=false;S.gate=null;goHome();renderGate();render();
+  enterApp();
 }
 async function gateHandle(act,b){
   const g=S.gate;if(!g)return;
@@ -1390,8 +1390,8 @@ async function gateHandle(act,b){
   const okEmail=()=>{if(/^\S+@\S+\.\S+$/.test(g.email||''))return true;g.err='Enter a valid email.';renderGate();return false};
   const step=(st,extra)=>{Object.assign(g,{step:st,err:'',busy:false,confirm:false,note:'',pwKeep:''},extra||{});renderGate()};
   const run=async(fn)=>{g.busy=true;g.err='';renderGate();try{await fn()}catch(e){g.busy=false;g.err=off()||(e.code==='user_banned'||/user is banned/i.test(e.message)?'This account has been deactivated. Check your email for typos, or create an account.':g.fail(e));renderGate()}};
-  if(act==='g-tour-next'){const i=(g.i||0)+1;if(i<TOUR.length){g.i=i;renderGate();return}tourDone();step('signup',{i:0});return}
-  if(act==='g-tour-skip'){tourDone();step('welcome',{i:0});return}
+  if(act==='g-tour-next'){const i=(g.i||0)+1;if(i<TOUR.length){g.i=i;renderGate();return}tourDone();if(g.after){S.gate=null;renderGate();render();return}step('signup',{i:0});return}
+  if(act==='g-tour-skip'){tourDone();if(g.after){S.gate=null;renderGate();render();return}step('welcome',{i:0});return}
   if(act==='g-to-signup'){rv();step('signup',{pwKeep:g.pwKeep});return}
   if(act==='g-forgot'){rv();step('forgot');return}
   if(act==='g-back'){rv();step(g.step==='code'?(g.mode==='recovery'?'forgot':'signup'):'welcome');return}
@@ -1403,8 +1403,8 @@ async function gateHandle(act,b){
       g.pwKeep='';await gateAfterSignIn()});return}
   if(act==='g-signup'){rv();if(!okEmail())return;if((g.pwKeep||'').length<8){g.err='Use at least 8 characters for your password.';renderGate();return}
     g.fail=e=>e.code==='weak_password'?'Use at least 8 characters for your password.':/rate|too many/i.test(e.message)?'Too many tries. Wait a few minutes and try again.':'Couldn’t create your account: '+e.message;
-    await run(async()=>{const r=await cloud.signUp(g.email,g.pwKeep);
-      if(r==='exists'){g.busy=false;g.err='There’s already an account with this email. Go back to sign in, or reset your password.';renderGate();return}
+    await run(async()=>{g.isNew=true;const r=await cloud.signUp(g.email,g.pwKeep);
+      if(r==='exists'){g.isNew=false;g.busy=false;g.err='There’s already an account with this email. Go back to sign in, or reset your password.';renderGate();return}
       g.pwKeep='';if(r==='in'){await gateAfterSignIn();return}step('code',{mode:'signup',code:''})});return}
   if(act==='g-recover'){rv();if(!okEmail())return;g.fail=e=>/rate|too many|seconds/i.test(e.message)?'Please wait a minute before asking for another code.':'Couldn’t send the code: '+e.message;
     await run(async()=>{await cloud.recover(g.email);step('code',{mode:'recovery',code:''})});return}
@@ -1422,7 +1422,7 @@ async function gateHandle(act,b){
   if(act==='g-profile'){const name=($('#pf-name')?.value||'').trim().replace(/\s+/g,' ');g.p.display_name=name;
     if(!name){g.err='Add your name.';renderGate();return}
     g.busy=true;g.err='';renderGate();
-    try{await cloud.saveProfile(g.p);S.needProfile=false;S.gate=null;goHome();renderGate();S.bkMsg=`Welcome, ${name.split(' ')[0]}!`;render()}
+    try{await cloud.saveProfile(g.p);S.bkMsg=`Welcome, ${name.split(' ')[0]}!`;enterApp()}
     catch(e){g.busy=false;g.err=navigator.onLine===false?'You’re offline. Connect to save your profile.':'Couldn’t save: '+e.message;renderGate()}
     return}
 }
@@ -2279,27 +2279,45 @@ async function shareGo(save){
 }
 document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(S.share){S.share=null;renderShare()}else if(S.result){S.result=null;renderResult()}});
 
-/* ---------- loading screen: in the page from the start, fades once the app is ready. The moon sits where Home's moon is ---------- */
+/* ---------- loading screen: in the page from the start for someone signed in, and shown again after every sign-in or sign-up.
+   Fades once the app is ready. The moon sits where Home's moon is ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function placeSplash(el){const go=$('.go'),m=el.querySelector('.mart');if(!go||document.body.classList.contains('gated'))return;const r=go.getBoundingClientRect();
+  if(r.width>90){m.style.setProperty('--m',r.width+'px');m.style.top=r.top+r.height/2+'px';m.style.left=r.left+r.width/2+'px'}}
+function fadeSplash(el){if(RM.matches){el.remove();return}el.classList.add('out');setTimeout(()=>el.remove(),380)}
 function endSplash(){
   const el=$('#splash');if(!el)return;
-  const quick=RM.matches||/[?&]v=/.test(location.search),wait=ms=>new Promise(r=>setTimeout(r,ms));
-  const place=()=>{const go=$('.go'),m=el.querySelector('.mart');if(go&&!document.body.classList.contains('gated')){const r=go.getBoundingClientRect();if(r.width>90){m.style.setProperty('--m',r.width+'px');m.style.top=r.top+r.height/2+'px';m.style.left=r.left+r.width/2+'px'}}};
+  /* signed out: straight to the tour or sign-in, the loading screen comes after that */
+  if(needGate()||RM.matches||/[?&]v=/.test(location.search)){el.remove();return}
   const ready=(async()=>{for(let i=0;i<100&&S.mode==='loading';i++)await wait(50)})();
-  if(S.mode!=='loading')place();
-  Promise.all([wait(quick?0:900),ready,Promise.race([document.fonts?document.fonts.ready:0,wait(quick?0:1500)])]).then(()=>{if(quick){el.remove();return}place();el.classList.add('out');setTimeout(()=>el.remove(),380)});
+  if(S.mode!=='loading')placeSplash(el);
+  Promise.all([wait(900),ready,Promise.race([document.fonts?document.fonts.ready:0,wait(1500)])]).then(()=>{placeSplash(el);fadeSplash(el)});
 }
-/* ---------- welcome tour: three pages before the first sign-in on a new phone ---------- */
-/* tests that point the app at their own server go straight to sign-in, unless they set LONESTAR_TOUR */
-const tourSeen=()=>{if(window.LONESTAR_CLOUD&&!window.LONESTAR_TOUR)return true;try{return localStorage.getItem('lonestar.tour')==='1'||!!localStorage.getItem('lonestar.linked')}catch(e){return true}};
-const tourDone=()=>{try{localStorage.setItem('lonestar.tour','1')}catch(e){}};
+function loginSplash(){
+  $('#splash')?.remove();const el=document.createElement('div');el.id='splash';el.setAttribute('role','status');el.setAttribute('aria-label','Loading Lunality');
+  el.innerHTML=moonArt(false)+'<div class="sp-t"><b>Lunality</b><span><i></i></span></div>';document.body.appendChild(el);
+  placeSplash(el);wait(1300).then(()=>fadeSplash(el))}
+/* ---------- welcome tour: before the first sign-in on a new phone. Anyone who signs in without having seen it, and everyone who makes a
+   new account, gets it once after signing in ---------- */
+const TOUR_KEY='lonestar.tour2';
+/* tests that point the app at their own server skip the tour, unless they set LONESTAR_TOUR */
+const tourOff=()=>!!(window.LONESTAR_CLOUD&&!window.LONESTAR_TOUR);
+const tourSeen=()=>{if(tourOff())return true;try{return localStorage.getItem(TOUR_KEY)==='1'}catch(e){return true}};
+const tourFirst=()=>{try{return !tourSeen()&&!localCount()&&!localStorage.getItem('lonestar.linked')}catch(e){return false}};
+const tourDone=()=>{S.gate.toured=true;try{localStorage.setItem(TOUR_KEY,'1')}catch(e){}};
+/* signed in (or signed up) and everything loaded: loading screen, then the tour if it's due, then Home */
+function enterApp(){
+  const g=S.gate||{};S.needProfile=false;
+  S.gate=!g.toured&&!tourOff()&&(!tourSeen()||g.isNew)?{step:'tour',after:true}:null;
+  goHome();renderGate();render();loginSplash()}
 const TOUR=[
   ['Every night at the table, tracked','Host the game or just play in it. Lunality keeps score.','Next',()=>moonArt(true)],
   ['No more math at 2 a.m.','Add buy-ins and cash-outs. Your total works itself out.','Next',()=>`<div class="t-card">${[['Marcus',100,-100],['Dev',60,-60],['Jay',50,45],['Sam',40,-25]].map(([n,b,v])=>`<div class="t-row"><span><b>${n}</b><small>Bought in $${b}</small></span><b class="${cls(v)}">${money(v)}</b></div>`).join('')}<div class="t-row t-you"><b>You</b><b class="pos">+$140</b></div></div>`],
   ['See where you really stand','Your graph, your stats and every night you’ve logged.','Create my account',()=>`<div class="t-card t-graph"><small>Your season</small><b class="pos">+$350</b><svg viewBox="0 0 300 140" aria-hidden="true">${['gl',''].map(c=>`<path class="t-line ${c}" pathLength="1" d="M4 116C22 116 22 94 40 94S62 48 78 48S98 112 114 112S134 96 150 96S170 130 186 130S206 72 222 72S240 56 254 60S276 12 294 12"/>`).join('')}<circle cx="294" cy="12" r="5.5"/></svg></div>`]];
-function tourHTML(i){const [h,p,b,art]=TOUR[i];
-  return `<div class="t-skip"><button class="tlink" data-act="g-tour-skip">${i===2?'I have an account':'Skip'}</button></div><div class="t-art">${art()}</div>
+function tourHTML(i,after){const [h,p,b,art]=TOUR[i];
+  return `<div class="t-skip"><button class="tlink" data-act="g-tour-skip">${i===2&&!after?'I have an account':'Skip'}</button></div><div class="t-art">${art()}</div>
     <div class="t-txt"><h2>${h}</h2><p>${p}</p></div><div class="t-dots" role="img" aria-label="Page ${i+1} of 3">${[0,1,2].map(k=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
-    <button class="gf-go" data-act="g-tour-next">${b}</button>`}
+    <button class="gf-go" data-act="g-tour-next">${after&&i===2?'Get started':b}</button>`}
 {let x0=null,y0=0;const G=()=>S.gate&&S.gate.step==='tour';
 document.addEventListener('touchstart',e=>{x0=G()&&e.touches.length===1?e.touches[0].clientX:null;y0=x0===null?0:e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{if(x0===null||!G())return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
@@ -2534,7 +2552,7 @@ window.addEventListener('hashchange',()=>{
   const ix=v=>VIEWS.findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-30b';
+const BUILD='2026-12-30c';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

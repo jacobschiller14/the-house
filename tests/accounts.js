@@ -38,6 +38,20 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
     if(w===390){await T0.click('[data-act=g-tour-next]');expect(await T0.isVisible('[data-act=g-signup]'),'the last page leads to Create account');await T0.click('[data-act=g-back]')}else await T0.click('[data-act=g-tour-skip]');
     expect(await T0.isVisible('[data-act=g-signin]'),'then the sign-in page');await T0.reload();await T0.waitForTimeout(1500);expect(await T0.isVisible('[data-act=g-signin]'),'tour shows only once');await T0.context().close()}
 
+  console.log('0b. Loading screen after signing in, and the tour');
+  {const P=await phone(null,{w:390,h:844,tour:true});const splash=()=>P.locator('#splash').count(),tour=()=>P.locator('[data-act=g-tour-next]').count();
+    await P.reload();expect(await splash()===0,'signed out: no loading screen before the tour');await P.click('[data-act=g-tour-skip]');
+    const make=async e=>{await P.click('[data-act=g-to-signup]');await P.fill('#g-email',e);await P.fill('#g-pw',PW);await P.click('[data-act=g-signup]');await P.waitForSelector('#g-code');await P.fill('#g-code','12345678');await P.click('[data-act=g-verify]');await P.waitForSelector('#pf-name');await P.fill('#pf-name','Tess');await P.click('[data-act=g-profile]')};
+    const arrive=async m=>{await P.waitForSelector('#splash',{timeout:4000}).catch(()=>{});expect(await splash()===1,m+': loading screen shows');await shot(P,'login-splash');await P.waitForFunction(()=>!document.querySelector('#splash'))};
+    const out=async()=>{await P.click('[data-act=exp-menu]');await P.click('[data-act=acct-page]');await P.click('[data-act=ac-out]');await P.waitForTimeout(300);await P.click('[data-act=ac-out]');await P.waitForTimeout(400)};
+    const inn=async()=>{await P.fill('#g-email','tess@test.com');await P.fill('#g-pw',PW);await P.click('[data-act=g-signin]')};
+    await make('tess@test.com');await arrive('new account');expect(await tour()===0&&await P.isVisible('.go'),'tour already seen before signing up: straight to Home');
+    await out();await inn();await arrive('signing in');expect(await tour()===0,'no second tour');
+    await out();await P.evaluate(()=>localStorage.removeItem('lonestar.tour2'));
+    await inn();await arrive('signing in again');expect(await tour()===1,'someone who never saw the tour gets it after signing in');await P.click('[data-act=g-tour-next]');await P.click('[data-act=g-tour-next]');expect(/Get started/.test(await P.textContent('[data-act=g-tour-next]')),'its last button opens the app');await P.click('[data-act=g-tour-next]');expect(await P.isVisible('.go')&&!(await gateOn(P)),'then Home');
+    await out();await make('tess2@test.com');await arrive('second account');expect(await tour()===1,'a new account on the same phone gets the tour');await P.click('[data-act=g-tour-skip]');expect(!(await gateOn(P)),'Skip opens the app');
+    await P.reload();expect(await splash()===1,'signed in: loading screen on opening the app');await P.waitForFunction(()=>!document.querySelector('#splash'));expect(await tour()===0,'no tour on reopening');await P.context().close();await fetch(SB+'/_reset')}
+
   console.log('1. Brand-new phone, new account');
   let A=await phone(null);
   expect(await gateOn(A),'welcome screen shows on first open');

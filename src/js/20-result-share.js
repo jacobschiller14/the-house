@@ -85,27 +85,45 @@ async function shareGo(save){
 }
 document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(S.share){S.share=null;renderShare()}else if(S.result){S.result=null;renderResult()}});
 
-/* ---------- loading screen: in the page from the start, fades once the app is ready. The moon sits where Home's moon is ---------- */
+/* ---------- loading screen: in the page from the start for someone signed in, and shown again after every sign-in or sign-up.
+   Fades once the app is ready. The moon sits where Home's moon is ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function placeSplash(el){const go=$('.go'),m=el.querySelector('.mart');if(!go||document.body.classList.contains('gated'))return;const r=go.getBoundingClientRect();
+  if(r.width>90){m.style.setProperty('--m',r.width+'px');m.style.top=r.top+r.height/2+'px';m.style.left=r.left+r.width/2+'px'}}
+function fadeSplash(el){if(RM.matches){el.remove();return}el.classList.add('out');setTimeout(()=>el.remove(),380)}
 function endSplash(){
   const el=$('#splash');if(!el)return;
-  const quick=RM.matches||/[?&]v=/.test(location.search),wait=ms=>new Promise(r=>setTimeout(r,ms));
-  const place=()=>{const go=$('.go'),m=el.querySelector('.mart');if(go&&!document.body.classList.contains('gated')){const r=go.getBoundingClientRect();if(r.width>90){m.style.setProperty('--m',r.width+'px');m.style.top=r.top+r.height/2+'px';m.style.left=r.left+r.width/2+'px'}}};
+  /* signed out: straight to the tour or sign-in, the loading screen comes after that */
+  if(needGate()||RM.matches||/[?&]v=/.test(location.search)){el.remove();return}
   const ready=(async()=>{for(let i=0;i<100&&S.mode==='loading';i++)await wait(50)})();
-  if(S.mode!=='loading')place();
-  Promise.all([wait(quick?0:900),ready,Promise.race([document.fonts?document.fonts.ready:0,wait(quick?0:1500)])]).then(()=>{if(quick){el.remove();return}place();el.classList.add('out');setTimeout(()=>el.remove(),380)});
+  if(S.mode!=='loading')placeSplash(el);
+  Promise.all([wait(900),ready,Promise.race([document.fonts?document.fonts.ready:0,wait(1500)])]).then(()=>{placeSplash(el);fadeSplash(el)});
 }
-/* ---------- welcome tour: three pages before the first sign-in on a new phone ---------- */
-/* tests that point the app at their own server go straight to sign-in, unless they set LONESTAR_TOUR */
-const tourSeen=()=>{if(window.LONESTAR_CLOUD&&!window.LONESTAR_TOUR)return true;try{return localStorage.getItem('lonestar.tour')==='1'||!!localStorage.getItem('lonestar.linked')}catch(e){return true}};
-const tourDone=()=>{try{localStorage.setItem('lonestar.tour','1')}catch(e){}};
+function loginSplash(){
+  $('#splash')?.remove();const el=document.createElement('div');el.id='splash';el.setAttribute('role','status');el.setAttribute('aria-label','Loading Lunality');
+  el.innerHTML=moonArt(false)+'<div class="sp-t"><b>Lunality</b><span><i></i></span></div>';document.body.appendChild(el);
+  placeSplash(el);wait(1300).then(()=>fadeSplash(el))}
+/* ---------- welcome tour: before the first sign-in on a new phone. Anyone who signs in without having seen it, and everyone who makes a
+   new account, gets it once after signing in ---------- */
+const TOUR_KEY='lonestar.tour2';
+/* tests that point the app at their own server skip the tour, unless they set LONESTAR_TOUR */
+const tourOff=()=>!!(window.LONESTAR_CLOUD&&!window.LONESTAR_TOUR);
+const tourSeen=()=>{if(tourOff())return true;try{return localStorage.getItem(TOUR_KEY)==='1'}catch(e){return true}};
+const tourFirst=()=>{try{return !tourSeen()&&!localCount()&&!localStorage.getItem('lonestar.linked')}catch(e){return false}};
+const tourDone=()=>{S.gate.toured=true;try{localStorage.setItem(TOUR_KEY,'1')}catch(e){}};
+/* signed in (or signed up) and everything loaded: loading screen, then the tour if it's due, then Home */
+function enterApp(){
+  const g=S.gate||{};S.needProfile=false;
+  S.gate=!g.toured&&!tourOff()&&(!tourSeen()||g.isNew)?{step:'tour',after:true}:null;
+  goHome();renderGate();render();loginSplash()}
 const TOUR=[
   ['Every night at the table, tracked','Host the game or just play in it. Lunality keeps score.','Next',()=>moonArt(true)],
   ['No more math at 2 a.m.','Add buy-ins and cash-outs. Your total works itself out.','Next',()=>`<div class="t-card">${[['Marcus',100,-100],['Dev',60,-60],['Jay',50,45],['Sam',40,-25]].map(([n,b,v])=>`<div class="t-row"><span><b>${n}</b><small>Bought in $${b}</small></span><b class="${cls(v)}">${money(v)}</b></div>`).join('')}<div class="t-row t-you"><b>You</b><b class="pos">+$140</b></div></div>`],
   ['See where you really stand','Your graph, your stats and every night you’ve logged.','Create my account',()=>`<div class="t-card t-graph"><small>Your season</small><b class="pos">+$350</b><svg viewBox="0 0 300 140" aria-hidden="true">${['gl',''].map(c=>`<path class="t-line ${c}" pathLength="1" d="M4 116C22 116 22 94 40 94S62 48 78 48S98 112 114 112S134 96 150 96S170 130 186 130S206 72 222 72S240 56 254 60S276 12 294 12"/>`).join('')}<circle cx="294" cy="12" r="5.5"/></svg></div>`]];
-function tourHTML(i){const [h,p,b,art]=TOUR[i];
-  return `<div class="t-skip"><button class="tlink" data-act="g-tour-skip">${i===2?'I have an account':'Skip'}</button></div><div class="t-art">${art()}</div>
+function tourHTML(i,after){const [h,p,b,art]=TOUR[i];
+  return `<div class="t-skip"><button class="tlink" data-act="g-tour-skip">${i===2&&!after?'I have an account':'Skip'}</button></div><div class="t-art">${art()}</div>
     <div class="t-txt"><h2>${h}</h2><p>${p}</p></div><div class="t-dots" role="img" aria-label="Page ${i+1} of 3">${[0,1,2].map(k=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
-    <button class="gf-go" data-act="g-tour-next">${b}</button>`}
+    <button class="gf-go" data-act="g-tour-next">${after&&i===2?'Get started':b}</button>`}
 {let x0=null,y0=0;const G=()=>S.gate&&S.gate.step==='tour';
 document.addEventListener('touchstart',e=>{x0=G()&&e.touches.length===1?e.touches[0].clientX:null;y0=x0===null?0:e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{if(x0===null||!G())return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
