@@ -1092,16 +1092,16 @@ function orbT(){return (orbClock.at!==null?orbClock.at:performance.now())-orbClo
 function orbSet(move){const n=performance.now();if(!move&&orbClock.at===null)orbClock.at=n;else if(move&&orbClock.at!==null){orbClock.paused+=n-orbClock.at;orbClock.at=null}}
 if(!S.skyMove)orbSet(false);
 
-/* orbit rings: three tilted rings round the moon, with the space station on the outer one, clear of the button text. Each ring is drawn twice,
+/* orbit ring: one tilted ring round the moon with the space station on it, clear of the button text. It is drawn twice,
    the far half behind the moon and the near half in front. The station is positioned from the orbit clock every frame, so redraws never make it jump.
    Sizes are in moon widths; ST_PERIOD is seconds per lap and ST_START the angle it starts from. */
-const ORB_TILT=-18*Math.PI/180,RINGS=[{a:.67,b:.19},{a:.79,b:.26},{a:.9,b:.34}],ST_PERIOD=74,ST_START=2.4,RM=matchMedia('(prefers-reduced-motion: reduce)');
+const ORB_TILT=-18*Math.PI/180,RING={a:.9,b:.34},ST_PERIOD=74,ST_START=2.4,RM=matchMedia('(prefers-reduced-motion: reduce)');
 function orbits(){
-  const half=f=>`<svg class="rings ${f?'near':'far'}" viewBox="-125 -125 250 250"><g transform="rotate(-18)">${RINGS.map(({a,b},i)=>`<path d="M${-a*100} 0A${a*100} ${b*100} 0 0 ${f?0:1} ${a*100} 0" opacity="${f?[.75,.6,.45][i]:.26}"/>`).join('')}</g></svg>`;
+  const half=f=>`<svg class="rings ${f?'near':'far'}" viewBox="-125 -125 250 250"><g transform="rotate(-18)"><path d="M${-RING.a*100} 0A${RING.a*100} ${RING.b*100} 0 0 ${f?0:1} ${RING.a*100} 0" opacity="${f?.65:.3}"/></g></svg>`;
   return `<span class="orbits" aria-hidden="true">${half(false)}${half(true)}<i class="stn"></i></span>`}
 function orbitFrame(){
   const e=document.querySelector('.stn'),moon=e&&e.closest('.go-sys').querySelector('.go');
-  if(moon){const w=moon.offsetWidth,R=RINGS[2],a=ST_START+(RM.matches?0:orbT()/1000/ST_PERIOD*Math.PI*2),cs=Math.cos(ORB_TILT),sn=Math.sin(ORB_TILT),
+  if(moon){const w=moon.offsetWidth,R=RING,a=ST_START+(RM.matches?0:orbT()/1000/ST_PERIOD*Math.PI*2),cs=Math.cos(ORB_TILT),sn=Math.sin(ORB_TILT),
     ex=Math.cos(a)*w*R.a,ey=Math.sin(a)*w*R.b,near=ey>0;
     e.style.transform=`translate(${(ex*cs-ey*sn).toFixed(1)}px,${(ex*sn+ey*cs).toFixed(1)}px) scale(${near?1:.8})`;e.style.zIndex=near?4:0}
   requestAnimationFrame(orbitFrame)}
@@ -2297,7 +2297,7 @@ window.addEventListener('hashchange',()=>{
   if(launching){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture during a launch: stay on Home */
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-29w';
+const BUILD='2026-12-29x';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
