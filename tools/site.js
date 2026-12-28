@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Packs the public site into dist/: the app and the admin page, without the source, tests or notes.
-   Cloudflare Pages runs this on every push (build command: node tools/site.js, output folder: dist).
+   Cloudflare runs this on every push; wrangler.jsonc holds the settings (npx wrangler deploy).
    A new top-level file or folder the app needs must be added to PUBLIC; tools/links.js fails if one is missing. */
 const fs=require('fs'),path=require('path');
 const R=path.join(__dirname,'..'),OUT=path.join(R,'dist');

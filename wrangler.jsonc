@@ -1,0 +1,9 @@
+{
+  // Cloudflare settings: publish the packed site in dist/ (built by tools/site.js). There is no server code.
+  "name": "lunaliti",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "node tools/site.js" },
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  // no separate test copies of the site at other addresses
+  "preview_urls": false
+}
