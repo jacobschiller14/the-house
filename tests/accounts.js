@@ -15,7 +15,7 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
   let shotN=0;
   async function phone(seed,{w=375,h=667,tour=false}={}){
     const ctx=await b.newContext({viewport:{width:w,height:h}});
-    await ctx.addInitScript(([sb,d,tr])=>{window.LONESTAR_CLOUD={url:sb,key:'anon'};if(!localStorage.getItem('__seeded')){localStorage.clear();if(!tr)localStorage.setItem('lonestar.tour','1');if(d)localStorage.setItem('thehouse.v1',JSON.stringify(d));localStorage.setItem('__seeded','1')}},[SB,seed||null,tour]);
+    await ctx.addInitScript(([sb,d,tr])=>{window.LONESTAR_CLOUD={url:sb,key:'anon'};window.LONESTAR_TOUR=tr;if(!localStorage.getItem('__seeded')){localStorage.clear();if(d)localStorage.setItem('thehouse.v1',JSON.stringify(d));localStorage.setItem('__seeded','1')}},[SB,seed||null,tour]);
     const pg=await ctx.newPage();
     pg.on('pageerror',e=>bad('JS error: '+e.message));
     pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load|ERR_|net::/.test(m.text()))bad('console: '+m.text().slice(0,140))});

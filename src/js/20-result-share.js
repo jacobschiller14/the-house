@@ -95,7 +95,8 @@ function endSplash(){
   Promise.all([wait(quick?0:900),ready,Promise.race([document.fonts?document.fonts.ready:0,wait(quick?0:1500)])]).then(()=>{if(quick){el.remove();return}place();el.classList.add('out');setTimeout(()=>el.remove(),380)});
 }
 /* ---------- welcome tour: three pages before the first sign-in on a new phone ---------- */
-const tourSeen=()=>{try{return localStorage.getItem('lonestar.tour')==='1'||!!localStorage.getItem('lonestar.linked')}catch(e){return true}};
+/* tests that point the app at their own server go straight to sign-in, unless they set LONESTAR_TOUR */
+const tourSeen=()=>{if(window.LONESTAR_CLOUD&&!window.LONESTAR_TOUR)return true;try{return localStorage.getItem('lonestar.tour')==='1'||!!localStorage.getItem('lonestar.linked')}catch(e){return true}};
 const tourDone=()=>{try{localStorage.setItem('lonestar.tour','1')}catch(e){}};
 const TOUR=[
   ['Every night at the table, tracked','Host the game or just play in it. Lunality keeps score.','Next',()=>moonArt(true)],

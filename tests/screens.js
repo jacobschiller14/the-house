@@ -36,7 +36,7 @@ const NOW=new Date('2026-12-27T20:00:00+11:00').getTime();
     }
   }
   // sign-in screen on the real app (cloud on, not signed in)
-  const g=await page(APP,390,844,()=>{window.LONESTAR_CLOUD={url:'http://127.0.0.1:9',key:'x'}});if(await g.locator('[data-act=g-tour-next]').count()){for(const i of [1,2,3]){await snap(g,'phone-tour'+i);if(i<3)await g.click('[data-act=g-tour-next]')}await g.click('[data-act=g-tour-skip]')}await snap(g,'phone-welcome');
+  const g=await page(APP,390,844,()=>{window.LONESTAR_CLOUD={url:'http://127.0.0.1:9',key:'x'};window.LONESTAR_TOUR=true});if(await g.locator('[data-act=g-tour-next]').count()){for(const i of [1,2,3]){await snap(g,'phone-tour'+i);if(i<3)await g.click('[data-act=g-tour-next]')}await g.click('[data-act=g-tour-skip]')}await snap(g,'phone-welcome');
   await g.click('[data-act=g-to-signup]');await snap(g,'phone-signup');
   // live hosting session, close-out panel, playing session, past night
   {const pg=await page(PREV,390,844);
