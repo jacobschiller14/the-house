@@ -35,14 +35,14 @@ input:focus,select:focus{box-shadow:0 0 0 3px rgba(var(--acc-rgb),.15),0 0 18px 
 /* sheets and gate */
 .gate .g-in h1{letter-spacing:.14em;padding-left:.14em}
 
-/* stat tiles and readout labels */
-.kpi small,.fr span,.card .between>div>small{font-family:var(--title);text-transform:uppercase;letter-spacing:.07em;font-size:9.5px;white-space:nowrap}
+/* stat tiles: the grey labels match the dates on Graphs */
+.kpi small,.fr span,.card .between>div>small{font-size:12.5px;font-weight:400;color:var(--muted);white-space:nowrap}
 .kpi:not(.hero){border-color:rgba(var(--acc-rgb),.14);background:linear-gradient(180deg,rgba(30,31,34,.55),rgba(14,15,17,.65))}
 .sum small{letter-spacing:.04em;font-size:9px}
 .sum.three div{padding:12px 10px}
 .sum.three small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8.5px;letter-spacing:.02em}
 input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:0}
-@media (max-width:360px){.kpi small,.fr span{white-space:normal}}
+@media (max-width:360px){.kpi small,.fr span{white-space:normal}.dot small{font-size:11px;white-space:nowrap}}
 
 /* Home: the rings and space station round the moon, the lift-off rocket */
 .orbits{display:contents}
