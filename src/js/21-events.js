@@ -41,7 +41,7 @@ document.addEventListener('click',ev=>{
     case 'ac-del-cancel':S.acct.del=false;renderAcct();return;
     case 'ac-del-go':acctDelete();return;
     case 'acct-close':S.acct=null;renderAcct();return;
-    case 'acct-sync':if(S.acct&&S.acct.step==='account'){cloud.sync().then(()=>renderAcct());renderAcct();return}S.expMenu=true;cloud.sync();break;
+    case 'acct-sync':if(S.acct&&S.acct.step==='account'){cloud.syncNow();return}S.expMenu=true;cloud.syncNow();break;
     case 'sky-move':S.skyMove=!S.skyMove;orbSet(S.skyMove);try{localStorage.setItem('lonestar.sky',S.skyMove?'1':'0')}catch(e){}S.expMenu=true;break;
     case 'meta-open':S.metaOpen=true;break;
     case 'meta-close':S.metaOpen=false;break;
@@ -178,7 +178,7 @@ document.addEventListener('change',ev=>{
     photoToData(f).then(d=>{const t=ctx==='gate'?S.gate?.p:S.acct?.p;if(!t)return;t.display_name=$('#pf-name')?.value??t.display_name;t.avatar=d;
       if(ctx==='gate')renderGate();else{S.acct.name=$('#acct-name')?.value??S.acct.name;S.acct.pick=false;S.acct.dirty=true;S.acct.saved=false;renderAcct()}})
     .catch(()=>{S.msg='That photo couldn’t be opened. Try a different one.';render()});return}
-  if(el.id==='bk-file'&&el.files&&el.files[0]){const f=el.files[0];S.expMenu=false;f.text().then(t=>{S.bkMsg=importBackup(t);render()});return}
+  if(el.id==='bk-file'&&el.files&&el.files[0]){const f=el.files[0];S.expMenu=false;f.text().then(t=>{S.bkMsg=importBackup(t);render();if(/^Imported/.test(S.bkMsg))afterImport(S.bkMsg)});return}
   if(el.dataset.gamesel){
     const ctx=el.dataset.gamesel;
     if(el.value==='__add'){S.addingGame=ctx;render();setTimeout(()=>$('#ng-name')?.focus(),0);return}

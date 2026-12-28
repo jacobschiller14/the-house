@@ -4,6 +4,12 @@ function afterSessionSaved(){
   let last=0;try{last=+localStorage.getItem('lonestar.nudge')||0}catch(e){}
   if(Date.now()-last>864e5){S.bkMsg='Session saved on this phone. Sign in from the ⋯ menu to back it up online.';try{localStorage.setItem('lonestar.nudge',Date.now())}catch(e){}}
 }
+/* after an import, say so only once it has really reached the account */
+function afterImport(msg){
+  if(!cloud.on()||!cloud.signedIn)return;
+  S.bkMsg=msg+' Syncing…';render();
+  setTimeout(async()=>{const ok=await cloud.syncNow()&&!cloud.queued;S.bkMsg=msg+(ok?' Synced to your account.':' Saved on this phone, but not synced yet. Keep the app open with a good connection.');softRender()},80);
+}
 async function acctSavePw(){
   const a=S.acct,pw=$('#ac-pw')?.value||'';a.p.display_name=$('#pf-name')?.value??a.p.display_name;a.name=$('#acct-name')?.value??a.name;
   if(pw.length<8){a.pwErr='Use at least 8 characters for your password.';renderAcct();return}

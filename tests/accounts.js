@@ -237,6 +237,31 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
   await signIn(H2,'half@test.com','halfway12');expect(await H2.isVisible('#g-code')&&/isn’t confirmed/.test(await H2.textContent('.gate')),'unconfirmed account goes to the code screen');
   await H2.fill('#g-code','12345678');await H2.click('[data-act=g-verify]');await H2.waitForTimeout(900);expect(await H2.isVisible('#pf-name'),'then profile');
 
+  console.log('7f. Import on one phone, see it on another');
+  { const X=await phone(null);await signUp(X,'two@test.com');await X.waitForSelector('#pf-name',{timeout:5000});await X.fill('#pf-name','Two');await X.click('[data-act=g-profile]');await X.waitForFunction(()=>!document.querySelector('#gate-root .gate')&&!document.querySelector('#splash'));
+    const night=(id,back,cash)=>({id,game:'Blackjack',location:'Dorm',status:'closed',startedAt:now-back*D,endedAt:now-back*D+36e5,entries:[{pid:'p1',name:'Mike',buyIn:50,cashOut:cash}]});
+    const file=s=>({name:'b.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({app:'the-house',v:1,players:[{id:'p1',name:'Mike'}],sessions:s,games:['Blackjack']}))});
+    const pick=async(pg,s)=>{await pg.evaluate(()=>{if(!document.querySelector('#bk-file')){S.expMenu=true;render()}});await pg.setInputFiles('#bk-file',file(s))};
+    const nets=pg=>pg.evaluate(()=>Object.values(S.sessions).map(s=>s.id+':'+houseNet(s)).sort().join());
+    const line=pg=>pg.evaluate(()=>syncLine());
+    await pick(X,[night('n1',5,0),night('n2',4,80)]);await X.waitForFunction(()=>/Synced to your account/.test(S.bkMsg||''),null,{timeout:6000}).catch(()=>bad('no "synced" message after an import'));
+    const Y=await phone(null);await signIn(Y,'two@test.com');await Y.waitForFunction(()=>!document.querySelector('#gate-root .gate')&&!document.querySelector('#splash'));
+    expect(await nets(Y)==='n1:50,n2:-30','second device has the first import');
+    // a newer file changes one night and adds one, while the connection is stuck
+    let free;const stuck=new Promise(r=>free=r);await X.route(/rest\/v1\/docs/,async r=>{await stuck;await r.continue().catch(()=>{})});
+    await pick(X,[night('n1',5,20),night('n2',4,80),night('n3',3,0)]);await X.waitForTimeout(700);
+    const mid=await line(X);expect(!/^Synced/.test(mid),'does not say Synced while the upload is stuck ('+mid+')');
+    expect(/Syncing/.test(await X.textContent('body')),'message says Syncing…');
+    free();await X.waitForFunction(()=>/Synced to your account/.test(S.bkMsg||''),null,{timeout:12000}).catch(()=>bad('never finished after the connection came back'));
+    expect(/^Synced/.test(await line(X)),'says Synced once it is up');
+    await Y.click('[data-act=exp-menu]');await Y.click('[data-act=acct-page]');await Y.click('[data-act=acct-sync]');await Y.waitForTimeout(900);
+    expect(await nets(Y)==='n1:30,n2:-30,n3:50','second device has the newer import ('+await nets(Y)+')');expect(/^Synced/.test(await Y.textContent('.ac-sync span')),'its account page says Synced');
+    // a request that never answers gives up instead of blocking every later sync
+    await X.unroute(/rest\/v1\/docs/);await X.route(/rest\/v1\/docs/,()=>{});await X.evaluate(()=>{window.LONESTAR_LIMIT=600;save('sessions',{...S.sessions.n1},0)});await X.waitForTimeout(300);
+    await X.evaluate(()=>cloud.syncNow());expect(/slow/.test(await line(X)),'a dead connection is reported ('+await line(X)+')');
+    await X.unroute(/rest\/v1\/docs/);await X.evaluate(()=>cloud.syncNow());expect(/^Synced/.test(await line(X)),'and the next sync goes through');
+    await shot(X,'import-synced');await X.context().close();await Y.context().close(); }
+
   console.log('8. Delete account');
   await E.click('[data-act=exp-menu]');await E.click('[data-act=acct-page]');await E.waitForTimeout(400);
   await E.click('[data-act=ac-del]');await shot(E,'delete');

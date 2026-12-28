@@ -132,9 +132,11 @@ async function gateHandle(act,b){
     catch(e){g.busy=false;g.err=navigator.onLine===false?'You’re offline. Connect to save your profile.':'Couldn’t save: '+e.message;renderGate()}
     return}
 }
+/* never says "Synced" while something on this phone still has to go up */
+function syncLine(){const s=cloud.st,q=cloud.queued;return s.state==='syncing'?'Syncing…':s.state==='error'?s.err:q?`${q} change${q===1?'':'s'} waiting to sync`:`Synced ${ago(s.last)}`}
 function acctMenu(){
   if(!cloud.on()||!cloud.signedIn)return '';
-  const s=cloud.st, p=cloud.profile||{}, line=s.state==='syncing'?'Syncing…':s.state==='error'?esc(s.err):`Synced ${ago(s.last)}`;
+  const s=cloud.st, p=cloud.profile||{}, line=esc(syncLine());
   return `<button class="hacct2" role="menuitem" data-act="acct-page">${avatarHTML(p,40)}<span><b>${esc(p.display_name||(cloud.username?'@'+cloud.username:'Your account'))}</b><small class="${s.state==='error'?'neg':''}">${line}</small></span><svg class="hchev2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="hsep"></div>`;
 }
 function renderAcct(){
@@ -156,7 +158,7 @@ function renderAcct(){
           :`<button class="btn wide ac-pwbtn ${a.pwDone?'ok':''}" data-act="ac-pw-open">${a.pwDone?'Password changed ✓':'Change password'}</button>`}
         <div class="err" id="acct-err">${esc(a.err||'')}</div>
         <button class="gf-go ${a.saved?'saved':''}" data-act="ac-save" ${a.busy||a.saved?'disabled':''}>${a.busy?'Saving…':a.saved?'Changes Saved!':'Save changes'}</button>
-        <div class="ac-sync"><span class="${s.state==='error'?'neg':''}">${s.state==='syncing'?'Syncing…':s.state==='error'?esc(s.err):`Synced ${ago(s.last)}`}</span><button class="btn sm" data-act="acct-sync">Sync now</button></div>
+        <div class="ac-sync"><span class="${s.state==='error'?'neg':''}">${esc(syncLine())}</span><button class="btn sm" data-act="acct-sync">Sync now</button></div>
         <button class="btn wide ac-out ${a.out?'danger':''}" data-act="ac-out">${a.out?(q?`${q} change${q===1?'':'s'} haven’t synced. Tap again to sign out anyway`:'Tap again to sign out'):'Sign out'}</button>
         <p class="g-fine" style="text-align:center">Signing out removes your sessions from this phone. They stay safe in your account.</p>
         <button class="tlink neg ac-delbtn" data-act="ac-del">Delete account</button>`;
