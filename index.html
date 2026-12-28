@@ -40,6 +40,9 @@ header{transition:background .2s}
 body:not(.scrolled) header{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
 body.scrolled header{background:color-mix(in srgb,var(--bg) 45%,transparent)}
 main{position:relative;z-index:1}
+/* the Milky Way, on Home only */
+#sky .galaxy{position:absolute;inset:0;background:url(img/milky-way.webp) center/cover no-repeat;opacity:0;transition:opacity .5s}
+body.sky-on #sky .galaxy{opacity:.85}
 #sky .neb{position:absolute;inset:-15%;will-change:transform}
 #sky .n1{background:radial-gradient(48% 30% at 50% 56%,rgba(var(--acc2-rgb),.24),transparent 70%),radial-gradient(60% 40% at 26% 66%,rgba(95,100,106,.12),transparent 75%);animation:nebA 46s ease-in-out infinite}
 #sky .n2{background:radial-gradient(42% 28% at 88% 10%,rgba(100,104,111,.30),transparent 70%),radial-gradient(36% 24% at 78% 50%,rgba(60,63,67,.16),transparent 75%),radial-gradient(34% 22% at 8% 22%,rgba(53,55,59,.32),transparent 70%);animation:nebB 64s ease-in-out infinite}
@@ -555,27 +558,27 @@ body.homefit main{height:calc(100vh - var(--hh,90px) - var(--nh,72px));height:ca
 body.homefit main{display:flex;flex-direction:column}body.homefit main>*{flex:none}
 body.homefit main>.start{flex:1 1 0;min-height:0;gap:clamp(10px,2lvh,20px);padding-top:clamp(0px,1lvh,12px);padding-bottom:clamp(8px,2lvh,18px);box-sizing:border-box}
 body.homefit .st-go{min-height:0;padding:0}
-body.homefit .go{width:clamp(150px,26lvh,220px);height:clamp(150px,26lvh,220px)}
+body.homefit .go{width:clamp(140px,22lvh,200px);height:clamp(140px,22lvh,200px)}
 html.sa nav{bottom:auto;top:calc(var(--fullh) - var(--nh,72px))}
 html.sa #sky{bottom:auto;height:var(--fullh)}
 html.sa body{min-height:var(--fullh)}
 html.sa body.homefit{height:var(--fullh)}
 html.sa body.homefit main{height:calc(var(--fullh) - var(--hh,90px) - var(--nh,72px))}
-body.homefit .go-t{font-size:clamp(16px,2.4lvh,20px)}
+body.homefit .go-t{font-size:clamp(14px,2.05lvh,18px)}
 .pills{display:flex;gap:8px;flex-wrap:wrap}
 .pill{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:11px 18px;font-size:14px;font-weight:500;min-height:44px;cursor:pointer}
 .pill.on{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
 .pill.del,.pill.on.del{background:var(--negbg);border-color:var(--neg);color:var(--neg);font-weight:600}
 .pill.pill-add{border-style:dashed;background:transparent;color:var(--muted)}
 .st-go{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:28px 0}
-.go{position:relative;z-index:2;width:220px;height:220px;border-radius:50%;border:0;color:#0e1218;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:box-shadow .15s,transform .15s;-webkit-tap-highlight-color:transparent;background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.4),transparent 28%),radial-gradient(circle at 64% 66%,#9aa2ad 0 9%,#b3bac4 9.5% 11%,transparent 11.5%),radial-gradient(circle at 34% 60%,#a2aab5 0 6%,#b7bec8 6.5% 7.5%,transparent 8%),radial-gradient(circle at 71% 34%,#a0a8b3 0 5%,transparent 5.5%),radial-gradient(circle at 45% 32%,#acb4be 0 3.6%,transparent 4%),radial-gradient(circle at 54% 86%,#a2aab5 0 5%,transparent 5.5%),radial-gradient(circle at 22% 44%,#aab2bc 0 3%,transparent 3.4%),radial-gradient(circle at 40% 38%,#e6ebf1,#bcc3cd 55%,#8d96a1);box-shadow:inset -28px -24px 50px rgba(4,6,10,.6),inset 8px 8px 20px rgba(255,255,255,.22),0 0 0 1px rgba(var(--hi-rgb),.35),0 0 44px 6px rgba(var(--acc-rgb),.2)}
+.go{position:relative;z-index:2;width:186px;height:186px;border-radius:50%;border:0;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:box-shadow .15s,transform .15s;-webkit-tap-highlight-color:transparent;background:url(img/moon.webp) center/100.5% no-repeat,radial-gradient(circle at 34% 30%,#8f98a4,#4b525d 60%,#15181d);box-shadow:0 0 54px 6px rgba(var(--acc-rgb),.24)}
 .go::before{content:'';position:absolute;inset:-26px;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(circle,transparent 50%,rgba(var(--acc-rgb),.16) 55%,rgba(var(--acc-rgb),.05) 64%,transparent 72%);animation:bhPulse 6s ease-in-out infinite}
-.go:active{transform:scale(.97);box-shadow:inset -28px -24px 50px rgba(4,6,10,.6),inset 8px 8px 20px rgba(255,255,255,.22),0 0 0 2px rgba(var(--hi-rgb),.7),0 0 60px 12px rgba(var(--acc-rgb),.35)}
+.go:active{transform:scale(.97);box-shadow:0 0 0 2px rgba(var(--hi-rgb),.6),0 0 64px 14px rgba(var(--acc-rgb),.38)}
 @keyframes bhPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.06);opacity:1}}
 .go-sys{position:relative;z-index:1;display:grid;place-items:center}
 .st-go{overflow-x:clip;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
 @media (orientation:landscape) and (max-height:520px){body.homefit .go{width:clamp(80px,21lvh,130px);height:clamp(80px,21lvh,130px)}body.homefit .go-t{font-size:11px;letter-spacing:.05em}}
-.go-t{font-family:var(--title);font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#0e1218;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.go-t{font-family:var(--title);font-size:18px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#fff;text-shadow:0 1px 3px #000,0 0 14px rgba(0,0,0,.95),0 0 28px rgba(0,0,0,.8)}
 
 
 .linkbtn{position:relative;z-index:1;align-self:center;display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--accent);color:var(--accent);font-family:inherit;font-size:14px;font-weight:600;letter-spacing:-.01em;cursor:pointer;padding:12px 22px;min-height:48px;border-radius:999px;transition:background .15s,color .15s,transform .1s}
@@ -585,11 +588,28 @@ body.homefit .go-t{font-size:clamp(16px,2.4lvh,20px)}
 .addgame{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:12px}
 
 
-/* message bars on Home: float under the date, over the sky, so the moon and "Log a past night" stay put */
-.h-bars{position:absolute;top:0;left:20px;right:20px;z-index:5;max-width:560px;margin:0 auto}
+/* message bars on Home: float under the date, over the stars, so the moon and "Log a past night" stay put */
+.st-top{position:relative;z-index:5}
+.h-bars{position:absolute;top:calc(100% + 10px);left:0;right:0;z-index:5;max-width:560px;margin:0 auto}
 .h-bars .banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;background:#15181e;border-color:rgba(var(--acc-rgb),.22);color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.55)}
 .h-bars .btn{flex:none}
 @media (orientation:landscape) and (max-height:520px){body.homefit main{overflow-y:auto}body.homefit main>.start{flex:1 0 auto}.h-bars{right:auto;width:calc(50vw - 100px)}}
+
+/* the last 10 nights as a constellation */
+.cst p{margin:0;font-size:13px;color:var(--muted)}
+.st-top+.cst{margin-top:calc(-1*clamp(4px,1.4lvh,14px))}
+.cst-sky{position:relative;height:clamp(44px,12lvh,112px);margin:clamp(12px,2.2lvh,22px) 14px 0}
+.cst-sky svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cst-sky polyline{fill:none;stroke:var(--accent);stroke-width:1.1;opacity:.45;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.cst-sky i{--c:var(--accent);position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 22%,var(--c) 48%)}
+.cst-sky i.up{--c:var(--pos)}
+.cst-sky i.dn{--c:var(--neg)}
+.cst-sky i::after{content:'';position:absolute;inset:-9px;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 68%);opacity:.42;animation:cstTwk 4s ease-in-out infinite;animation-delay:inherit}
+.cst-sky i.last{width:10px;height:10px;margin:-5px 0 0 -5px}
+@keyframes cstTwk{50%{opacity:.75}}
+#sky.still~main .cst-sky i::after{animation-play-state:paused}
+@media (orientation:landscape) and (max-height:520px){.cst{display:none}}
+@media (prefers-reduced-motion:reduce){.cst-sky i::after{animation:none}}
 @media (max-width:680px){
   .prow{grid-template-columns:1fr 1fr;align-items:start}
   .pname{grid-column:1/-1}
@@ -653,15 +673,16 @@ input:focus,select:focus{box-shadow:0 0 0 3px rgba(var(--acc-rgb),.15),0 0 18px 
 input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:0}
 @media (max-width:360px){.kpi small,.fr span{white-space:normal}}
 
-/* Home: the orbiting station, the lift-off rocket */
-.station{position:absolute;left:50%;top:50%;width:44px;height:18px;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 0 4px rgba(var(--acc-rgb),.35))}
-.station svg{display:block}
-.st-blink{animation:stBlink 1.4s steps(2) infinite}
-@keyframes stBlink{50%{opacity:.15}}
+/* Home: the rings and satellites round the moon, the lift-off rocket */
+.orbits{display:contents}
+.rings{position:absolute;left:50%;top:50%;width:250%;height:250%;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
+.rings.far{z-index:0}.rings.near{z-index:3}
+.rings path{fill:none;stroke:var(--accent);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.sat{position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:#f1f7ff;box-shadow:0 0 10px 3px rgba(var(--acc-rgb),.5);pointer-events:none}
+.sat.b{background:#a3c9ff}
 .launch{position:fixed;left:0;top:0;z-index:40;pointer-events:none}
 body.launching nav .seg,body.launching .hact{opacity:.35}
 nav .seg,.hact{transition:opacity .25s}
-#sky.still~main .st-blink{animation-play-state:paused}
 
 /* live session: a small glowing moon instead of the green dot, and a soft ice glow on the card */
 .lmoon{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 32%,#f4f7fb,#a9b2bd 60%,#7d8691);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.14),0 0 10px 2px rgba(var(--acc-rgb),.55);animation:lmGlow 2.4s ease-in-out infinite}
@@ -680,7 +701,7 @@ nav .seg,.hact{transition:opacity .25s}
 /* History: the line under each session breaks between facts, never inside one */
 .hist .h-meta{font-size:12px;letter-spacing:-.005em}
 .h-meta span{white-space:nowrap}
-@media (prefers-reduced-motion:reduce){.astro,.st-blink,.lmoon{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.astro,.lmoon{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1023,8 +1044,7 @@ const NAVIC={session:NI('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 
   stats:NI('<rect x="4" y="11" width="4" height="9" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="16" y="14" width="4" height="6" rx="1"/>'),
   history:NI('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')};
 
-/* space station that orbits the moon on Home, and the rocket that lifts off when Start is tapped */
-const IC_STATION='<svg viewBox="0 0 48 20" width="44" height="18"><rect x="0" y="5" width="15" height="10" rx="1" fill="#8fb4e8"/><path d="M5 5v10M10 5v10" stroke="#0b0d10" stroke-width=".8" opacity=".45"/><rect x="33" y="5" width="15" height="10" rx="1" fill="#8fb4e8"/><path d="M38 5v10M43 5v10" stroke="#0b0d10" stroke-width=".8" opacity=".45"/><rect x="15" y="9" width="18" height="2" fill="#cfd8e3"/><rect x="19" y="5.5" width="10" height="9" rx="2.5" fill="#eef3f9"/><circle cx="24" cy="10" r="1.6" fill="#8fb4e8"/><circle class="st-blink" cx="24" cy="3.6" r="1.4" fill="#4ade80"/></svg>';
+/* the rocket that lifts off when Start is tapped */
 const IC_ROCKET='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 68" width="204" height="408"><path d="M9 28 L2.5 40 L2.5 47 L10 42 Z M25 28 L31.5 40 L31.5 47 L24 42 Z" fill="#7fa3d6"/><path d="M17 2 C25 10 26.5 24 24.5 43 L9.5 43 C7.500 24 9 10 17 2 Z" fill="#eef3f9"/><path d="M17 2 C25 10 26.5 24 24.5 43 L19 43 C22 24 21.500 10 17 2 Z" fill="#b9c5d4"/><path d="M17 2 C20.200 5.200 22.300 9.300 23.500 14 L10.500 14 C11.700 9.300 13.800 5.200 17 2 Z" fill="#8fb4e8"/><circle cx="17" cy="21" r="3.800" fill="#26374f" stroke="#8fb4e8" stroke-width="1.500"/><rect x="11.500" y="43" width="11" height="3.500" rx="1.200" fill="#7b8592"/></svg>';
 /* what the pages show before there is anything to show: an astronaut drifting on a loose tether */
 const IC_ASTRO='<svg viewBox="0 0 150 150" width="150" height="150" aria-hidden="true"><path d="M96 92 C118 104 108 124 128 128 S146 146 150 140" fill="none" stroke="#8fb4e8" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><g class="astro"><rect x="50" y="58" width="50" height="42" rx="11" fill="#7d8795"/><path d="M57 70 C44 72 35 64 30 53" fill="none" stroke="#dfe6ee" stroke-width="12" stroke-linecap="round"/><path d="M93 70 C106 74 113 84 113 95" fill="none" stroke="#c3ccd7" stroke-width="12" stroke-linecap="round"/><circle cx="29" cy="50" r="6.500" fill="#8fb4e8"/><circle cx="113" cy="98" r="6.500" fill="#6f95cc"/><path d="M67 100 C66 112 58 116 56 126" fill="none" stroke="#dfe6ee" stroke-width="13" stroke-linecap="round"/><path d="M84 100 C86 110 94 113 98 121" fill="none" stroke="#c3ccd7" stroke-width="13" stroke-linecap="round"/><path d="M50 129 l13 2" stroke="#8fb4e8" stroke-width="7" stroke-linecap="round"/><path d="M94 125 l11 -4" stroke="#6f95cc" stroke-width="7" stroke-linecap="round"/><rect x="55" y="61" width="40" height="44" rx="14" fill="#eaeff5"/><path d="M83 61 h-2 a14 14 0 0 1 14 14 v16 a14 14 0 0 1 -14 14 h-6 C88 100 90 76 83 61Z" fill="#c3ccd7"/><rect x="64" y="80" width="22" height="13" rx="3" fill="#26374f"/><circle cx="69.500" cy="86.500" r="2" fill="#4ade80"/><circle cx="75.500" cy="86.500" r="2" fill="#cfe6ff"/><circle cx="81.500" cy="86.500" r="2" fill="#f05252"/><circle cx="75" cy="43" r="23" fill="#eaeff5"/><path d="M75 20 a23 23 0 0 1 0 46 C90 58 90 28 75 20Z" fill="#c3ccd7"/><rect x="58" y="31" width="34" height="25" rx="12" fill="#131c2b" stroke="#8fb4e8" stroke-width="2"/><path d="M64 43 C64 38 67 35.500 72 35.500" fill="none" stroke="#cfe6ff" stroke-width="2.600" stroke-linecap="round"/><circle cx="84" cy="48" r="1.500" fill="#cfe6ff" opacity=".7"/></g></svg>';
@@ -1041,7 +1061,7 @@ function space(on){
     const field=(n,spread,alpha)=>{const out=[];for(let i=0;i<n;i++){const x=rnd(0,W)|0,y=rnd(0,H)|0,c=col(),a=rnd(alpha[0],alpha[1]).toFixed(2);out.push(`${x}px ${y}px 0 ${spread}px rgba(${c},${a})`,`${x}px ${y+H}px 0 ${spread}px rgba(${c},${a})`)}return out.join(',')};
     let tw='';for(let i=0;i<24;i++){const x=rnd(1,99).toFixed(1),y=rnd(0,H)|0,d=rnd(2.6,6).toFixed(1),dl=rnd(0,6).toFixed(1),s=[1.6,2,2.4][i%3];
       for(const dy of [0,H])tw+=`<i style="left:${x}%;top:${y+dy}px;width:${s}px;height:${s}px;animation-duration:${d}s;animation-delay:${dl}s"></i>`}
-    skyEl.innerHTML=`<div class="neb n1"></div><div class="neb n2"></div>
+    skyEl.innerHTML=`<div class="galaxy"></div><div class="neb n1"></div><div class="neb n2"></div>
       <div class="lay" style="height:${2*H}px;--h:${H}px;animation-duration:220s"><b class="dots" style="box-shadow:${field(80,.3,[.22,.65])}"></b></div>
       <div class="lay" style="height:${2*H}px;--h:${H}px;animation-duration:160s">${tw}</div>
       <div class="lay" style="height:${2*H}px;--h:${H}px;animation-duration:120s"><b class="dots" style="box-shadow:${field(34,.8,[.35,.85])}"></b></div>`;
@@ -1074,17 +1094,23 @@ function orbT(){return (orbClock.at!==null?orbClock.at:performance.now())-orbClo
 function orbSet(move){const n=performance.now();if(!move&&orbClock.at===null)orbClock.at=n;else if(move&&orbClock.at!==null){orbClock.paused+=n-orbClock.at;orbClock.at=null}}
 if(!S.skyMove)orbSet(false);
 
-/* space station: circles the moon on a tilted path, in front of it on the lower half of the orbit and behind it on the upper half.
-   Positioned from the orbit clock every frame, so redraws never make it jump. */
-const ST_PERIOD=30,ST_TILT=-0.24,RM=matchMedia('(prefers-reduced-motion: reduce)');
-function stationFrame(){
-  const el=document.querySelector('.station'),moon=el&&el.parentElement.querySelector('.go');
-  if(el&&moon){const w=moon.offsetWidth,a=RM.matches?2.4:(orbT()/1000/ST_PERIOD)*Math.PI*2+2.4,
-    ex=Math.cos(a)*w*.76,ey=Math.sin(a)*w*.2,x=ex*Math.cos(ST_TILT)-ey*Math.sin(ST_TILT),y=ex*Math.sin(ST_TILT)+ey*Math.cos(ST_TILT),front=Math.sin(a)>0;
-    el.style.transform=`translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${front?1:.8})`;
-    el.style.zIndex=front?3:0;el.style.opacity=front?1:.65}
-  requestAnimationFrame(stationFrame)}
-requestAnimationFrame(stationFrame);
+/* orbit rings: three tilted rings round the moon with satellites on them. Each ring is drawn twice, the far half behind the moon and
+   the near half in front. Satellites are positioned from the orbit clock every frame, so redraws never make them jump.
+   Sizes are in moon widths. */
+const ORB_TILT=-18*Math.PI/180,RINGS=[{a:.7,b:.19,p:34},{a:.87,b:.26,p:-52},{a:1.05,b:.34,p:74}],RM=matchMedia('(prefers-reduced-motion: reduce)');
+/* ring, starting angle, size in px, colour */
+const SATS=[[0,2.6,8,'b'],[0,5.9,5.5,'w'],[1,.5,7,'w'],[1,3.7,5,'b'],[2,2.2,8,'w'],[2,5.1,5.5,'w'],[2,.9,6.5,'b']];
+function orbits(){
+  const half=f=>`<svg class="rings ${f?'near':'far'}" viewBox="-125 -125 250 250"><g transform="rotate(-18)">${RINGS.map(({a,b},i)=>`<path d="M${-a*100} 0A${a*100} ${b*100} 0 0 ${f?0:1} ${a*100} 0" opacity="${f?[.75,.6,.45][i]:.26}"/>`).join('')}</g></svg>`;
+  return `<span class="orbits" aria-hidden="true">${half(false)}${half(true)}${SATS.map(([,,d,c])=>`<i class="sat ${c}" style="--d:${d}px"></i>`).join('')}</span>`}
+function orbitFrame(){
+  const box=document.querySelector('.orbits'),moon=box&&box.parentElement.querySelector('.go');
+  if(moon){const w=moon.offsetWidth,t=RM.matches?0:orbT()/1000,cs=Math.cos(ORB_TILT),sn=Math.sin(ORB_TILT),els=box.querySelectorAll('.sat');
+    SATS.forEach(([k,a0],i)=>{const R=RINGS[k],a=a0+t/R.p*Math.PI*2,ex=Math.cos(a)*w*R.a,ey=Math.sin(a)*w*R.b,near=ey>0,e=els[i];
+      e.style.transform=`translate(${(ex*cs-ey*sn).toFixed(1)}px,${(ex*sn+ey*cs).toFixed(1)}px) scale(${near?1:.8})`;
+      e.style.zIndex=near?4:0;e.style.opacity=near?1:.7})}
+  requestAnimationFrame(orbitFrame)}
+requestAnimationFrame(orbitFrame);
 /* Start sequence: the rocket appears on top of the moon, the engine lights, smoke rolls down both sides, it lifts off,
    and only then done() runs (which opens Hosting or Playing). With motion off, done() runs straight away.
    It sits on top of the page rather than inside it, so a redraw halfway through can't wipe it. Extra taps while it runs do nothing. */
@@ -1438,6 +1464,15 @@ function render(){
 }
 
 let homeBars=''; /* message bars for Home, set by render() */
+/* the last 10 finished nights on the side being shown (hosting or playing), as stars: higher is a better night, green up, red down */
+function nightStars(){
+  const play=S.role==='play',L=allClosed().filter(s=>isPlay(s)===play&&!(play&&(s.cashOut===null||s.cashOut===undefined||s.cashOut===''))).slice(-10).map(houseNet),n=L.length;
+  if(n<2)return '';
+  const hi=Math.max(...L),lo=Math.min(...L),P=L.map((v,i)=>[(i/(n-1)*100).toFixed(2),(hi===lo?50:(hi-v)/(hi-lo)*100).toFixed(2)]);
+  const up=L.filter(v=>v>0).length,dn=L.filter(v=>v<0).length,t=`Last ${n} nights ${play?'playing':'hosting'}`;
+  return `<div class="cst"><p>${t}</p><div class="cst-sky" role="img" aria-label="${t}: ${up} up, ${dn} down">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${P.map(p=>p.join(',')).join(' ')}"/></svg>
+    ${P.map((p,i)=>`<i class="${L[i]>0?'up':L[i]<0?'dn':''} ${i===n-1?'last':''}" style="left:${p[0]}%;top:${p[1]}%;animation-delay:-${(i*1.7%4).toFixed(1)}s"></i>`).join('')}</div></div>`}
 function viewSession(){
   const s=openSession();
   if(s)return editor(s,'live');
@@ -1445,13 +1480,14 @@ function viewSession(){
   const play='<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg>';
   return `<div class="start">
     ${S.past?`<div><button class="btn ghost sm" data-act="toggle-past">← Back</button></div>`:''}
-    <div><div class="eyebrow st-date">${today}</div></div>
+    <div class="st-top"><div class="eyebrow st-date">${today}</div>${homeBars?`<div class="h-bars" role="status">${homeBars}</div>`:''}</div>
+    ${S.past?'':nightStars()}
     ${S.past?`<section class="card" style="margin:0"><div class="grid">
       <label>Start time<input id="f-start" type="datetime-local" value="${S.draft?.start||toLocalInput(Date.now()-4*36e5)}"></label>
       <label>End time<input id="f-end" type="datetime-local" value="${S.draft?.end||toLocalInput(Date.now()-36e5)}"></label></div>
       <div id="past-err" class="err"></div>
       <p class="hint">No clock runs. You’ll pick the location and game next, then add players.</p></section>`:''}
-    <div class="st-go">${homeBars?`<div class="h-bars" role="status">${homeBars}</div>`:''}<div class="go-sys"><i class="station" aria-hidden="true">${IC_STATION}</i><button class="go" data-act="start"><span class="go-t">${S.past?'Log session':'Start session'}</span></button></div></div>
+    <div class="st-go"><div class="go-sys">${orbits()}<button class="go" data-act="start"><span class="go-t">${S.past?'Log session':'Start session'}</span></button></div></div>
     <button class="linkbtn" data-act="toggle-past">${S.past?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Start now instead':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>Log a past night'}</button>
   </div>`;
 }
@@ -2266,7 +2302,7 @@ window.addEventListener('hashchange',()=>{
   if(launching){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture during a launch: stay on Home */
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-29t';
+const BUILD='2026-12-29u';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

@@ -1,4 +1,13 @@
 let homeBars=''; /* message bars for Home, set by render() */
+/* the last 10 finished nights on the side being shown (hosting or playing), as stars: higher is a better night, green up, red down */
+function nightStars(){
+  const play=S.role==='play',L=allClosed().filter(s=>isPlay(s)===play&&!(play&&(s.cashOut===null||s.cashOut===undefined||s.cashOut===''))).slice(-10).map(houseNet),n=L.length;
+  if(n<2)return '';
+  const hi=Math.max(...L),lo=Math.min(...L),P=L.map((v,i)=>[(i/(n-1)*100).toFixed(2),(hi===lo?50:(hi-v)/(hi-lo)*100).toFixed(2)]);
+  const up=L.filter(v=>v>0).length,dn=L.filter(v=>v<0).length,t=`Last ${n} nights ${play?'playing':'hosting'}`;
+  return `<div class="cst"><p>${t}</p><div class="cst-sky" role="img" aria-label="${t}: ${up} up, ${dn} down">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${P.map(p=>p.join(',')).join(' ')}"/></svg>
+    ${P.map((p,i)=>`<i class="${L[i]>0?'up':L[i]<0?'dn':''} ${i===n-1?'last':''}" style="left:${p[0]}%;top:${p[1]}%;animation-delay:-${(i*1.7%4).toFixed(1)}s"></i>`).join('')}</div></div>`}
 function viewSession(){
   const s=openSession();
   if(s)return editor(s,'live');
@@ -6,13 +15,14 @@ function viewSession(){
   const play='<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg>';
   return `<div class="start">
     ${S.past?`<div><button class="btn ghost sm" data-act="toggle-past">← Back</button></div>`:''}
-    <div><div class="eyebrow st-date">${today}</div></div>
+    <div class="st-top"><div class="eyebrow st-date">${today}</div>${homeBars?`<div class="h-bars" role="status">${homeBars}</div>`:''}</div>
+    ${S.past?'':nightStars()}
     ${S.past?`<section class="card" style="margin:0"><div class="grid">
       <label>Start time<input id="f-start" type="datetime-local" value="${S.draft?.start||toLocalInput(Date.now()-4*36e5)}"></label>
       <label>End time<input id="f-end" type="datetime-local" value="${S.draft?.end||toLocalInput(Date.now()-36e5)}"></label></div>
       <div id="past-err" class="err"></div>
       <p class="hint">No clock runs. You’ll pick the location and game next, then add players.</p></section>`:''}
-    <div class="st-go">${homeBars?`<div class="h-bars" role="status">${homeBars}</div>`:''}<div class="go-sys"><i class="station" aria-hidden="true">${IC_STATION}</i><button class="go" data-act="start"><span class="go-t">${S.past?'Log session':'Start session'}</span></button></div></div>
+    <div class="st-go"><div class="go-sys">${orbits()}<button class="go" data-act="start"><span class="go-t">${S.past?'Log session':'Start session'}</span></button></div></div>
     <button class="linkbtn" data-act="toggle-past">${S.past?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Start now instead':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>Log a past night'}</button>
   </div>`;
 }

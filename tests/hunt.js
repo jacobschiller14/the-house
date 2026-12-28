@@ -188,6 +188,13 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     if(await has(pg,'[data-act=p-graph]')){await tap(pg,'[data-act=p-graph] >> nth=0');await sane(pg,'their graph');if(!(await pg.evaluate(()=>S.gf.player!=='all')))bad('See their graph did not filter')}
     await pg._ctx.close()});
 
+  await scen('constellation',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
+    const look=()=>pg.evaluate(()=>{const L=allClosed().filter(s=>isPlay(s)===(S.role==='play')).slice(-10).map(houseNet),e=[...document.querySelectorAll('.cst-sky i')];
+      return {want:L.length<2?0:L.length,got:e.length,ok:e.every((x,i)=>x.classList.contains('up')===(L[i]>0)&&x.classList.contains('dn')===(L[i]<0)&&!/NaN/.test(x.getAttribute('style'))),sat:document.querySelectorAll('.sat').length}});
+    for(const role of ['host','play']){await pg.evaluate(r=>{S.role=r;render()},role);const o=await look();if(o.got!==o.want||!o.ok)bad(role+': stars do not match the last nights '+JSON.stringify(o));if(o.sat!==7)bad('satellites missing')}
+    await pg.evaluate(()=>{S.role='host';const c=allClosed().filter(s=>!isPlay(s));c.slice(1).forEach(s=>delete S.sessions[s.id]);render()});if((await look()).got)bad('one night drawn as a constellation');
+    await pg._ctx.close()});
+
   await scen('games',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
     if(await pg.locator('main .pill').count())bad('games still on Home');
     const sheet=async()=>{await pg.evaluate(()=>{S.roleAsk={role:'host',at:0};renderRole()});await pg.waitForTimeout(200)};

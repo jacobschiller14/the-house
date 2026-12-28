@@ -8,7 +8,7 @@ function space(on){
     const field=(n,spread,alpha)=>{const out=[];for(let i=0;i<n;i++){const x=rnd(0,W)|0,y=rnd(0,H)|0,c=col(),a=rnd(alpha[0],alpha[1]).toFixed(2);out.push(`${x}px ${y}px 0 ${spread}px rgba(${c},${a})`,`${x}px ${y+H}px 0 ${spread}px rgba(${c},${a})`)}return out.join(',')};
     let tw='';for(let i=0;i<24;i++){const x=rnd(1,99).toFixed(1),y=rnd(0,H)|0,d=rnd(2.6,6).toFixed(1),dl=rnd(0,6).toFixed(1),s=[1.6,2,2.4][i%3];
       for(const dy of [0,H])tw+=`<i style="left:${x}%;top:${y+dy}px;width:${s}px;height:${s}px;animation-duration:${d}s;animation-delay:${dl}s"></i>`}
-    skyEl.innerHTML=`<div class="neb n1"></div><div class="neb n2"></div>
+    skyEl.innerHTML=`<div class="galaxy"></div><div class="neb n1"></div><div class="neb n2"></div>
       <div class="lay" style="height:${2*H}px;--h:${H}px;animation-duration:220s"><b class="dots" style="box-shadow:${field(80,.3,[.22,.65])}"></b></div>
       <div class="lay" style="height:${2*H}px;--h:${H}px;animation-duration:160s">${tw}</div>
       <div class="lay" style="height:${2*H}px;--h:${H}px;animation-duration:120s"><b class="dots" style="box-shadow:${field(34,.8,[.35,.85])}"></b></div>`;
@@ -41,17 +41,23 @@ function orbT(){return (orbClock.at!==null?orbClock.at:performance.now())-orbClo
 function orbSet(move){const n=performance.now();if(!move&&orbClock.at===null)orbClock.at=n;else if(move&&orbClock.at!==null){orbClock.paused+=n-orbClock.at;orbClock.at=null}}
 if(!S.skyMove)orbSet(false);
 
-/* space station: circles the moon on a tilted path, in front of it on the lower half of the orbit and behind it on the upper half.
-   Positioned from the orbit clock every frame, so redraws never make it jump. */
-const ST_PERIOD=30,ST_TILT=-0.24,RM=matchMedia('(prefers-reduced-motion: reduce)');
-function stationFrame(){
-  const el=document.querySelector('.station'),moon=el&&el.parentElement.querySelector('.go');
-  if(el&&moon){const w=moon.offsetWidth,a=RM.matches?2.4:(orbT()/1000/ST_PERIOD)*Math.PI*2+2.4,
-    ex=Math.cos(a)*w*.76,ey=Math.sin(a)*w*.2,x=ex*Math.cos(ST_TILT)-ey*Math.sin(ST_TILT),y=ex*Math.sin(ST_TILT)+ey*Math.cos(ST_TILT),front=Math.sin(a)>0;
-    el.style.transform=`translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${front?1:.8})`;
-    el.style.zIndex=front?3:0;el.style.opacity=front?1:.65}
-  requestAnimationFrame(stationFrame)}
-requestAnimationFrame(stationFrame);
+/* orbit rings: three tilted rings round the moon with satellites on them. Each ring is drawn twice, the far half behind the moon and
+   the near half in front. Satellites are positioned from the orbit clock every frame, so redraws never make them jump.
+   Sizes are in moon widths. */
+const ORB_TILT=-18*Math.PI/180,RINGS=[{a:.7,b:.19,p:34},{a:.87,b:.26,p:-52},{a:1.05,b:.34,p:74}],RM=matchMedia('(prefers-reduced-motion: reduce)');
+/* ring, starting angle, size in px, colour */
+const SATS=[[0,2.6,8,'b'],[0,5.9,5.5,'w'],[1,.5,7,'w'],[1,3.7,5,'b'],[2,2.2,8,'w'],[2,5.1,5.5,'w'],[2,.9,6.5,'b']];
+function orbits(){
+  const half=f=>`<svg class="rings ${f?'near':'far'}" viewBox="-125 -125 250 250"><g transform="rotate(-18)">${RINGS.map(({a,b},i)=>`<path d="M${-a*100} 0A${a*100} ${b*100} 0 0 ${f?0:1} ${a*100} 0" opacity="${f?[.75,.6,.45][i]:.26}"/>`).join('')}</g></svg>`;
+  return `<span class="orbits" aria-hidden="true">${half(false)}${half(true)}${SATS.map(([,,d,c])=>`<i class="sat ${c}" style="--d:${d}px"></i>`).join('')}</span>`}
+function orbitFrame(){
+  const box=document.querySelector('.orbits'),moon=box&&box.parentElement.querySelector('.go');
+  if(moon){const w=moon.offsetWidth,t=RM.matches?0:orbT()/1000,cs=Math.cos(ORB_TILT),sn=Math.sin(ORB_TILT),els=box.querySelectorAll('.sat');
+    SATS.forEach(([k,a0],i)=>{const R=RINGS[k],a=a0+t/R.p*Math.PI*2,ex=Math.cos(a)*w*R.a,ey=Math.sin(a)*w*R.b,near=ey>0,e=els[i];
+      e.style.transform=`translate(${(ex*cs-ey*sn).toFixed(1)}px,${(ex*sn+ey*cs).toFixed(1)}px) scale(${near?1:.8})`;
+      e.style.zIndex=near?4:0;e.style.opacity=near?1:.7})}
+  requestAnimationFrame(orbitFrame)}
+requestAnimationFrame(orbitFrame);
 /* Start sequence: the rocket appears on top of the moon, the engine lights, smoke rolls down both sides, it lifts off,
    and only then done() runs (which opens Hosting or Playing). With motion off, done() runs straight away.
    It sits on top of the page rather than inside it, so a redraw halfway through can't wipe it. Extra taps while it runs do nothing. */
