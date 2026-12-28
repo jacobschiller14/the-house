@@ -189,10 +189,14 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await pg._ctx.close()});
 
   await scen('constellation',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
-    const look=()=>pg.evaluate(()=>{const L=allClosed().filter(s=>isPlay(s)===(S.role==='play')).slice(-10).map(houseNet),e=[...document.querySelectorAll('.cst-sky i')];
-      return {want:L.length<2?0:L.length,got:e.length,ok:e.every((x,i)=>x.classList.contains('up')===(L[i]>0)&&x.classList.contains('dn')===(L[i]<0)&&!/NaN/.test(x.getAttribute('style'))),stn:document.querySelectorAll('.orbits i').length}});
-    for(const role of ['host','play']){await pg.evaluate(r=>{S.role=r;render()},role);const o=await look();if(o.got!==o.want||!o.ok)bad(role+': stars do not match the last nights '+JSON.stringify(o));if(o.stn!==1)bad('the station should be the only thing in orbit')}
-    await pg.evaluate(()=>{S.role='host';const c=allClosed().filter(s=>!isPlay(s));c.slice(1).forEach(s=>delete S.sessions[s.id]);render()});if((await look()).got)bad('one night drawn as a constellation');
+    const look=()=>pg.evaluate(()=>{const L=allClosed().filter(s=>isPlay(s)===(S.role==='play')).slice(-10).map(houseNet),q=s=>document.querySelectorAll('.cst-sky '+s).length;
+      return {n:L.length,want:[L.filter(v=>v>0).length,L.filter(v=>v<0).length,L.length?10-L.length:0].join(),got:[q('g.up'),q('g.dn'),q('.un')].join(),nan:/NaN|undefined/.test((document.querySelector('.cst')||{}).outerHTML||''),
+        name:(document.querySelector('.cst b')||{}).textContent||'',stn:document.querySelectorAll('.orbits i').length}});
+    for(const role of ['host','play']){await pg.evaluate(r=>{S.role=r;render()},role);const o=await look();if(o.got!==o.want||o.nan)bad(role+': stars do not match the last nights '+JSON.stringify(o));if(o.stn!==1)bad('the station should be the only thing in orbit')}
+    /* every number of nights and wins draws, and ten wins is Orion */
+    const names=new Set();for(let n=0;n<=10;n++)for(let w=0;w<=n;w++){await pg.evaluate(([n,w])=>{S.role='play';S.sessions={};for(let i=0;i<n;i++)S.sessions['t'+i]={id:'t'+i,role:'play',status:'closed',startedAt:1e12+i*864e5,endedAt:1e12+i*864e5+36e5,entries:[],buyIn:100,cashOut:i<w?150+i*40:i%3?20:100};render()},[n,w]);
+      const o=await look();if(o.nan||(n?o.got!==o.want:o.name))bad(`${n} nights, ${w} wins: `+JSON.stringify(o));if(n===10){names.add(o.name.split(' ·')[0]);if(w===10&&!/^Orion · 10 wins/.test(o.name))bad('ten wins should be Orion, got '+o.name)}}
+    if(names.size!==11)bad('each number of wins needs its own constellation');
     const pics=await pg.evaluate(()=>Promise.all(['moon','station','rocket','milky-way'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r('');i.onerror=()=>r(n);i.src=`img/${n}.webp`}))));if(pics.join(''))bad('pictures missing: '+pics.join(' '));
     await pg._ctx.close()});
 

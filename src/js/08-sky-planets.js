@@ -44,7 +44,7 @@ if(!S.skyMove)orbSet(false);
 /* orbit ring: one tilted ring round the moon with the space station on it, clear of the button text. It is drawn twice,
    the far half behind the moon and the near half in front. The station is positioned from the orbit clock every frame, so redraws never make it jump.
    Sizes are in moon widths; ST_PERIOD is seconds per lap and ST_START the angle it starts from. */
-const ORB_TILT=-18*Math.PI/180,RING={a:.9,b:.34},ST_PERIOD=74,ST_START=2.4,RM=matchMedia('(prefers-reduced-motion: reduce)');
+const ORB_TILT=-18*Math.PI/180,RING={a:.67,b:.3},ST_PERIOD=74,ST_START=2.4,RM=matchMedia('(prefers-reduced-motion: reduce)');
 function orbits(){
   const half=f=>`<svg class="rings ${f?'near':'far'}" viewBox="-125 -125 250 250"><g transform="rotate(-18)"><path d="M${-RING.a*100} 0A${RING.a*100} ${RING.b*100} 0 0 ${f?0:1} ${RING.a*100} 0" opacity="${f?.65:.3}"/></g></svg>`;
   return `<span class="orbits" aria-hidden="true">${half(false)}${half(true)}<i class="stn"></i></span>`}

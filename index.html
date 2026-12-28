@@ -558,20 +558,20 @@ body.homefit main{height:calc(100vh - var(--hh,90px) - var(--nh,72px));height:ca
 body.homefit main{display:flex;flex-direction:column}body.homefit main>*{flex:none}
 body.homefit main>.start{flex:1 1 0;min-height:0;gap:clamp(10px,2lvh,20px);padding-top:clamp(0px,1lvh,12px);padding-bottom:clamp(8px,2lvh,18px);box-sizing:border-box}
 body.homefit .st-go{min-height:0;padding:0}
-body.homefit .go{width:clamp(140px,22lvh,200px);height:clamp(140px,22lvh,200px)}
+body.homefit .go{width:min(30.3lvh,65vw,300px);height:min(30.3lvh,65vw,300px)}
 html.sa nav{bottom:auto;top:calc(var(--fullh) - var(--nh,72px))}
 html.sa #sky{bottom:auto;height:var(--fullh)}
 html.sa body{min-height:var(--fullh)}
 html.sa body.homefit{height:var(--fullh)}
 html.sa body.homefit main{height:calc(var(--fullh) - var(--hh,90px) - var(--nh,72px))}
-body.homefit .go-t{font-size:clamp(14px,2.05lvh,18px)}
+body.homefit .go-t{font-size:clamp(16px,min(2.9lvh,6.2vw),28px)}
 .pills{display:flex;gap:8px;flex-wrap:wrap}
 .pill{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:11px 18px;font-size:14px;font-weight:500;min-height:44px;cursor:pointer}
 .pill.on{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
 .pill.del,.pill.on.del{background:var(--negbg);border-color:var(--neg);color:var(--neg);font-weight:600}
 .pill.pill-add{border-style:dashed;background:transparent;color:var(--muted)}
 .st-go{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:28px 0}
-.go{position:relative;z-index:2;width:186px;height:186px;border-radius:50%;border:0;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:box-shadow .15s,transform .15s;-webkit-tap-highlight-color:transparent;background:url(img/moon.webp) center/100.5% no-repeat,radial-gradient(circle at 34% 30%,#8f98a4,#4b525d 60%,#15181d);box-shadow:0 0 54px 6px rgba(var(--acc-rgb),.24)}
+.go{position:relative;z-index:2;width:186px;height:186px;border-radius:50%;border:0;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:box-shadow .15s,transform .15s;-webkit-tap-highlight-color:transparent;background:url(img/moon.webp) center/100.5% no-repeat,radial-gradient(circle at 30% 24%,#4b525d,#15181d 55%);box-shadow:0 0 34px 5px rgba(225,240,255,.5),0 0 90px 16px rgba(170,205,255,.3)}
 .go::before{content:'';position:absolute;inset:-26px;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(circle,transparent 50%,rgba(var(--acc-rgb),.16) 55%,rgba(var(--acc-rgb),.05) 64%,transparent 72%);animation:bhPulse 6s ease-in-out infinite}
 .go:active{transform:scale(.97);box-shadow:0 0 0 2px rgba(var(--hi-rgb),.6),0 0 64px 14px rgba(var(--acc-rgb),.38)}
 @keyframes bhPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.06);opacity:1}}
@@ -596,20 +596,20 @@ body.homefit .go-t{font-size:clamp(14px,2.05lvh,18px)}
 @media (orientation:landscape) and (max-height:520px){body.homefit main{overflow-y:auto}body.homefit main>.start{flex:1 0 auto}.h-bars{right:auto;width:calc(50vw - 100px)}}
 
 /* the last 10 nights as a constellation */
-.cst p{margin:0;font-size:13px;color:var(--muted)}
+.cst p{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:13px;color:var(--muted)}
+.cst p b{font-weight:600;color:var(--accent);white-space:nowrap}
 .st-top+.cst{margin-top:calc(-1*clamp(4px,1.4lvh,14px))}
-.cst-sky{position:relative;height:clamp(44px,12lvh,112px);margin:clamp(12px,2.2lvh,22px) 14px 0}
-.cst-sky svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.cst-sky polyline{fill:none;stroke:var(--accent);stroke-width:1.1;opacity:.45;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.cst-sky i{--c:var(--accent);position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 22%,var(--c) 48%)}
-.cst-sky i.up{--c:var(--pos)}
-.cst-sky i.dn{--c:var(--neg)}
-.cst-sky i::after{content:'';position:absolute;inset:-9px;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 68%);opacity:.42;animation:cstTwk 4s ease-in-out infinite;animation-delay:inherit}
-.cst-sky i.last{width:10px;height:10px;margin:-5px 0 0 -5px}
-@keyframes cstTwk{50%{opacity:.75}}
-#sky.still~main .cst-sky i::after{animation-play-state:paused}
+.cst-sky{display:block;width:100%;height:clamp(80px,16lvh,150px);margin-top:clamp(4px,1.2lvh,12px);overflow:visible}
+.cst-sky path{fill:none;stroke:var(--accent);stroke-width:1;opacity:.42;vector-effect:non-scaling-stroke}
+.cst-sky .up{color:var(--pos)}.cst-sky .dn{color:var(--neg)}.cst-sky .ev{color:var(--accent)}
+.cst-sky stop{stop-color:currentColor}
+.cst-sky .bd{fill:currentColor}.cst-sky .ct{fill:#fff}
+.cst-sky .un{fill:var(--accent);opacity:.4}
+.cst-sky .gl{animation:cstTwk 4s ease-in-out infinite}
+@keyframes cstTwk{0%,100%{opacity:.65}50%{opacity:1}}
+#sky.still~main .cst-sky .gl{animation-play-state:paused}
 @media (orientation:landscape) and (max-height:520px){.cst{display:none}}
-@media (prefers-reduced-motion:reduce){.cst-sky i::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.cst-sky .gl{animation:none}}
 @media (max-width:680px){
   .prow{grid-template-columns:1fr 1fr;align-items:start}
   .pname{grid-column:1/-1}
@@ -678,8 +678,8 @@ input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spaci
 .rings{position:absolute;left:50%;top:50%;width:250%;height:250%;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
 .rings.far{z-index:0}.rings.near{z-index:3}
 .rings path{fill:none;stroke:var(--accent);stroke-width:1.1;vector-effect:non-scaling-stroke}
-/* the station's size follows the moon: a third of its width */
-.stn{position:absolute;left:33.5%;top:36.4%;width:33%;height:27.2%;background:url(img/station.webp) center/contain no-repeat;pointer-events:none}
+/* the station's size follows the moon: about a quarter of its width */
+.stn{position:absolute;left:37%;top:39.3%;width:26%;height:21.4%;background:url(img/station.webp) center/contain no-repeat;pointer-events:none}
 .launch{position:fixed;left:0;top:0;z-index:40;pointer-events:none}
 body.launching nav .seg,body.launching .hact{opacity:.35}
 nav .seg,.hact{transition:opacity .25s}
@@ -1095,7 +1095,7 @@ if(!S.skyMove)orbSet(false);
 /* orbit ring: one tilted ring round the moon with the space station on it, clear of the button text. It is drawn twice,
    the far half behind the moon and the near half in front. The station is positioned from the orbit clock every frame, so redraws never make it jump.
    Sizes are in moon widths; ST_PERIOD is seconds per lap and ST_START the angle it starts from. */
-const ORB_TILT=-18*Math.PI/180,RING={a:.9,b:.34},ST_PERIOD=74,ST_START=2.4,RM=matchMedia('(prefers-reduced-motion: reduce)');
+const ORB_TILT=-18*Math.PI/180,RING={a:.67,b:.3},ST_PERIOD=74,ST_START=2.4,RM=matchMedia('(prefers-reduced-motion: reduce)');
 function orbits(){
   const half=f=>`<svg class="rings ${f?'near':'far'}" viewBox="-125 -125 250 250"><g transform="rotate(-18)"><path d="M${-RING.a*100} 0A${RING.a*100} ${RING.b*100} 0 0 ${f?0:1} ${RING.a*100} 0" opacity="${f?.65:.3}"/></g></svg>`;
   return `<span class="orbits" aria-hidden="true">${half(false)}${half(true)}<i class="stn"></i></span>`}
@@ -1459,15 +1459,34 @@ function render(){
 }
 
 let homeBars=''; /* message bars for Home, set by render() */
-/* the last 10 finished nights on the side being shown (hosting or playing), as stars: higher is a better night, green up, red down */
+/* real constellations, ten stars each, in a 236 x 100 box: name, stars, lines between them. The place in the list is the number of winning nights
+   it stands for, 0 to 10. Positions come from the stars' real coordinates; the stars with the most room round them come first */
+const CONSTS=[
+  ['Draco',[[65.1,37.1],[150.5,51.1],[130.2,75.9],[95.4,57.4],[108.4,70.8],[160.3,21.0],[170.9,6.0],[73.1,78.0],[65.8,92.9],[78.3,94.0]],[[8,9],[9,7],[7,8],[7,0],[0,3],[3,4],[4,2],[2,1],[1,5],[5,6]]],
+  ['Canis Major',[[159.7,94.0],[75.9,89.4],[160.1,20.7],[109.5,86.0],[139.9,27.9],[96.2,70.8],[103.1,55.2],[128.1,12.5],[101.1,6.0],[112.2,14.5]],[[7,2],[7,9],[9,8],[7,6],[6,5],[5,1],[5,3],[3,0],[2,4],[4,3]]],
+  ['Aquila',[[128.8,56.6],[80.8,73.0],[100.8,65.3],[98.0,42.8],[102.8,32.6],[107.5,25.4],[149.3,11.4],[155.2,6.0],[149.2,90.3],[154.1,94.0]],[[4,5],[4,3],[5,6],[6,7],[4,0],[0,8],[8,9],[3,2],[2,1],[0,2]]],
+  ['Taurus',[[179.1,81.2],[69.6,6.0],[56.9,33.9],[142.5,94.0],[144.0,69.1],[106.7,30.3],[111.9,54.5],[118.4,44.6],[126.3,57.7],[123.5,50.7]],[[1,5],[5,7],[7,9],[9,8],[8,6],[6,2],[8,4],[4,0],[4,3]]],
+  ['Pegasus',[[62.4,6.0],[51.0,57.6],[161.7,94.0],[185.0,79.4],[113.0,61.3],[133.0,77.2],[160.6,24.4],[179.2,21.6],[115.1,15.4],[131.4,7.9]],[[0,8],[8,4],[4,1],[1,0],[4,5],[5,2],[2,3],[8,9],[8,6],[6,7]]],
+  ['Gemini',[[147.0,94.0],[137.1,45.2],[103.3,16.8],[92.5,93.4],[75.2,6.0],[60.4,26.8],[90.8,62.7],[111.5,71.0],[164.8,58.6],[175.6,57.9]],[[4,2],[2,1],[1,8],[8,9],[4,5],[5,6],[6,7],[7,0],[6,3]]],
+  ['Ursa Major',[[230.0,11.5],[6.0,86.1],[137.1,46.6],[141.6,73.8],[188.6,23.7],[186.0,48.2],[61.7,69.2],[38.3,66.8],[103.8,88.5],[90.0,69.8]],[[2,3],[3,8],[8,9],[9,2],[9,6],[6,7],[7,1],[2,4],[4,0],[0,5],[5,3]]],
+  ['Scorpius',[[81.7,94.0],[81.5,71.6],[110.8,88.4],[113.1,58.6],[112.2,72.3],[154.5,30.0],[150.9,6.0],[154.5,16.9],[129.3,30.0],[124.0,36.4]],[[6,7],[7,5],[7,8],[8,9],[9,3],[3,4],[4,2],[2,0],[0,1]]],
+  ['Cygnus',[[102.2,94.0],[62.5,6.0],[142.5,54.6],[111.9,66.1],[93.5,38.9],[75.0,26.4],[127.5,26.8],[118.1,43.9],[165.1,49.0],[173.5,50.6]],[[6,7],[7,3],[3,0],[7,4],[4,5],[5,1],[7,2],[2,8],[8,9]]],
+  ['Leo',[[14.6,72.1],[73.4,38.8],[70.9,70.7],[170.3,94.0],[171.0,64.1],[152.1,45.5],[156.6,23.4],[221.4,22.6],[189.8,6.0],[200.5,19.3]],[[3,4],[4,5],[5,6],[6,8],[8,9],[9,7],[5,1],[1,0],[0,2],[2,3],[2,1]]],
+  ['Orion',[[154.5,19.0],[126.7,87.3],[81.5,17.3],[89.7,94.0],[114.9,22.2],[103.8,6.0],[103.5,76.9],[107.3,51.8],[102.6,55.8],[97.6,59.1]],[[5,2],[5,4],[2,9],[4,7],[7,8],[8,9],[9,3],[7,1],[3,1],[8,6],[4,0]]]];
+/* the last 10 finished nights on the side being shown (hosting or playing). How many were wins picks the constellation; each night is a star in it,
+   green up, red down, and the bigger the night the bigger the star. With fewer than 10 nights the rest of the stars are still unlit */
 function nightStars(){
   const play=S.role==='play',L=allClosed().filter(s=>isPlay(s)===play&&!(play&&(s.cashOut===null||s.cashOut===undefined||s.cashOut===''))).slice(-10).map(houseNet),n=L.length;
-  if(n<2)return '';
-  const hi=Math.max(...L),lo=Math.min(...L),P=L.map((v,i)=>[(i/(n-1)*100).toFixed(2),(hi===lo?50:(hi-v)/(hi-lo)*100).toFixed(2)]);
-  const up=L.filter(v=>v>0).length,dn=L.filter(v=>v<0).length,t=`Last ${n} nights ${play?'playing':'hosting'}`;
-  return `<div class="cst"><p>${t}</p><div class="cst-sky" role="img" aria-label="${t}: ${up} up, ${dn} down">
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${P.map(p=>p.join(',')).join(' ')}"/></svg>
-    ${P.map((p,i)=>`<i class="${L[i]>0?'up':L[i]<0?'dn':''} ${i===n-1?'last':''}" style="left:${p[0]}%;top:${p[1]}%;animation-delay:-${(i*1.7%4).toFixed(1)}s"></i>`).join('')}</div></div>`}
+  if(!n)return '';
+  const up=L.filter(v=>v>0).length,dn=L.filter(v=>v<0).length,[name,P,E]=CONSTS[up],big=Math.max(...L.map(Math.abs))||1;
+  const V=L.slice().sort((a,b)=>Math.abs(b)-Math.abs(a)),wins=`${up} win${up===1?'':'s'}`,t=n===1?`Last night ${play?'playing':'hosting'}`:`Last ${n} nights ${play?'playing':'hosting'}`;
+  const room=P.map((p,i)=>Math.min(...P.filter((_,k)=>k!==i).map(q=>Math.hypot(p[0]-q[0],p[1]-q[1]))));
+  const star=([x,y],i)=>{if(i>=n)return `<circle class="un" cx="${x}" cy="${y}" r="1.3"/>`;
+    const v=V[i],k=v>0?'up':v<0?'dn':'ev',r=Math.min(1.9+3.7*Math.sqrt(Math.abs(v)/big),room[i]*.46);
+    return `<g class="st ${k}"><circle class="gl" cx="${x}" cy="${y}" r="${(r*2.5).toFixed(1)}" fill="url(#cg-${k})" style="animation-delay:-${(i*1.7%4).toFixed(1)}s"/><circle class="bd" cx="${x}" cy="${y}" r="${r.toFixed(1)}"/><circle class="ct" cx="${x}" cy="${y}" r="${(r*.4).toFixed(1)}"/></g>`};
+  const glow=k=>`<radialGradient id="cg-${k}" class="${k}"><stop offset=".25" stop-opacity=".75"/><stop offset="1" stop-opacity="0"/></radialGradient>`;
+  return `<div class="cst"><p><span>${t}</span><b>${name} · ${wins}</b></p><svg class="cst-sky" viewBox="0 0 236 100" role="img" aria-label="${t}: ${up} up, ${dn} down. ${name}">
+    <defs>${['up','dn','ev'].map(glow).join('')}</defs><path d="${E.map(([a,b])=>`M${P[a].join(' ')}L${P[b].join(' ')}`).join('')}"/>${P.map(star).join('')}</svg></div>`}
 function viewSession(){
   const s=openSession();
   if(s)return editor(s,'live');
@@ -2297,7 +2316,7 @@ window.addEventListener('hashchange',()=>{
   if(launching){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture during a launch: stay on Home */
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-29x';
+const BUILD='2026-12-29y';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
