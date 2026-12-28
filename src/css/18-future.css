@@ -51,6 +51,8 @@ input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spaci
 .rings path{fill:none;stroke:var(--accent);stroke-width:1.1;vector-effect:non-scaling-stroke}
 .sat{position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:#f1f7ff;box-shadow:0 0 10px 3px rgba(var(--acc-rgb),.5);pointer-events:none}
 .sat.b{background:#a3c9ff}
+/* the station's size follows the moon: a third of its width */
+.stn{position:absolute;left:33.5%;top:36.4%;width:33%;height:27.2%;background:url(img/station.webp) center/contain no-repeat;pointer-events:none}
 .launch{position:fixed;left:0;top:0;z-index:40;pointer-events:none}
 body.launching nav .seg,body.launching .hact{opacity:.35}
 nav .seg,.hact{transition:opacity .25s}

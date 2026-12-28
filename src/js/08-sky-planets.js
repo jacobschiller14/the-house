@@ -41,21 +41,21 @@ function orbT(){return (orbClock.at!==null?orbClock.at:performance.now())-orbClo
 function orbSet(move){const n=performance.now();if(!move&&orbClock.at===null)orbClock.at=n;else if(move&&orbClock.at!==null){orbClock.paused+=n-orbClock.at;orbClock.at=null}}
 if(!S.skyMove)orbSet(false);
 
-/* orbit rings: three tilted rings round the moon with satellites on them. Each ring is drawn twice, the far half behind the moon and
+/* orbit rings: three tilted rings round the moon with satellites and a space station on them. Each ring is drawn twice, the far half behind the moon and
    the near half in front. Satellites are positioned from the orbit clock every frame, so redraws never make them jump.
    Sizes are in moon widths. */
-const ORB_TILT=-18*Math.PI/180,RINGS=[{a:.7,b:.19,p:34},{a:.87,b:.26,p:-52},{a:1.05,b:.34,p:74}],RM=matchMedia('(prefers-reduced-motion: reduce)');
-/* ring, starting angle, size in px, colour */
-const SATS=[[0,2.6,8,'b'],[0,5.9,5.5,'w'],[1,.5,7,'w'],[1,3.7,5,'b'],[2,2.2,8,'w'],[2,5.1,5.5,'w'],[2,.9,6.5,'b']];
+const ORB_TILT=-18*Math.PI/180,RINGS=[{a:.67,b:.19,p:34},{a:.79,b:.26,p:-52},{a:.9,b:.34,p:74}],RM=matchMedia('(prefers-reduced-motion: reduce)');
+/* ring, starting angle, size in px, look: blue, white or the station (which sizes itself in the CSS). The station keeps to the outer ring, clear of the button text */
+const SATS=[[0,2.6,8,'b'],[0,5.9,5.5,'w'],[1,.5,7,'w'],[1,3.7,5,'b'],[2,3.9,7,'w'],[2,5.2,5.5,'w'],[2,.8,6.5,'b'],[2,2.4,0,'stn']];
 function orbits(){
   const half=f=>`<svg class="rings ${f?'near':'far'}" viewBox="-125 -125 250 250"><g transform="rotate(-18)">${RINGS.map(({a,b},i)=>`<path d="M${-a*100} 0A${a*100} ${b*100} 0 0 ${f?0:1} ${a*100} 0" opacity="${f?[.75,.6,.45][i]:.26}"/>`).join('')}</g></svg>`;
-  return `<span class="orbits" aria-hidden="true">${half(false)}${half(true)}${SATS.map(([,,d,c])=>`<i class="sat ${c}" style="--d:${d}px"></i>`).join('')}</span>`}
+  return `<span class="orbits" aria-hidden="true">${half(false)}${half(true)}${SATS.map(([,,d,c])=>c==='stn'?'<i class="stn"></i>':`<i class="sat ${c}" style="--d:${d}px"></i>`).join('')}</span>`}
 function orbitFrame(){
   const box=document.querySelector('.orbits'),moon=box&&box.parentElement.querySelector('.go');
-  if(moon){const w=moon.offsetWidth,t=RM.matches?0:orbT()/1000,cs=Math.cos(ORB_TILT),sn=Math.sin(ORB_TILT),els=box.querySelectorAll('.sat');
-    SATS.forEach(([k,a0],i)=>{const R=RINGS[k],a=a0+t/R.p*Math.PI*2,ex=Math.cos(a)*w*R.a,ey=Math.sin(a)*w*R.b,near=ey>0,e=els[i];
+  if(moon){const w=moon.offsetWidth,t=RM.matches?0:orbT()/1000,cs=Math.cos(ORB_TILT),sn=Math.sin(ORB_TILT),els=box.querySelectorAll('.sat,.stn');
+    SATS.forEach(([k,a0,,c],i)=>{const R=RINGS[k],a=a0+t/R.p*Math.PI*2,ex=Math.cos(a)*w*R.a,ey=Math.sin(a)*w*R.b,near=ey>0,e=els[i];
       e.style.transform=`translate(${(ex*cs-ey*sn).toFixed(1)}px,${(ex*sn+ey*cs).toFixed(1)}px) scale(${near?1:.8})`;
-      e.style.zIndex=near?4:0;e.style.opacity=near?1:.7})}
+      e.style.zIndex=near?4:0;e.style.opacity=near||c==='stn'?1:.7})}
   requestAnimationFrame(orbitFrame)}
 requestAnimationFrame(orbitFrame);
 /* Start sequence: the rocket appears on top of the moon, the engine lights, smoke rolls down both sides, it lifts off,
@@ -66,7 +66,7 @@ let launching=false;
 function launchLock(on){launching=on;document.body.classList.toggle('launching',on);for(const s of ['header','#nav','#app']){const e=document.querySelector(s);if(e)e.inert=on}}
 const LAUNCH={ignite:180,smoke:330,lift:1300,fly:1150,open:2450,end:3900};
 /* the rocket picture, loaded up front so it is ready the first time Start is tapped */
-const RK_IMG=new Image();RK_IMG.src='data:image/svg+xml,'+encodeURIComponent(IC_ROCKET);
+const RK_IMG=new Image();RK_IMG.src='img/rocket.webp';
 /* soft sprites the flame and smoke are painted with; made once, on the first launch */
 let RK_SPR=null;
 function launchSprites(){
@@ -90,7 +90,7 @@ function launchRocket(done){
   const cv=document.createElement('canvas');cv.className='launch';cv.setAttribute('aria-hidden','true');cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';document.body.appendChild(cv);
   setTimeout(()=>cv.remove(),LAUNCH.end);
   const g=cv.getContext('2d'),SP=launchSprites(),RW=34*k,RH=68*k,rk=document.createElement('canvas');rk.width=RW*dpr*1.5;rk.height=RH*dpr*1.5;
-  try{rk.getContext('2d').drawImage(RK_IMG,0,0,rk.width,rk.height)}catch(e){}
+  try{const rg=rk.getContext('2d');rg.imageSmoothingQuality='high';rg.drawImage(RK_IMG,0,0,rk.width,rk.height)}catch(e){}
   const base=y0-6*k,rise=y0+150*k,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
   const climb=t=>t<LAUNCH.lift?0:rise*Math.pow(clamp((t-LAUNCH.lift)/LAUNCH.fly),2.5);
   const ground=d=>{const q=Math.min(Math.abs(d),R*.96);return R-Math.sqrt(R*R-q*q)}; /* how far the moon's surface has dropped away, d to the side of the pad */
@@ -125,7 +125,7 @@ function launchRocket(done){
       lay(SP.red,8.5,1.08,.5,16);lay(SP.org,7,.95,.75,16);
       if(hit>0)for(let i=0;i<16;i++){const s=i%2?1:-1,q=Math.pow(Math.random(),1.4),d=s*q*46*k*hit;spr(q>.5?SP.red:SP.org,x0+d,y0+ground(d)-rnd(1,7)*k*(1-q*.5),rnd(9,15)*k*(1-q*.45),rnd(5,9)*k,.62*fire*hit*(1-q*.6))}
       g.globalCompositeOperation='lighter';lay(SP.yel,4.6,.74,.6,12);lay(SP.wht,3.1,.5,.85,9);g.globalCompositeOperation='source-over'}
-    const born=clamp(t/200);g.globalAlpha=born;g.drawImage(rk,x0-RW/2+jx,noz-46.5/68*RH+(1-born)*10*k,RW,RH);
+    const born=clamp(t/200);g.globalAlpha=born;g.drawImage(rk,x0-RW/2+jx,noz-.95*RH+(1-born)*10*k,RW,RH);
     if(!away)front();
     /* the fire burning through the smoke at the pad */
     if(fire>0&&off<70*k){const n=fire*(1-off/(70*k));g.globalCompositeOperation='lighter';spr(SP.red,x0,y0-3*k,(50+22*fire)*k,27*k,.6*n);spr(SP.org,x0+rnd(-2,2)*k,y0-4*k,34*k,19*k,.7*n);spr(SP.yel,x0+rnd(-1,1)*k,y0-4*k,15*k,12*k,.75*n);g.globalCompositeOperation='source-over'}

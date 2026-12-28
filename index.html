@@ -680,6 +680,8 @@ input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spaci
 .rings path{fill:none;stroke:var(--accent);stroke-width:1.1;vector-effect:non-scaling-stroke}
 .sat{position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:#f1f7ff;box-shadow:0 0 10px 3px rgba(var(--acc-rgb),.5);pointer-events:none}
 .sat.b{background:#a3c9ff}
+/* the station's size follows the moon: a third of its width */
+.stn{position:absolute;left:33.5%;top:36.4%;width:33%;height:27.2%;background:url(img/station.webp) center/contain no-repeat;pointer-events:none}
 .launch{position:fixed;left:0;top:0;z-index:40;pointer-events:none}
 body.launching nav .seg,body.launching .hact{opacity:.35}
 nav .seg,.hact{transition:opacity .25s}
@@ -1044,8 +1046,6 @@ const NAVIC={session:NI('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 
   stats:NI('<rect x="4" y="11" width="4" height="9" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="16" y="14" width="4" height="6" rx="1"/>'),
   history:NI('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')};
 
-/* the rocket that lifts off when Start is tapped */
-const IC_ROCKET='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 68" width="204" height="408"><path d="M9 28 L2.5 40 L2.5 47 L10 42 Z M25 28 L31.5 40 L31.5 47 L24 42 Z" fill="#7fa3d6"/><path d="M17 2 C25 10 26.5 24 24.5 43 L9.5 43 C7.500 24 9 10 17 2 Z" fill="#eef3f9"/><path d="M17 2 C25 10 26.5 24 24.5 43 L19 43 C22 24 21.500 10 17 2 Z" fill="#b9c5d4"/><path d="M17 2 C20.200 5.200 22.300 9.300 23.500 14 L10.500 14 C11.700 9.300 13.800 5.200 17 2 Z" fill="#8fb4e8"/><circle cx="17" cy="21" r="3.800" fill="#26374f" stroke="#8fb4e8" stroke-width="1.500"/><rect x="11.500" y="43" width="11" height="3.500" rx="1.200" fill="#7b8592"/></svg>';
 /* what the pages show before there is anything to show: an astronaut drifting on a loose tether */
 const IC_ASTRO='<svg viewBox="0 0 150 150" width="150" height="150" aria-hidden="true"><path d="M96 92 C118 104 108 124 128 128 S146 146 150 140" fill="none" stroke="#8fb4e8" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><g class="astro"><rect x="50" y="58" width="50" height="42" rx="11" fill="#7d8795"/><path d="M57 70 C44 72 35 64 30 53" fill="none" stroke="#dfe6ee" stroke-width="12" stroke-linecap="round"/><path d="M93 70 C106 74 113 84 113 95" fill="none" stroke="#c3ccd7" stroke-width="12" stroke-linecap="round"/><circle cx="29" cy="50" r="6.500" fill="#8fb4e8"/><circle cx="113" cy="98" r="6.500" fill="#6f95cc"/><path d="M67 100 C66 112 58 116 56 126" fill="none" stroke="#dfe6ee" stroke-width="13" stroke-linecap="round"/><path d="M84 100 C86 110 94 113 98 121" fill="none" stroke="#c3ccd7" stroke-width="13" stroke-linecap="round"/><path d="M50 129 l13 2" stroke="#8fb4e8" stroke-width="7" stroke-linecap="round"/><path d="M94 125 l11 -4" stroke="#6f95cc" stroke-width="7" stroke-linecap="round"/><rect x="55" y="61" width="40" height="44" rx="14" fill="#eaeff5"/><path d="M83 61 h-2 a14 14 0 0 1 14 14 v16 a14 14 0 0 1 -14 14 h-6 C88 100 90 76 83 61Z" fill="#c3ccd7"/><rect x="64" y="80" width="22" height="13" rx="3" fill="#26374f"/><circle cx="69.500" cy="86.500" r="2" fill="#4ade80"/><circle cx="75.500" cy="86.500" r="2" fill="#cfe6ff"/><circle cx="81.500" cy="86.500" r="2" fill="#f05252"/><circle cx="75" cy="43" r="23" fill="#eaeff5"/><path d="M75 20 a23 23 0 0 1 0 46 C90 58 90 28 75 20Z" fill="#c3ccd7"/><rect x="58" y="31" width="34" height="25" rx="12" fill="#131c2b" stroke="#8fb4e8" stroke-width="2"/><path d="M64 43 C64 38 67 35.500 72 35.500" fill="none" stroke="#cfe6ff" stroke-width="2.600" stroke-linecap="round"/><circle cx="84" cy="48" r="1.500" fill="#cfe6ff" opacity=".7"/></g></svg>';
 function noMissions(page){
@@ -1094,21 +1094,21 @@ function orbT(){return (orbClock.at!==null?orbClock.at:performance.now())-orbClo
 function orbSet(move){const n=performance.now();if(!move&&orbClock.at===null)orbClock.at=n;else if(move&&orbClock.at!==null){orbClock.paused+=n-orbClock.at;orbClock.at=null}}
 if(!S.skyMove)orbSet(false);
 
-/* orbit rings: three tilted rings round the moon with satellites on them. Each ring is drawn twice, the far half behind the moon and
+/* orbit rings: three tilted rings round the moon with satellites and a space station on them. Each ring is drawn twice, the far half behind the moon and
    the near half in front. Satellites are positioned from the orbit clock every frame, so redraws never make them jump.
    Sizes are in moon widths. */
-const ORB_TILT=-18*Math.PI/180,RINGS=[{a:.7,b:.19,p:34},{a:.87,b:.26,p:-52},{a:1.05,b:.34,p:74}],RM=matchMedia('(prefers-reduced-motion: reduce)');
-/* ring, starting angle, size in px, colour */
-const SATS=[[0,2.6,8,'b'],[0,5.9,5.5,'w'],[1,.5,7,'w'],[1,3.7,5,'b'],[2,2.2,8,'w'],[2,5.1,5.5,'w'],[2,.9,6.5,'b']];
+const ORB_TILT=-18*Math.PI/180,RINGS=[{a:.67,b:.19,p:34},{a:.79,b:.26,p:-52},{a:.9,b:.34,p:74}],RM=matchMedia('(prefers-reduced-motion: reduce)');
+/* ring, starting angle, size in px, look: blue, white or the station (which sizes itself in the CSS). The station keeps to the outer ring, clear of the button text */
+const SATS=[[0,2.6,8,'b'],[0,5.9,5.5,'w'],[1,.5,7,'w'],[1,3.7,5,'b'],[2,3.9,7,'w'],[2,5.2,5.5,'w'],[2,.8,6.5,'b'],[2,2.4,0,'stn']];
 function orbits(){
   const half=f=>`<svg class="rings ${f?'near':'far'}" viewBox="-125 -125 250 250"><g transform="rotate(-18)">${RINGS.map(({a,b},i)=>`<path d="M${-a*100} 0A${a*100} ${b*100} 0 0 ${f?0:1} ${a*100} 0" opacity="${f?[.75,.6,.45][i]:.26}"/>`).join('')}</g></svg>`;
-  return `<span class="orbits" aria-hidden="true">${half(false)}${half(true)}${SATS.map(([,,d,c])=>`<i class="sat ${c}" style="--d:${d}px"></i>`).join('')}</span>`}
+  return `<span class="orbits" aria-hidden="true">${half(false)}${half(true)}${SATS.map(([,,d,c])=>c==='stn'?'<i class="stn"></i>':`<i class="sat ${c}" style="--d:${d}px"></i>`).join('')}</span>`}
 function orbitFrame(){
   const box=document.querySelector('.orbits'),moon=box&&box.parentElement.querySelector('.go');
-  if(moon){const w=moon.offsetWidth,t=RM.matches?0:orbT()/1000,cs=Math.cos(ORB_TILT),sn=Math.sin(ORB_TILT),els=box.querySelectorAll('.sat');
-    SATS.forEach(([k,a0],i)=>{const R=RINGS[k],a=a0+t/R.p*Math.PI*2,ex=Math.cos(a)*w*R.a,ey=Math.sin(a)*w*R.b,near=ey>0,e=els[i];
+  if(moon){const w=moon.offsetWidth,t=RM.matches?0:orbT()/1000,cs=Math.cos(ORB_TILT),sn=Math.sin(ORB_TILT),els=box.querySelectorAll('.sat,.stn');
+    SATS.forEach(([k,a0,,c],i)=>{const R=RINGS[k],a=a0+t/R.p*Math.PI*2,ex=Math.cos(a)*w*R.a,ey=Math.sin(a)*w*R.b,near=ey>0,e=els[i];
       e.style.transform=`translate(${(ex*cs-ey*sn).toFixed(1)}px,${(ex*sn+ey*cs).toFixed(1)}px) scale(${near?1:.8})`;
-      e.style.zIndex=near?4:0;e.style.opacity=near?1:.7})}
+      e.style.zIndex=near?4:0;e.style.opacity=near||c==='stn'?1:.7})}
   requestAnimationFrame(orbitFrame)}
 requestAnimationFrame(orbitFrame);
 /* Start sequence: the rocket appears on top of the moon, the engine lights, smoke rolls down both sides, it lifts off,
@@ -1119,7 +1119,7 @@ let launching=false;
 function launchLock(on){launching=on;document.body.classList.toggle('launching',on);for(const s of ['header','#nav','#app']){const e=document.querySelector(s);if(e)e.inert=on}}
 const LAUNCH={ignite:180,smoke:330,lift:1300,fly:1150,open:2450,end:3900};
 /* the rocket picture, loaded up front so it is ready the first time Start is tapped */
-const RK_IMG=new Image();RK_IMG.src='data:image/svg+xml,'+encodeURIComponent(IC_ROCKET);
+const RK_IMG=new Image();RK_IMG.src='img/rocket.webp';
 /* soft sprites the flame and smoke are painted with; made once, on the first launch */
 let RK_SPR=null;
 function launchSprites(){
@@ -1143,7 +1143,7 @@ function launchRocket(done){
   const cv=document.createElement('canvas');cv.className='launch';cv.setAttribute('aria-hidden','true');cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';document.body.appendChild(cv);
   setTimeout(()=>cv.remove(),LAUNCH.end);
   const g=cv.getContext('2d'),SP=launchSprites(),RW=34*k,RH=68*k,rk=document.createElement('canvas');rk.width=RW*dpr*1.5;rk.height=RH*dpr*1.5;
-  try{rk.getContext('2d').drawImage(RK_IMG,0,0,rk.width,rk.height)}catch(e){}
+  try{const rg=rk.getContext('2d');rg.imageSmoothingQuality='high';rg.drawImage(RK_IMG,0,0,rk.width,rk.height)}catch(e){}
   const base=y0-6*k,rise=y0+150*k,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
   const climb=t=>t<LAUNCH.lift?0:rise*Math.pow(clamp((t-LAUNCH.lift)/LAUNCH.fly),2.5);
   const ground=d=>{const q=Math.min(Math.abs(d),R*.96);return R-Math.sqrt(R*R-q*q)}; /* how far the moon's surface has dropped away, d to the side of the pad */
@@ -1178,7 +1178,7 @@ function launchRocket(done){
       lay(SP.red,8.5,1.08,.5,16);lay(SP.org,7,.95,.75,16);
       if(hit>0)for(let i=0;i<16;i++){const s=i%2?1:-1,q=Math.pow(Math.random(),1.4),d=s*q*46*k*hit;spr(q>.5?SP.red:SP.org,x0+d,y0+ground(d)-rnd(1,7)*k*(1-q*.5),rnd(9,15)*k*(1-q*.45),rnd(5,9)*k,.62*fire*hit*(1-q*.6))}
       g.globalCompositeOperation='lighter';lay(SP.yel,4.6,.74,.6,12);lay(SP.wht,3.1,.5,.85,9);g.globalCompositeOperation='source-over'}
-    const born=clamp(t/200);g.globalAlpha=born;g.drawImage(rk,x0-RW/2+jx,noz-46.5/68*RH+(1-born)*10*k,RW,RH);
+    const born=clamp(t/200);g.globalAlpha=born;g.drawImage(rk,x0-RW/2+jx,noz-.95*RH+(1-born)*10*k,RW,RH);
     if(!away)front();
     /* the fire burning through the smoke at the pad */
     if(fire>0&&off<70*k){const n=fire*(1-off/(70*k));g.globalCompositeOperation='lighter';spr(SP.red,x0,y0-3*k,(50+22*fire)*k,27*k,.6*n);spr(SP.org,x0+rnd(-2,2)*k,y0-4*k,34*k,19*k,.7*n);spr(SP.yel,x0+rnd(-1,1)*k,y0-4*k,15*k,12*k,.75*n);g.globalCompositeOperation='source-over'}
@@ -2302,7 +2302,7 @@ window.addEventListener('hashchange',()=>{
   if(launching){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture during a launch: stay on Home */
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-29u';
+const BUILD='2026-12-29v';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
