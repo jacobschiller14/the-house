@@ -42,8 +42,8 @@ body.homefit .go-t{font-size:clamp(16px,min(2.9lvh,6.2vw),28px)}
 @media (orientation:landscape) and (max-height:520px){body.homefit main{overflow-y:auto}body.homefit main>.start{flex:1 0 auto}.h-bars{right:auto;width:calc(50vw - 100px)}}
 
 /* the last 10 nights as a constellation */
-.cst p{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:13px;color:var(--muted)}
-.cst p b{font-weight:600;color:var(--accent);white-space:nowrap}
+.st-line{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.st-con{font-size:14px;font-weight:600;color:var(--accent);white-space:nowrap}
 .st-top+.cst{margin-top:calc(-1*clamp(4px,1.4lvh,14px))}
 .cst-sky{display:block;width:100%;height:clamp(80px,16lvh,150px);margin-top:clamp(4px,1.2lvh,12px);overflow:visible}
 .cst-sky path{fill:none;stroke:var(--accent);stroke-width:1;opacity:.42;vector-effect:non-scaling-stroke}
@@ -54,5 +54,5 @@ body.homefit .go-t{font-size:clamp(16px,min(2.9lvh,6.2vw),28px)}
 .cst-sky .gl{animation:cstTwk 4s ease-in-out infinite}
 @keyframes cstTwk{0%,100%{opacity:.65}50%{opacity:1}}
 #sky.still~main .cst-sky .gl{animation-play-state:paused}
-@media (orientation:landscape) and (max-height:520px){.cst{display:none}}
+@media (orientation:landscape) and (max-height:520px){.cst,.st-con{display:none}}
 @media (prefers-reduced-motion:reduce){.cst-sky .gl{animation:none}}

@@ -17,25 +17,25 @@ const CONSTS=[
    green up, red down, and the bigger the night the bigger the star. With fewer than 10 nights the rest of the stars are still unlit */
 function nightStars(){
   const play=S.role==='play',L=allClosed().filter(s=>isPlay(s)===play&&!(play&&(s.cashOut===null||s.cashOut===undefined||s.cashOut===''))).slice(-10).map(houseNet),n=L.length;
-  if(!n)return '';
+  if(!n)return {name:'',sky:''};
   const up=L.filter(v=>v>0).length,dn=L.filter(v=>v<0).length,[name,P,E]=CONSTS[up],big=Math.max(...L.map(Math.abs))||1;
-  const V=L.slice().sort((a,b)=>Math.abs(b)-Math.abs(a)),wins=`${up} win${up===1?'':'s'}`,t=n===1?`Last night ${play?'playing':'hosting'}`:`Last ${n} nights ${play?'playing':'hosting'}`;
+  const V=L.slice().sort((a,b)=>Math.abs(b)-Math.abs(a)),t=n===1?`Last night ${play?'playing':'hosting'}`:`Last ${n} nights ${play?'playing':'hosting'}`;
   const room=P.map((p,i)=>Math.min(...P.filter((_,k)=>k!==i).map(q=>Math.hypot(p[0]-q[0],p[1]-q[1]))));
   const star=([x,y],i)=>{if(i>=n)return `<circle class="un" cx="${x}" cy="${y}" r="1.3"/>`;
     const v=V[i],k=v>0?'up':v<0?'dn':'ev',r=Math.min(1.9+3.7*Math.sqrt(Math.abs(v)/big),room[i]*.46);
     return `<g class="st ${k}"><circle class="gl" cx="${x}" cy="${y}" r="${(r*2.5).toFixed(1)}" fill="url(#cg-${k})" style="animation-delay:-${(i*1.7%4).toFixed(1)}s"/><circle class="bd" cx="${x}" cy="${y}" r="${r.toFixed(1)}"/><circle class="ct" cx="${x}" cy="${y}" r="${(r*.4).toFixed(1)}"/></g>`};
   const glow=k=>`<radialGradient id="cg-${k}" class="${k}"><stop offset=".25" stop-opacity=".75"/><stop offset="1" stop-opacity="0"/></radialGradient>`;
-  return `<div class="cst"><p><span>${t}</span><b>${name} · ${wins}</b></p><svg class="cst-sky" viewBox="0 0 236 100" role="img" aria-label="${t}: ${up} up, ${dn} down. ${name}">
-    <defs>${['up','dn','ev'].map(glow).join('')}</defs><path d="${E.map(([a,b])=>`M${P[a].join(' ')}L${P[b].join(' ')}`).join('')}"/>${P.map(star).join('')}</svg></div>`}
+  return {name,sky:`<div class="cst"><svg class="cst-sky" viewBox="0 0 236 100" role="img" aria-label="${t}: ${up} up, ${dn} down. ${name}">
+    <defs>${['up','dn','ev'].map(glow).join('')}</defs><path d="${E.map(([a,b])=>`M${P[a].join(' ')}L${P[b].join(' ')}`).join('')}"/>${P.map(star).join('')}</svg></div>`}}
 function viewSession(){
   const s=openSession();
   if(s)return editor(s,'live');
-  const today=new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+  const night=S.past?{name:'',sky:''}:nightStars(),today=new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
   const play='<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg>';
   return `<div class="start">
     ${S.past?`<div><button class="btn ghost sm" data-act="toggle-past">← Back</button></div>`:''}
-    <div class="st-top"><div class="eyebrow st-date">${today}</div>${homeBars?`<div class="h-bars" role="status">${homeBars}</div>`:''}</div>
-    ${S.past?'':nightStars()}
+    <div class="st-top"><div class="st-line"><div class="eyebrow st-date">${today}</div>${night.name?`<b class="st-con">${night.name}</b>`:''}</div>${homeBars?`<div class="h-bars" role="status">${homeBars}</div>`:''}</div>
+    ${night.sky}
     ${S.past?`<section class="card" style="margin:0"><div class="grid">
       <label>Start time<input id="f-start" type="datetime-local" value="${S.draft?.start||toLocalInput(Date.now()-4*36e5)}"></label>
       <label>End time<input id="f-end" type="datetime-local" value="${S.draft?.end||toLocalInput(Date.now()-36e5)}"></label></div>
