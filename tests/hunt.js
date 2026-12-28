@@ -258,6 +258,24 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     const o=await pg.evaluate(()=>{const g=document.querySelector('.go').getBoundingClientRect(),l=document.querySelector('[data-act=toggle-past]').getBoundingClientRect(),p=Math.max(...[...document.querySelectorAll('.st-date')].map(e=>e.getBoundingClientRect().bottom)),n=document.querySelector('nav').getBoundingClientRect().top;return g.top>=p-1&&g.bottom<=l.top+1&&l.bottom<=n+1});if(!o)bad(`${w}x${h}: Home pieces overlap`);
     await pg._ctx.close()}});
 
+  /* no internet: the app still opens, with its graph, fonts and pictures; a session can be played; the next version arrives when it's back */
+  await scen('offline',async()=>{const http=require('http'),ROOT=path.join(T,'..'),TY={html:'text/html',js:'text/javascript',webp:'image/webp',png:'image/png',woff2:'font/woff2',webmanifest:'application/json',css:'text/css'};let swap=null,port=0,srv;
+    const start=()=>new Promise(r=>{srv=http.createServer((q,s)=>{let f=q.url.split('?')[0];if(f.endsWith('/'))f+='index.html';fs.readFile(path.join(ROOT,f),(e,b)=>{if(e){s.writeHead(404);s.end();return}if(swap&&f==='/index.html')b=b.toString().replace(/const BUILD='[^']+'/,`const BUILD='${swap}'`);s.writeHead(200,{'content-type':TY[f.split('.').pop()]||'text/plain'});s.end(b)})});srv.listen(port,()=>{port=srv.address().port;r()})});
+    const stop=()=>new Promise(r=>{srv.close(r);srv.closeAllConnections()});await start();const U=`http://localhost:${port}/`;
+    const ctx=await b.newContext({viewport:{width:390,height:844}});await ctx.addInitScript(d=>{window.LONESTAR_SW=true;if(!localStorage.getItem('__seeded')){localStorage.clear();localStorage.setItem('thehouse.v1',JSON.stringify(d));localStorage.setItem('__seeded','1')}},seed('normal'));await ctx.addInitScript(SIGNED_IN);
+    const pg=await ctx.newPage();pg._ctx=ctx;pg.on('pageerror',e=>bad('JS error: '+e.message));const gone=()=>pg.waitForFunction(()=>!document.getElementById('splash'));
+    await pg.goto(U);await pg.evaluate(()=>navigator.serviceWorker.ready);await pg.waitForFunction(async()=>{for(const k of await caches.keys())if((await (await caches.open(k)).keys()).length>=14)return true;return false},null,{timeout:15000}).catch(()=>bad('nothing was saved for offline use'));await gone();
+    await pg.goto(U+'admin/');await pg.waitForTimeout(500);if(await pg.evaluate(async()=>{for(const k of await caches.keys())for(const r of await (await caches.open(k)).keys())if(/admin/.test(r.url))return true;return false}))bad('the admin app was saved on the phone');
+    await pg.goto(U);await gone();await stop();
+    await pg.goto(U).catch(()=>bad('does not open with no internet'));await gone();
+    if(!await has(pg,'.go'))bad('no Home with no internet');
+    const f=await pg.evaluate(async()=>{await document.fonts.ready;const pics=await Promise.all(['moon','station','rocket','milky-way'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r('');i.onerror=()=>r(n);i.src=`img/${n}.webp`})));return {chart:!!window.Chart,fonts:document.fonts.check('700 20px Orbitron','LUNA')&&document.fonts.check('400 20px "Space Grotesk"','abc')&&[...document.fonts].filter(x=>x.status==='loaded').length>=2,pics:pics.join('')}});if(!f.chart||!f.fonts||f.pics)bad('missing with no internet: '+JSON.stringify(f));
+    await go(pg,'#graphs');if(!await pg.evaluate(()=>charts.length))bad('no graph with no internet');
+    const n=await pg.evaluate(()=>Object.keys(S.sessions).length);await go(pg,'#session');await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');await setup(pg);await pg.waitForTimeout(500);await pg.goto(U);await gone();if(await pg.evaluate(()=>Object.keys(S.sessions).length)!==n+1||!await pg.evaluate(()=>!!openSession()))bad('a session started with no internet was lost');
+    swap='test-next';await start();await pg.goto(U);await pg.waitForTimeout(600);if(await pg.evaluate(()=>BUILD)!=='test-next')bad('the new version did not arrive when the internet came back');
+    swap='test-later';await pg.evaluate(()=>checkUpdate());await pg.waitForTimeout(1500);if(await pg.evaluate(()=>BUILD)!=='test-later')bad('the app no longer updates itself');
+    await stop();await ctx.close()});
+
   await scen('new-pages',async()=>{
     for(const [w,h] of [[320,568],[375,667],[390,844],[844,390]]){const pg=await open(seed('weird'),{w,h});
       /* results and share for every odd session, at every size */

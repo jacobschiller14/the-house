@@ -8,6 +8,11 @@ for(const m of html.matchAll(/<(?:link|script|img)\b[^>]*?\b(?:href|src)="([^"]+
   if(!fs.existsSync(path.join(R,f)))E(`index.html points to ${f}, which is missing`)}
 for(const m of html.matchAll(/url\((['"]?)([^'")]+)\1\)/g)){const u=m[2];if(/^(https?:|data:|#)/.test(u)||u.includes("${"))continue;
   if(!fs.existsSync(path.join(R,u.split(/[?#]/)[0])))E(`index.html CSS uses ${u}, which is missing`)}
+/* every file sw.js saves for offline use has to exist, or it saves nothing at all; and every file the page uses should be on its list */
+{const sw=fs.readFileSync(path.join(R,'sw.js'),'utf8'),L=[...sw.match(/CORE=\[([\s\S]*?)\]/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
+ for(const f of L)if(f!=='./'&&!fs.existsSync(path.join(R,f)))E(`sw.js saves ${f}, which is missing`);
+ const used=new Set([...html.matchAll(/url\((?!data:|https?:|#)([\w./-]+)\)/g)].map(m=>m[1]));for(const m of html.matchAll(/(?:src|href)="([\w./-]+\.(?:js|woff2|png))"/g))used.add(m[1]);
+ for(const f of used)if(!L.includes(f))E(`${f} is not in sw.js, so it won't show offline`)}
 let man;try{man=JSON.parse(fs.readFileSync(path.join(R,'manifest.webmanifest'),'utf8'))}catch(e){E('manifest.webmanifest is not valid JSON: '+e.message)}
 if(man)for(const ic of man.icons||[]){const p=path.join(R,ic.src);
   if(!fs.existsSync(p)){E(`manifest icon ${ic.src} is missing`);continue}
