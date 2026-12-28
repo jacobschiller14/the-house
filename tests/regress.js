@@ -1,7 +1,7 @@
 const path=require('path'),T=__dirname,OUTROOT=path.join(T,'out'),NM=path.join(T,'node_modules');
 const CHROME=process.env.CHROME||'/usr/bin/google-chrome';
 const fontRoute=require('./lib/fontroute.js');
-/* Lunality full regression check: run before every push.
+/* Lunaliti full regression check: run before every push.
    node regress.js [file]  -> exits 1 on any problem; screenshots in regress/ */
 const {chromium}=require('playwright');
 const FILE=process.argv[2]||'http://localhost:8766/play.html';

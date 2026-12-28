@@ -54,7 +54,7 @@ function renderShare(){
 async function drawShare(s,h){
   const tk=h.tk={};h.blob=null;const cv=$('#sh-cv');if(!cv)return;
   const pic=n=>loadImg(n).catch(()=>null);
-  try{await Promise.race([Promise.all([document.fonts.load('700 200px "Space Grotesk"','+$0123456789'),document.fonts.load('600 50px "Space Grotesk"'),document.fonts.load('700 60px Orbitron','LUNALITY')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  try{await Promise.race([Promise.all([document.fonts.load('700 200px "Space Grotesk"','+$0123456789'),document.fonts.load('600 50px "Space Grotesk"'),document.fonts.load('700 60px Orbitron','LUNALITI')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
   const [moon,sky,st]=await Promise.all([pic('moon'),pic('milky-way'),pic('station')]);
   if(h.tk!==tk||S.share!==h||!cv.isConnected)return;
   const g=cv.getContext('2d'),W=1080,H=1800,F="'Space Grotesk',system-ui,sans-serif",n=houseNet(s),play=isPlay(s);
@@ -65,7 +65,7 @@ async function drawShare(s,h){
   g.imageSmoothingQuality='high';if(moon)g.drawImage(moon,mx,my,mw,mw);
   if(st)g.drawImage(st,300,975,276,276*st.height/st.width);
   /* wordmark, letter by letter because spacing isn't supported on every phone */
-  g.textBaseline='alphabetic';g.font="700 60px Orbitron,"+F;const gr=g.createLinearGradient(84,0,560,0);gr.addColorStop(0,'#eef6ff');gr.addColorStop(1,'#a9ccf6');g.fillStyle=gr;let x=84;for(const c of 'LUNALITY'){g.fillText(c,x,146);x+=g.measureText(c).width+8}
+  g.textBaseline='alphabetic';g.font="700 60px Orbitron,"+F;const gr=g.createLinearGradient(84,0,560,0);gr.addColorStop(0,'#eef6ff');gr.addColorStop(1,'#a9ccf6');g.fillStyle=gr;let x=84;for(const c of 'LUNALITI'){g.fillText(c,x,146);x+=g.measureText(c).width+8}
   const fit=(t,w,px,max)=>{do{g.font=`${w} ${px}px ${F}`;px-=2}while(g.measureText(t).width>max&&px>24)};
   const d=new Date(s.startedAt),hr=d.getHours(),day=d.toLocaleDateString(undefined,{weekday:'long'})+(hr>=17||hr<5?' night':'');
   g.fillStyle='#b9c4d3';fit(`${day}, ${play?'playing':'hosting'}`,400,52,900);g.fillText(`${day}, ${play?'playing':'hosting'}`,84,350);
@@ -78,7 +78,7 @@ async function drawShare(s,h){
 async function shareGo(save){
   const h=S.share,s=h&&S.sessions[h.id],err=t=>{const e=$('#sh-err');if(e)e.textContent=t};if(!s)return;err('');
   if(!h.blob){err('The picture is still loading. Try again in a second.');return}
-  const name=`lunality-${new Date(s.startedAt-new Date(s.startedAt).getTimezoneOffset()*6e4).toISOString().slice(0,10)}.png`;
+  const name=`lunaliti-${new Date(s.startedAt-new Date(s.startedAt).getTimezoneOffset()*6e4).toISOString().slice(0,10)}.png`;
   if(!save){try{await navigator.share({files:[new File([h.blob],name,{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')err('Couldn’t open sharing here. Take a screenshot instead.')}return}
   const r=await download(name,h.blob,'image/png');
   if(r==='failed')err('Couldn’t save it here. Open the app in a normal browser tab and try again.');else if(r==='saved'){const b=$('[data-act=sh-save]');if(b){b.textContent='Saved';setTimeout(()=>{if(b.isConnected)b.textContent='Save picture'},1800)}}
@@ -100,8 +100,8 @@ function endSplash(){
   Promise.all([wait(900),ready,Promise.race([document.fonts?document.fonts.ready:0,wait(1500)])]).then(()=>{placeSplash(el);fadeSplash(el)});
 }
 function loginSplash(){
-  $('#splash')?.remove();const el=document.createElement('div');el.id='splash';el.setAttribute('role','status');el.setAttribute('aria-label','Loading Lunality');
-  el.innerHTML=moonArt(false)+'<div class="sp-t"><b>Lunality</b><span><i></i></span></div>';document.body.appendChild(el);
+  $('#splash')?.remove();const el=document.createElement('div');el.id='splash';el.setAttribute('role','status');el.setAttribute('aria-label','Loading Lunaliti');
+  el.innerHTML=moonArt(false)+'<div class="sp-t"><b>Lunaliti</b><span><i></i></span></div>';document.body.appendChild(el);
   placeSplash(el);wait(1300).then(()=>fadeSplash(el))}
 /* ---------- welcome tour: before the first sign-in on a new phone. Anyone who signs in without having seen it, and everyone who makes a
    new account, gets it once after signing in ---------- */
@@ -117,7 +117,7 @@ function enterApp(){
   S.gate=!g.toured&&!tourOff()&&(!tourSeen()||g.isNew)?{step:'tour',after:true}:null;
   goHome();renderGate();render();loginSplash()}
 const TOUR=[
-  ['Every night at the table, tracked','Host the game or just play in it. Lunality keeps score.','Next',()=>moonArt(true)],
+  ['Every night at the table, tracked','Host the game or just play in it. Lunaliti keeps score.','Next',()=>moonArt(true)],
   ['No more math at 2 a.m.','Add buy-ins and cash-outs. Your total works itself out.','Next',()=>`<div class="t-card">${[['Marcus',100,-100],['Dev',60,-60],['Jay',50,45],['Sam',40,-25]].map(([n,b,v])=>`<div class="t-row"><span><b>${n}</b><small>Bought in $${b}</small></span><b class="${cls(v)}">${money(v)}</b></div>`).join('')}<div class="t-row t-you"><b>You</b><b class="pos">+$140</b></div></div>`],
   ['See where you really stand','Your graph, your stats and every night you’ve logged.','Create my account',()=>`<div class="t-card t-graph"><small>Your season</small><b class="pos">+$350</b><svg viewBox="0 0 300 140" aria-hidden="true">${['gl',''].map(c=>`<path class="t-line ${c}" pathLength="1" d="M4 116C22 116 22 94 40 94S62 48 78 48S98 112 114 112S134 96 150 96S170 130 186 130S206 72 222 72S240 56 254 60S276 12 294 12"/>`).join('')}<circle cx="294" cy="12" r="5.5"/></svg></div>`]];
 function tourHTML(i,after){const [h,p,b,art]=TOUR[i];

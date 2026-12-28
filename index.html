@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#08090a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Lunality">
+<meta name="apple-mobile-web-app-title" content="Lunaliti">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="apple-touch-icon" href="eclipse-180.png">
 <link rel="icon" type="image/png" href="eclipse-192.png">
-<title>Lunality</title>
+<title>Lunaliti</title>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/orbitron-latin-wght-normal.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/space-grotesk-latin-wght-normal.woff2">
 <script src="lib/chart-4.4.1.umd.js"></script>
@@ -818,10 +818,10 @@ main.anim .hm{animation:rsUp .42s calc(var(--i)*60ms) cubic-bezier(.2,.8,.2,1) b
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-label="Loading Lunality"><div class="mart" aria-hidden="true"><svg class="rings far" viewBox="-125 -125 250 250"><g transform="rotate(-18)"><path d="M-67 0A67 30 0 0 1 67 0" opacity=".3"/></g></svg><svg class="rings near" viewBox="-125 -125 250 250"><g transform="rotate(-18)"><path d="M-67 0A67 30 0 0 0 67 0" opacity=".65"/></g></svg><div class="mart-m"></div></div><div class="sp-t"><b>Lunality</b><span><i></i></span></div></div>
+<div id="splash" role="status" aria-label="Loading Lunaliti"><div class="mart" aria-hidden="true"><svg class="rings far" viewBox="-125 -125 250 250"><g transform="rotate(-18)"><path d="M-67 0A67 30 0 0 1 67 0" opacity=".3"/></g></svg><svg class="rings near" viewBox="-125 -125 250 250"><g transform="rotate(-18)"><path d="M-67 0A67 30 0 0 0 67 0" opacity=".65"/></g></svg><div class="mart-m"></div></div><div class="sp-t"><b>Lunaliti</b><span><i></i></span></div></div>
 <header>
   <div class="hwrap">
-    <div class="brand"><button type="button" id="hlogo" class="hlogo" data-act="role-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Switch between hosting and playing"><svg class="logo" aria-hidden="true" width="26" height="26" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="33" fill="none" stroke="var(--accent)" stroke-width="8" stroke-dasharray="8.3 12.4"/><text id="logo-l" x="50" y="52" text-anchor="middle" dominant-baseline="central" fill="var(--accent)" font-family="Orbitron, Space Grotesk, sans-serif" font-size="38" font-weight="800">H</text></svg><svg class="hcaret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="bname">Lunality</span><span id="hrole"></span></div>
+    <div class="brand"><button type="button" id="hlogo" class="hlogo" data-act="role-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Switch between hosting and playing"><svg class="logo" aria-hidden="true" width="26" height="26" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="33" fill="none" stroke="var(--accent)" stroke-width="8" stroke-dasharray="8.3 12.4"/><text id="logo-l" x="50" y="52" text-anchor="middle" dominant-baseline="central" fill="var(--accent)" font-family="Orbitron, Space Grotesk, sans-serif" font-size="38" font-weight="800">H</text></svg><svg class="hcaret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="bname">Lunaliti</span><span id="hrole"></span></div>
     <div class="hact" id="hact"></div>
   </div>
 </header>
@@ -1343,10 +1343,10 @@ function renderGate(){
   const err=`<div class="err" id="g-err" role="alert">${esc(g.err||'')}</div>`;
   const go=(act,label,busy)=>`<button type="submit" class="gf-go" data-act="${act}" ${g.busy?'disabled':''}>${g.busy?busy:label}</button>`;
   if(g.step==='tour')body=tourHTML(g.i||0,g.after);
-  else if(g.step==='welcome')body=`${logo}<h1>Lunality</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
+  else if(g.step==='welcome')body=`${logo}<h1>Lunaliti</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','current-password','Password',g.pwKeep)}${err}${go('g-signin','Sign in','Signing in…')}</form>
     <button class="tlink g-alt" data-act="g-forgot">Forgot password?</button>
-    <div class="g-or"><span>New to Lunality?</span></div>
+    <div class="g-or"><span>New to Lunaliti?</span></div>
     <button class="btn wide g-new" data-act="g-to-signup">Create an account</button>`;
   else if(g.step==='signup')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Create your account</h2><p class="g-tag">We’ll email you an 8-digit code to confirm it’s you.</p>
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','new-password','Password (8+ characters)',g.pwKeep)}${err}${go('g-signup','Create account','Creating…')}</form>`;
@@ -1363,9 +1363,9 @@ function renderGate(){
     <p class="g-fine">Start fresh removes them from this phone only. Anything already in your account stays.</p>`}
   else if(g.step==='profile')body=`<h2>Set up your profile</h2><p class="g-tag">Add your name and a photo. You can change these anytime.</p>
     ${profileForm(g.p,'gate')}<div class="err" id="g-err">${esc(g.err||'')}</div>
-    <button class="gf-go" data-act="g-profile" ${g.busy?'disabled':''}>${g.busy?'Saving…':'Start using Lunality'}</button>`;
+    <button class="gf-go" data-act="g-profile" ${g.busy?'disabled':''}>${g.busy?'Saving…':'Start using Lunaliti'}</button>`;
   /* the sky behind it stays put; only the page inside is redrawn */
-  if(!root.querySelector('.gate'))root.innerHTML='<div class="gate" role="dialog" aria-modal="true" aria-label="Sign in to Lunality"><div class="g-sky" aria-hidden="true"><i class="g-moon2"></i></div><div class="g-in"></div></div>';
+  if(!root.querySelector('.gate'))root.innerHTML='<div class="gate" role="dialog" aria-modal="true" aria-label="Sign in to Lunaliti"><div class="g-sky" aria-hidden="true"><i class="g-moon2"></i></div><div class="g-in"></div></div>';
   const gt=root.querySelector('.gate'),key=g.step+(g.i||0);gt.classList.toggle('tour',g.step==='tour');
   const gi=root.querySelector('.g-in');gi.innerHTML=body;if(gt.dataset.k!==key){gt.dataset.k=key;gt.scrollTop=0;gi.classList.remove('in');void gi.offsetWidth;gi.classList.add('in')}
   const f=root.querySelector('#g-code')||(g.step==='newpw'?root.querySelector('#g-pw'):null)||(['signup','forgot'].includes(g.step)&&!g.email?root.querySelector('#g-email'):null);if(f&&!g.busy)setTimeout(()=>f.focus(),80);
@@ -2252,7 +2252,7 @@ function renderShare(){
 async function drawShare(s,h){
   const tk=h.tk={};h.blob=null;const cv=$('#sh-cv');if(!cv)return;
   const pic=n=>loadImg(n).catch(()=>null);
-  try{await Promise.race([Promise.all([document.fonts.load('700 200px "Space Grotesk"','+$0123456789'),document.fonts.load('600 50px "Space Grotesk"'),document.fonts.load('700 60px Orbitron','LUNALITY')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  try{await Promise.race([Promise.all([document.fonts.load('700 200px "Space Grotesk"','+$0123456789'),document.fonts.load('600 50px "Space Grotesk"'),document.fonts.load('700 60px Orbitron','LUNALITI')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
   const [moon,sky,st]=await Promise.all([pic('moon'),pic('milky-way'),pic('station')]);
   if(h.tk!==tk||S.share!==h||!cv.isConnected)return;
   const g=cv.getContext('2d'),W=1080,H=1800,F="'Space Grotesk',system-ui,sans-serif",n=houseNet(s),play=isPlay(s);
@@ -2263,7 +2263,7 @@ async function drawShare(s,h){
   g.imageSmoothingQuality='high';if(moon)g.drawImage(moon,mx,my,mw,mw);
   if(st)g.drawImage(st,300,975,276,276*st.height/st.width);
   /* wordmark, letter by letter because spacing isn't supported on every phone */
-  g.textBaseline='alphabetic';g.font="700 60px Orbitron,"+F;const gr=g.createLinearGradient(84,0,560,0);gr.addColorStop(0,'#eef6ff');gr.addColorStop(1,'#a9ccf6');g.fillStyle=gr;let x=84;for(const c of 'LUNALITY'){g.fillText(c,x,146);x+=g.measureText(c).width+8}
+  g.textBaseline='alphabetic';g.font="700 60px Orbitron,"+F;const gr=g.createLinearGradient(84,0,560,0);gr.addColorStop(0,'#eef6ff');gr.addColorStop(1,'#a9ccf6');g.fillStyle=gr;let x=84;for(const c of 'LUNALITI'){g.fillText(c,x,146);x+=g.measureText(c).width+8}
   const fit=(t,w,px,max)=>{do{g.font=`${w} ${px}px ${F}`;px-=2}while(g.measureText(t).width>max&&px>24)};
   const d=new Date(s.startedAt),hr=d.getHours(),day=d.toLocaleDateString(undefined,{weekday:'long'})+(hr>=17||hr<5?' night':'');
   g.fillStyle='#b9c4d3';fit(`${day}, ${play?'playing':'hosting'}`,400,52,900);g.fillText(`${day}, ${play?'playing':'hosting'}`,84,350);
@@ -2276,7 +2276,7 @@ async function drawShare(s,h){
 async function shareGo(save){
   const h=S.share,s=h&&S.sessions[h.id],err=t=>{const e=$('#sh-err');if(e)e.textContent=t};if(!s)return;err('');
   if(!h.blob){err('The picture is still loading. Try again in a second.');return}
-  const name=`lunality-${new Date(s.startedAt-new Date(s.startedAt).getTimezoneOffset()*6e4).toISOString().slice(0,10)}.png`;
+  const name=`lunaliti-${new Date(s.startedAt-new Date(s.startedAt).getTimezoneOffset()*6e4).toISOString().slice(0,10)}.png`;
   if(!save){try{await navigator.share({files:[new File([h.blob],name,{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')err('Couldn’t open sharing here. Take a screenshot instead.')}return}
   const r=await download(name,h.blob,'image/png');
   if(r==='failed')err('Couldn’t save it here. Open the app in a normal browser tab and try again.');else if(r==='saved'){const b=$('[data-act=sh-save]');if(b){b.textContent='Saved';setTimeout(()=>{if(b.isConnected)b.textContent='Save picture'},1800)}}
@@ -2298,8 +2298,8 @@ function endSplash(){
   Promise.all([wait(900),ready,Promise.race([document.fonts?document.fonts.ready:0,wait(1500)])]).then(()=>{placeSplash(el);fadeSplash(el)});
 }
 function loginSplash(){
-  $('#splash')?.remove();const el=document.createElement('div');el.id='splash';el.setAttribute('role','status');el.setAttribute('aria-label','Loading Lunality');
-  el.innerHTML=moonArt(false)+'<div class="sp-t"><b>Lunality</b><span><i></i></span></div>';document.body.appendChild(el);
+  $('#splash')?.remove();const el=document.createElement('div');el.id='splash';el.setAttribute('role','status');el.setAttribute('aria-label','Loading Lunaliti');
+  el.innerHTML=moonArt(false)+'<div class="sp-t"><b>Lunaliti</b><span><i></i></span></div>';document.body.appendChild(el);
   placeSplash(el);wait(1300).then(()=>fadeSplash(el))}
 /* ---------- welcome tour: before the first sign-in on a new phone. Anyone who signs in without having seen it, and everyone who makes a
    new account, gets it once after signing in ---------- */
@@ -2315,7 +2315,7 @@ function enterApp(){
   S.gate=!g.toured&&!tourOff()&&(!tourSeen()||g.isNew)?{step:'tour',after:true}:null;
   goHome();renderGate();render();loginSplash()}
 const TOUR=[
-  ['Every night at the table, tracked','Host the game or just play in it. Lunality keeps score.','Next',()=>moonArt(true)],
+  ['Every night at the table, tracked','Host the game or just play in it. Lunaliti keeps score.','Next',()=>moonArt(true)],
   ['No more math at 2 a.m.','Add buy-ins and cash-outs. Your total works itself out.','Next',()=>`<div class="t-card">${[['Marcus',100,-100],['Dev',60,-60],['Jay',50,45],['Sam',40,-25]].map(([n,b,v])=>`<div class="t-row"><span><b>${n}</b><small>Bought in $${b}</small></span><b class="${cls(v)}">${money(v)}</b></div>`).join('')}<div class="t-row t-you"><b>You</b><b class="pos">+$140</b></div></div>`],
   ['See where you really stand','Your graph, your stats and every night you’ve logged.','Create my account',()=>`<div class="t-card t-graph"><small>Your season</small><b class="pos">+$350</b><svg viewBox="0 0 300 140" aria-hidden="true">${['gl',''].map(c=>`<path class="t-line ${c}" pathLength="1" d="M4 116C22 116 22 94 40 94S62 48 78 48S98 112 114 112S134 96 150 96S170 130 186 130S206 72 222 72S240 56 254 60S276 12 294 12"/>`).join('')}<circle cx="294" cy="12" r="5.5"/></svg></div>`]];
 function tourHTML(i,after){const [h,p,b,art]=TOUR[i];
@@ -2458,7 +2458,7 @@ document.addEventListener('click',ev=>{
       p.name=name;save('players',p,0);S.renaming=null;S.rnDraft=null;break}
     case 'p-cancel':S.renaming=null;S.rnDraft=null;break;
     case 'bk-json':case 'bk-csv':{const j=act==='bk-json',d=new Date().toISOString().slice(0,10);
-      download(j?`lunality-backup-${d}.json`:`lunality-${d}.csv`,j?JSON.stringify(backupObj(),null,1):csvText(),j?'application/json':'text/csv').then(r=>{
+      download(j?`lunaliti-backup-${d}.json`:`lunaliti-${d}.csv`,j?JSON.stringify(backupObj(),null,1):csvText(),j?'application/json':'text/csv').then(r=>{
         S.bkMsg=r==='saved'?(j?'Backup saved.':'CSV saved. It opens in Excel, Google Sheets or Numbers.'):r==='declined'?'Download cancelled.':'Couldn’t download here. Open the app in a normal browser tab and try again.';render()});return}
     case 'p-del':remove('players',b.dataset.id);S.confirm=null;S.renaming=null;S.rnDraft=null;S.popen=null;break;
     case 'host-clear':s.hostPid=null;s.hostName='';save('sessions',s,0);break;
@@ -2556,7 +2556,7 @@ window.addEventListener('hashchange',()=>{
   const ix=v=>VIEWS.findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-31b';
+const BUILD='2026-12-31c';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
