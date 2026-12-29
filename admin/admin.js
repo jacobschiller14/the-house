@@ -40,8 +40,9 @@ async function load(){
     if(e.code==='42501'||e.status===403)return signOut('This account is not an admin.');
     if(e.out||e.status===401){keep(null);return gate('You were signed out. Sign in again.')}
     const m=e.status?e.message:'Can’t connect. Check your internet and try again.';
-    if(data){const n=$('#note');if(n)n.textContent=m}else if($('#err'))fail(m);else{root.innerHTML=`<main class="gate"><p class="empty">${esc(m)}</p><button class="btn" data-a="refresh">Try again</button></main>`}}}
-const SHOW={all:['Current accounts',a=>!a.deactivated],code:['No code yet',a=>!a.confirmed&&!a.deactivated],off:['Deactivated',a=>a.deactivated],prem:['Premium',a=>on(a)&&a.prem.plan==='premium'],week:['In free week',a=>on(a)&&paid()&&a.prem.plan==='trial'],free:['Free plan',a=>on(a)&&a.prem.plan==='free']};
+    if(data){const n=$('#note');if(n){n.textContent=m;n.hidden=false}}else if($('#err'))fail(m);else{root.innerHTML=`<main class="gate"><p class="empty">${esc(m)}</p><button class="btn" data-a="refresh">Try again</button></main>`}}}
+const SHOW={all:['All accounts',a=>on(a)],prem:['Premium',a=>on(a)&&a.prem.plan==='premium'],week:['In free week',a=>on(a)&&paid()&&a.prem.plan==='trial'],free:['Free plan',a=>on(a)&&a.prem.plan==='free'],off:['Deactivated',a=>a.deactivated]};
+const waiting=a=>!a.confirmed&&!a.deactivated;
 const paid=()=>data.premium.mode==='paid',on=a=>a.confirmed&&!a.deactivated;
 const left=t=>{const h=(new Date(t)-Date.now())/36e5;return h>=24?plural(Math.ceil(h/24),'day')+' left':plural(Math.max(1,Math.ceil(h)),'hour')+' left'};
 const planBadge=a=>!on(a)?'':a.prem.plan==='premium'?'<span class="badge prem">Premium</span>':!paid()?'':a.prem.plan==='trial'?`<span class="badge">${left(a.prem.ends)}</span>`:'<span class="badge plain">Free plan</span>';
@@ -55,21 +56,41 @@ function weeks(){
   const w=Array.from({length:12},(_,i)=>{const d=new Date(s);d.setDate(d.getDate()+7*i);return {d,n:0}});
   data.sessions.forEach(x=>{for(let i=11;i>=0;i--)if(x.t>=+w[i].d){w[i].n++;break}});
   const mx=Math.max(1,...w.map(x=>x.n)),sh=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
-  return `<section class="card"><h2>Sessions per week</h2><div class="bars" role="img" aria-label="Finished sessions in each of the last 12 weeks: ${w.map(x=>x.n).join(', ')}">${w.map((x,i)=>{const h=Math.max(2,Math.round(x.n/mx*92));return `<div class="${i===11?'now':''}">${x.n||''}<svg height="${h}"><rect width="100%" height="${h}" rx="4"/></svg></div>`}).join('')}</div><div class="axis"><span>${sh(w[0].d)}</span><span>This week</span></div></section>`}
+  return `<div class="card"><h2>Sessions per week</h2><div class="bars" role="img" aria-label="Finished sessions in each of the last 12 weeks: ${w.map(x=>x.n).join(', ')}">${w.map((x,i)=>{const h=Math.max(2,Math.round(x.n/mx*92));return `<div class="${i===11?'now':''}">${x.n||''}<svg height="${h}"><rect width="100%" height="${h}" rx="4"/></svg></div>`}).join('')}</div><div class="axis"><span>${sh(w[0].d)}</span><span>This week</span></div></div>`}
+/* what the row says under the email follows the sort */
+const SORT={active:['Last active',a=>+new Date(a.last_active||0),a=>'Active '+ago(a.last_active)],newest:['Newest',a=>+new Date(a.created_at),a=>'Joined '+day(a.created_at)],sessions:['Most sessions',a=>a.hosted+a.played,a=>plural(a.hosted+a.played,'session')],net:['Highest net',a=>a.host_net+a.play_net,a=>net(a.host_net+a.play_net)]};
+const who=(a,line,badges='')=>`<button class="open" data-a="open" data-id="${esc(a.id)}">${avatar(a)}<span class="who"><b>${esc(a.name||a.email)}</b>${a.name?`<span>${esc(a.email)}</span>`:''}<span>${line}</span>${badges}</span></button>`;
+/* a sign-up that never entered its code: Deactivate (or Reactivate) without leaving the page, asking first */
+const offRow=a=>view.ask===a.id?`<div class="row asking"><p>${a.deactivated?`Reactivate <b>${esc(a.email)}</b>? They can use this email again.`:`Deactivate <b>${esc(a.email)}</b>? This email can’t be used until you reactivate it.`}</p><div class="acts"><button class="btn" data-a="q-no">Cancel</button><button class="btn ${a.deactivated?'':'danger'}" data-a="q-set" data-id="${esc(a.id)}">${a.deactivated?'Reactivate':'Deactivate'}</button></div></div>`
+  :`<div class="row">${who(a,'Signed up '+ago(a.created_at))}<button class="btn ${a.deactivated?'':'danger'}" data-a="q-ask" data-id="${esc(a.id)}" aria-label="${a.deactivated?'Reactivate':'Deactivate'} ${esc(a.email)}">${a.deactivated?'Reactivate':'Deactivate'}</button></div>`;
+const premRow=a=>`<div class="row">${who(a,SORT[view.sort][2](a),(a.prem.gift?'':planBadge(a))+(a.live?'<span class="badge live">Live now</span>':''))}<button class="sw" role="switch" aria-checked="${a.prem.gift}" aria-label="Premium for ${esc(a.name||a.email)}" data-a="prem" data-id="${esc(a.id)}"><i aria-hidden="true"></i></button></div>`;
 function list(){
-  const q=view.q.toLowerCase(),k={active:a=>+new Date(a.last_active||0),newest:a=>+new Date(a.created_at),sessions:a=>a.hosted+a.played,net:a=>a.host_net+a.play_net}[view.sort];
-  const l=data.accounts.filter(a=>SHOW[view.show][1](a)&&((a.name||'')+' '+a.email).toLowerCase().includes(q)).sort((a,b)=>k(b)-k(a));
-  return l.map(a=>{const n=a.hosted+a.played;return `<button class="row" data-a="open" data-id="${esc(a.id)}">${avatar(a)}<span class="who"><b>${esc(a.name||'No name yet')}</b><span>${esc(a.email)}</span>${a.confirmed?'':'<span class="badge">No code yet</span>'}${a.deactivated?'<span class="badge off">Deactivated</span>':''}${planBadge(a)}${a.live?'<span class="badge live">Live now</span>':''}</span><span class="end">${n?net(a.host_net+a.play_net):''}<span>${plural(n,'session')}</span><span>${a.confirmed?'Active '+ago(a.last_active):'Signed up '+ago(a.created_at)}</span></span><span class="chev" aria-hidden="true">›</span></button>`}).join('')||'<p class="empty">No accounts match.</p>'}
-function overview(){
-  const A=data.accounts,ok=A.filter(a=>a.confirmed),wk=t=>t&&Date.now()-new Date(t)<6048e5,sum=k=>A.reduce((s,a)=>s+a[k],0),g={};
+  const q=view.q.toLowerCase(),k=SORT[view.sort][1];
+  return data.accounts.filter(a=>SHOW[view.show][1](a)&&((a.name||'')+' '+a.email).toLowerCase().includes(q)).sort((a,b)=>k(b)-k(a)).map(a=>a.deactivated?offRow(a):premRow(a)).join('')||'<p class="empty">No accounts match.</p>'}
+/* redraw only the parts that change, so the page doesn't jump */
+function paint(){
+  if(!$('#list'))return;const w=data.accounts.filter(waiting),t=$('#todo');
+  t.hidden=!w.length;t.innerHTML=`<h2>Never entered their code <em>${w.length}</em></h2><p class="muted">Often a typo in the email.</p>${w.map(offRow).join('')}`;
+  $('#list').innerHTML=list();$('#hint').textContent=view.show==='off'?'These emails can’t sign in.':'Turn the switch on to give someone Premium for free.'}
+const say=m=>{const n=$('#note');if(n){n.textContent=m||'';n.hidden=!m;if(m)n.scrollIntoView({block:'nearest'})}};
+function stats(){
+  const A=data.accounts,ok=A.filter(on),wk=t=>t&&Date.now()-new Date(t)<6048e5,sum=k=>A.reduce((s,a)=>s+a[k],0),g={},act=ok.filter(a=>wk(a.last_active)).length;
   data.sessions.forEach(s=>g[s.g||'Other']=(g[s.g||'Other']||0)+1);const best=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];
-  root.innerHTML=`<main class="wrap">${top()}<p class="err" id="note" hidden></p><div class="tiles">
-    ${tile('Accounts',ok.length,[A.some(SHOW.code[1])&&`${A.filter(SHOW.code[1]).length} never entered the code`,A.some(a=>a.deactivated)&&`${A.filter(a=>a.deactivated).length} deactivated`].filter(Boolean).join(' · '))}
-    ${tile('New this week',ok.filter(a=>wk(a.created_at)).length)}${tile('Active this week',ok.filter(a=>wk(a.last_active)).length)}
-    ${tile('Sessions',sum('hosted')+sum('played'),`${sum('hosted')} hosting · ${sum('played')} playing`)}${tile('Live now',sum('live'))}${best?tile('Top game',esc(best[0]),plural(best[1],'session')):''}</div>
-    <section class="card" id="mode"></section>${weeks()}<section class="card"><h2>Accounts</h2><div class="tools"><input id="q" type="search" placeholder="Search name or email" aria-label="Search accounts" value="${esc(view.q)}"><select id="sort" aria-label="Sort accounts">${[['active','Last active'],['newest','Newest'],['sessions','Most sessions'],['net','Highest net']].map(([v,l])=>`<option value="${v}" ${v===view.sort?'selected':''}>${l}</option>`).join('')}</select><select id="show" aria-label="Show accounts">${Object.entries(SHOW).map(([v,[l]])=>`<option value="${v}" ${v===view.show?'selected':''}>${l}</option>`).join('')}</select></div><div id="list">${list()}</div></section>
-    <p class="muted">Updated ${new Date(data.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</p></main>`;
-  modeCard();$('#q').addEventListener('input',e=>{view.q=e.target.value;$('#list').innerHTML=list()});for(const k of ['sort','show'])$('#'+k).addEventListener('change',e=>{view[k]=e.target.value;$('#list').innerHTML=list()})}
+  return `<details class="card fold" id="stats" ${view.stats?'open':''}><summary><span><b>Stats</b><small>${plural(ok.length,'account')} · ${act} active this week</small></span></summary><div class="tiles">
+    ${tile('Accounts',ok.length)}${tile('New this week',ok.filter(a=>wk(a.created_at)).length)}${tile('Active this week',act)}
+    ${tile('Sessions',sum('hosted')+sum('played'),`${sum('hosted')} hosting · ${sum('played')} playing`)}${tile('Live now',sum('live'))}${best?tile('Top game',esc(best[0]),plural(best[1],'session')):''}</div>${weeks()}</details>`}
+function overview(){
+  const opts=(o,v)=>Object.entries(o).map(([k,[l]])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
+  root.innerHTML=`<main class="wrap">${top()}<p class="err" id="note" role="alert" hidden></p>
+    <section class="card" id="mode"></section><section class="card" id="todo"></section>
+    <section class="card"><h2>Give Premium</h2><p class="muted" id="hint"></p><div class="tools"><input id="q" type="search" placeholder="Search name or email" aria-label="Search accounts" value="${esc(view.q)}"><select id="show" aria-label="Show accounts">${opts(SHOW,view.show)}</select><select id="sort" aria-label="Sort accounts">${opts(SORT,view.sort)}</select></div><div id="list"></div></section>
+    ${stats()}<p class="muted">Updated ${new Date(data.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</p></main>`;
+  modeCard();paint();$('#q').addEventListener('input',e=>{view.q=e.target.value;$('#list').innerHTML=list()});for(const k of ['sort','show'])$('#'+k).addEventListener('change',e=>{view[k]=e.target.value;view.ask='';paint()});
+  $('#stats').addEventListener('toggle',e=>{if(e.target.id==='stats')view.stats=e.target.open})}
+/* change something from the home page, then fetch the truth and redraw in place */
+async function quick(fn,body){
+  say();try{await rpc(fn,body);data=await rpc('admin_accounts');data.at=Date.now()}catch(e){if(lost(e))return;say(why(e))}
+  view.ask='';paint();if(!$('[data-a=mode-yes]'))modeCard()}
 /* ---- main Premium switch: always asks first, because it changes the app for everyone ---- */
 const MODES={off:['Off','The Premium tab is hidden and every feature is free.'],free:['Free for all','The Premium tab shows and every feature is free for everyone.'],paid:['Paid','']};
 function modeCard(ask,err){
@@ -77,9 +98,9 @@ function modeCard(ask,err){
   const now=m==='paid'?`Free weeks have been running since ${day(data.premium.paid_since)}. New accounts get 7 days from when they enter their code.`:MODES[m][1];
   const q={off:'Hide Premium? The tab disappears and every feature is free for everyone.',free:'Make Premium free for everyone? Every feature unlocks and the free weeks stop.',
     paid:'Start the free weeks? Every current account gets 7 days from now, and new accounts get 7 days from when they enter their code. After that, Premium features lock.'}[ask];
-  box.innerHTML=`<h2>Premium</h2><div class="seg" role="group" aria-label="Premium for everyone">${Object.entries(MODES).map(([k,[l]])=>`<button data-a="mode" data-k="${k}" aria-pressed="${k===(ask||m)}">${l}</button>`).join('')}</div>
-    ${ask?`<p>${q}</p>${ask==='paid'?'<p class="warn">Only do this once the app locks Premium features and can take payments.</p>':m==='paid'?'<p class="warn">If you start the free weeks again later, everyone gets a new 7 days.</p>':''}<div class="acts"><button class="btn" data-a="mode-no">Cancel</button><button class="btn go" data-a="mode-yes" data-k="${ask}">${ask==='paid'?'Start free weeks':'Change'}</button></div>`
-      :`<p class="muted">${now}</p><p class="muted">${[plural(n('prem'),'account')+' with Premium',m==='paid'&&n('week')+' in a free week',m==='paid'&&n('free')+' on the free plan'].filter(Boolean).join(' · ')}</p>`}<p class="err" role="alert">${esc(err||'')}</p>`}
+  box.innerHTML=`<h2>Premium for everyone</h2><div class="seg" role="group" aria-label="Premium for everyone">${Object.entries(MODES).map(([k,[l]])=>`<button data-a="mode" data-k="${k}" aria-pressed="${k===(ask||m)}">${l}</button>`).join('')}</div>
+    ${ask?`<p>${q}</p>${ask==='paid'?'<p class="warn">Payments aren’t connected yet. After the free week, people would see prices but couldn’t buy Premium.</p>':m==='paid'?'<p class="warn">If you start the free weeks again later, everyone gets a new 7 days.</p>':''}<div class="acts"><button class="btn" data-a="mode-no">Cancel</button><button class="btn go" data-a="mode-yes" data-k="${ask}">${ask==='paid'?'Start free weeks':'Change'}</button></div>`
+      :`<p class="muted">${now}</p><p class="muted">${[n('prem')?`You’ve given Premium to ${plural(n('prem'),'account')}`:'You haven’t given anyone Premium',m==='paid'&&n('week')+' in a free week',m==='paid'&&n('free')+' on the free plan'].filter(Boolean).join(' · ')}</p>`}<p class="err" role="alert">${esc(err||'')}</p>`}
 const lost=e=>{if(e.out||e.status===401){keep(null);gate('You were signed out. Sign in again.');return true}};
 const why=e=>e.status?e.message:'Can’t connect. Check your internet and try again.';
 async function setMode(b){const k=b.dataset.k;b.disabled=true;b.textContent='Saving…';
@@ -101,16 +122,17 @@ async function account(id){
     <table><thead><tr><th>Player</th><th>Buy-in</th><th>Cash-out</th><th>Player net</th></tr></thead><tbody>${(isPlay(s)?[{name:a.name||'Account owner',buyIn:s.buyIn,cashOut:s.cashOut}]:ents(s)).map(e=>`<tr><td>${esc(P[e.pid]||e.name||'Unknown')}</td><td>${money(num(e.buyIn))}</td><td>${settled(e)?money(num(e.cashOut)):'Still in'}</td><td>${settled(e)?net(num(e.cashOut)-num(e.buyIn)):''}</td></tr>`).join('')||'<tr><td>No players</td><td></td><td></td><td></td></tr>'}</tbody></table></details>`;
   root.innerHTML=`<main class="wrap">${top(1)}<section class="card head">${avatar(a)}<div><h1>${esc(a.name||'No name yet')}</h1><p>${esc(a.email)}</p><p>Joined ${day(a.created_at)} · Last signed in ${ago(a.last_sign_in_at)}</p>${a.confirmed?'':'<span class="badge">No code yet</span>'}${a.deactivated?'<span class="badge off">Deactivated</span>':''}</div></section>
     <section class="card" id="prem"></section>
-    <div class="tiles">${tile('Hosting net',net(tot(h)),plural(h.length,'session'))}${tile('Playing net',net(tot(p)),plural(p.length,'session'))}${tile('Hours',hrs.toFixed(1))}${tile('Saved players',Object.keys(P).length)}</div>
-    <section class="card"><h2>Sessions</h2>${S.map(sess).join('')||'<p class="empty">No sessions yet.</p>'}</section>
-    ${pl.length?`<section class="card"><h2>Players at their games</h2><table><thead><tr><th>Player</th><th>Sessions</th><th>Player net</th></tr></thead><tbody>${pl.map(x=>`<tr><td>${esc(x.n)}</td><td>${x.c}</td><td>${net(x.net)}</td></tr>`).join('')}</tbody></table></section>`:''}
-    ${games.length?`<section class="card"><h2>Their games</h2><p class="muted">${games.map(g=>esc(typeof g==='string'?g:g&&g.name||'')).filter(Boolean).join(' · ')}</p></section>`:''}
-    <section class="card" id="access"></section></main>`;access(a);premCard(a);scrollTo(0,0)}
+    <section class="card" id="access"></section>
+    <details class="card fold" ${view.act?'open':''} id="act"><summary><span><b>Activity</b><small>${plural(S.length,'session')} · Net ${net(tot(C))}</small></span></summary><div class="tiles">${tile('Hosting net',net(tot(h)),plural(h.length,'session'))}${tile('Playing net',net(tot(p)),plural(p.length,'session'))}${tile('Hours',hrs.toFixed(1))}${tile('Saved players',Object.keys(P).length)}</div>
+    <div class="card"><h2>Sessions</h2>${S.map(sess).join('')||'<p class="empty">No sessions yet.</p>'}</div>
+    ${pl.length?`<div class="card"><h2>Players at their games</h2><table><thead><tr><th>Player</th><th>Sessions</th><th>Player net</th></tr></thead><tbody>${pl.map(x=>`<tr><td>${esc(x.n)}</td><td>${x.c}</td><td>${net(x.net)}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${games.length?`<div class="card"><h2>Their games</h2><p class="muted">${games.map(g=>esc(typeof g==='string'?g:g&&g.name||'')).filter(Boolean).join(' · ')}</p></div>`:''}</details></main>`;$('#act').addEventListener('toggle',e=>{if(e.target.id==='act')view.act=e.target.open});access(a);premCard(a);scrollTo(0,0)}
 /* ---- Premium for one account: one tap on, one tap off ---- */
 function premCard(a,err){
   const box=$('#prem');if(!box)return;box.hidden=!on(a);if(box.hidden)return;const p=a.prem;
   box.innerHTML=`<button class="sw" role="switch" aria-checked="${p.gift}" data-a="prem"><span><b>Premium</b><small>${p.gift?'On, free, until you turn it off.':p.mode!=='paid'?'Off. Every feature is free for everyone right now.':p.plan==='trial'?`Off. Free week, ${left(p.ends)}.`:'Off. On the free plan.'}</small></span><i aria-hidden="true"></i></button><p class="err" role="alert">${esc(err||'')}</p>`}
 async function setPrem(b){
+  if(b.dataset.id){const id=b.dataset.id,a=data.accounts.find(x=>x.id===id),give=!a.prem.gift;b.disabled=true;b.setAttribute('aria-checked',give);await quick('admin_set_premium',{account:id,premium:give});const n=[...document.querySelectorAll('.sw')].find(x=>x.dataset.id===id);if(n)n.focus({preventScroll:true});return}
   const a=cur,give=!a.prem.gift;b.disabled=true;b.setAttribute('aria-checked',give);
   try{await rpc('admin_set_premium',{account:a.id,premium:give})}catch(e){if(!lost(e)&&location.hash==='#'+a.id)premCard(a,why(e));return}
   await load()}
@@ -133,7 +155,7 @@ const VER=(document.currentScript.src.match(/\?v=(\w+)/)||[])[1];
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const v=((await r.text()).match(/admin\.js\?v=(\w+)/)||[])[1],f=document.activeElement;
-    if(!v||v===VER||f&&/INPUT|SELECT/.test(f.tagName)||document.querySelector('[data-a=set],[data-a=mode-yes]')||sessionStorage.getItem('lunality.tried')===v)return;
+    if(!v||v===VER||f&&/INPUT|SELECT/.test(f.tagName)||document.querySelector('[data-a=set],[data-a=mode-yes],[data-a=q-set]')||sessionStorage.getItem('lunality.tried')===v)return;
     sessionStorage.setItem('lunality.tried',v);location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});checkUpdate();
 /* ---- navigation ---- */
@@ -143,6 +165,7 @@ root.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(
   if(a==='open')location.hash=b.dataset.id;else if(a==='back')location.hash='';else if(a==='out')signOut();
   else if(a==='ask')access(cur,true);else if(a==='ask-no')access(cur);else if(a==='set')setActive(b);
   else if(a==='mode')modeCard(b.dataset.k===data.premium.mode?'':b.dataset.k);else if(a==='mode-no')modeCard();else if(a==='mode-yes')setMode(b);else if(a==='prem')setPrem(b);
+  else if(a==='q-ask'||a==='q-no'){view.ask=b.dataset.id||'';paint()}else if(a==='q-set'){const x=data.accounts.find(y=>y.id===b.dataset.id);b.disabled=true;b.textContent='Saving…';quick('admin_set_active',{account:x.id,active:x.deactivated})}
   else if(a==='refresh'&&!busy){busy=true;checkUpdate();b.disabled=true;b.textContent='Loading…';await load();busy=false;if(b.isConnected){b.disabled=false;b.textContent='Refresh';const n=$('#note');if(n)n.hidden=!n.textContent}}});
 if(auth){root.innerHTML='<p class="empty">Loading…</p>';load()}else gate();
 })();

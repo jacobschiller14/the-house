@@ -18,16 +18,19 @@ const post=(p,b,t)=>fetch(M+p,{method:'POST',headers:{'Content-Type':'applicatio
     await inn('boss@test.com','wrong-one');ok(/Wrong email/.test(await p.textContent('#err')),'wrong password not explained');
     await inn('joe@test.com','password1');ok(/not an admin/.test(await p.textContent('#err')),'non-admin not turned away');ok(!await p.locator('.row').count(),'non-admin sees accounts');ok(await p.evaluate(()=>!localStorage.getItem('lunality.admin')),'non-admin stayed signed in');
     await inn('boss@test.com','password1');ok(await p.locator('.row').count()===2,'admin does not see both accounts');await wide('home');
-    ok((await p.textContent('#list')).includes('+$35'),'net on the list is wrong');
+    ok(!await p.locator('#stats .tiles').isVisible()&&(await p.locator('#mode').boundingBox()).y<200,'actions are not first');await p.selectOption('#sort','net');ok((await p.textContent('#list')).includes('+$35'),'net on the list is wrong');await p.selectOption('#sort','active');
+    await p.click('#stats>summary');ok(await p.locator('#stats .tiles').isVisible()&&/Blackjack/.test(await p.textContent('#stats')),'stats do not open');await wide('stats');await p.click('#stats>summary');
     await p.fill('#q','joe@');ok(await p.locator('.row').count()===1,'search does not filter');
-    await p.click('.row');await p.waitForSelector('details');await p.click('summary');const x=await p.textContent('main');ok(x.includes('+$35')&&x.includes('Sam <b>x</b>')&&x.includes('Al')&&x.includes('-$60'),'account details wrong');await wide('account');
+    await p.click('.open');await p.waitForSelector('#act');if(!await p.evaluate(()=>document.querySelector('#act').open))await p.click('#act>summary');await p.click('#act details summary');const x=await p.textContent('main');ok(x.includes('+$35')&&x.includes('Sam <b>x</b>')&&x.includes('Al')&&x.includes('-$60'),'account details wrong');await wide('account');
     ok(await p.evaluate(()=>!window.PWN&&!document.querySelector('main img[src=x]')),'a name was run as HTML');
     /* Premium: one tap per account; the main switch asks first, starts everyone's 7 days, and they run out */
     {const mine=async()=>{const j=await post('/rest/v1/rpc/my_premium',{},T['joe@test.com']);return j.plan+' '+j.mode},home=async()=>{await p.goBack();await p.waitForSelector('#mode h2')},mode=async(k,yes)=>{await p.click(`.seg [data-k=${k}]`);if(yes!==false){await p.click('[data-a=mode-yes]');await p.waitForTimeout(500)}},tx=s=>p.textContent(s);
-    const sw=p.locator('.sw');ok(await sw.getAttribute('aria-checked')==='false'&&/free for everyone right now/.test(await tx('#prem')),'Premium switch wrong before');
+    const sw=p.locator('#prem .sw');ok(await sw.getAttribute('aria-checked')==='false'&&/free for everyone right now/.test(await tx('#prem')),'Premium switch wrong before');
     await sw.click();await p.waitForTimeout(600);ok(await sw.getAttribute('aria-checked')==='true'&&await mine()==='premium free','one tap did not give Premium');await wide('premium');
-    await home();await p.fill('#q','');ok(/Premium/.test(await tx('#list'))&&/1 account with Premium/.test(await tx('#mode')),'Premium missing from the list');
-    await p.click('.row:has-text("joe@")');await p.waitForSelector('.sw');await sw.click();await p.waitForTimeout(600);ok(await sw.getAttribute('aria-checked')==='false'&&await mine()==='trial free','Premium not removed');await home();
+    await home();await p.fill('#q','');ok(/given Premium to 1 account/.test(await tx('#mode')),'Premium missing from the count');
+    {const s2=p.locator('.row:has-text("joe@") .sw'),st=()=>s2.getAttribute('aria-checked');ok(await st()==='true','list switch wrong');await s2.click();await p.waitForTimeout(500);ok(await st()==='false'&&await mine()==='trial free','list switch did not remove Premium');await s2.click();await p.waitForTimeout(500);ok(await st()==='true'&&await mine()==='premium free','list switch did not give Premium');await wide('list');
+    await p.route('**/admin_set_premium',r=>r.abort());await s2.click();await p.waitForTimeout(500);ok(await st()==='true'&&/Can’t connect/.test(await tx('#note'))&&await p.isVisible('#note'),'a failed tap is not shown');await p.unroute('**/admin_set_premium')}
+    await p.click('.row:has-text("joe@") .open');await p.waitForSelector('#prem .sw');await sw.click();await p.waitForTimeout(600);ok(await sw.getAttribute('aria-checked')==='false'&&await mine()==='trial free','Premium not removed');await home();
     await mode('paid',false);ok(/Every current account gets 7 days/.test(await tx('#mode'))&&await mine()==='trial free','the main switch did not ask first');await wide('mode-ask');await p.click('[data-a=mode-no]');ok(await p.getAttribute('.seg [data-k=free]','aria-pressed')==='true','cancel moved the switch');
     await mode('paid');ok(await mine()==='trial paid'&&/7 days left/.test(await tx('#list'))&&/2 in a free week/.test(await tx('#mode')),'free weeks did not start');await wide('mode-paid');
     await fetch(M+'/_age?days=6.5');await p.click('[data-a=refresh]');await p.waitForTimeout(500);ok(/12 hours left/.test(await tx('#list')),'countdown wrong on the last day');
@@ -35,21 +38,24 @@ const post=(p,b,t)=>fetch(M+p,{method:'POST',headers:{'Content-Type':'applicatio
     await p.selectOption('#show','free');ok(await p.locator('.row').count()===2,'free plan filter wrong');await p.selectOption('#show','all');
     await mode('off');ok(await mine()==='trial off','Off did not make everything free');await mode('free');ok(await mine()==='trial free','Free for all did not come back');
     for(const [n,x] of [['admin_set_premium',{account:I['joe@test.com'],premium:true}],['admin_set_premium_mode',{new_mode:'off'}]])ok((await post('/rest/v1/rpc/'+n,x,T['joe@test.com'])).code==='42501','non-admin can use '+n);
-    await p.click('.row:has-text("joe@")');await p.waitForSelector('details')}
+    await p.click('.row:has-text("joe@") .open');await p.waitForSelector('#act')}
     /* deactivate: only sign-ups that never entered the code; can be cancelled and undone; blocks sign-in; leaves the main list */
     ok(!await p.locator('[data-a=ask]').count()&&!await p.locator('#access').isVisible(),'a confirmed account offers Deactivate');
     ok(/never entered/.test((await post('/rest/v1/rpc/admin_set_active',{account:I['joe@test.com'],active:false},T['boss@test.com'])).message),'a confirmed account can be deactivated');
     const TY='sam@gmial.con',login=()=>post('/auth/v1/token?grant_type=password',{email:TY,password:'password1'});await post('/auth/v1/signup',{email:TY,password:'password1'});
     {const x=(await post('/rest/v1/rpc/admin_accounts',{},T['boss@test.com'])).accounts.find(a=>a.email===TY);await post('/rest/v1/rpc/admin_set_active',{account:x.id,active:true},T['boss@test.com'])}
     await p.goBack();await p.waitForTimeout(200);await p.fill('#q','');await p.click('[data-a=refresh]');await p.waitForTimeout(500);
-    await p.selectOption('#show','code');ok(await p.locator('.row').count()===1&&(await p.textContent('#list')).includes(TY),'never-entered-code filter wrong');await wide('filter');
-    await p.click('.row');await p.waitForSelector('[data-a=ask]');await p.click('[data-a=ask]');await wide('confirm');
+    ok(await p.locator('#todo .row').count()===1&&(await p.textContent('#todo')).includes(TY)&&!(await p.textContent('#list')).includes(TY),'never-entered-code card wrong');
+    await p.click('#todo [data-a=q-ask]');await wide('todo');await p.click('[data-a=q-no]');ok((await login()).error_code==='email_not_confirmed','quick cancel did not cancel');
+    await p.click('#todo [data-a=q-ask]');await p.click('[data-a=q-set]');await p.waitForTimeout(500);ok(!await p.isVisible('#todo')&&(await login()).error_code==='user_banned','quick Deactivate did not work');
+    await p.selectOption('#show','off');await p.click('#list [data-a=q-ask]');await p.click('[data-a=q-set]');await p.waitForTimeout(500);ok(await p.isVisible('#todo')&&(await login()).error_code==='email_not_confirmed','quick Reactivate did not work');await p.selectOption('#show','all');
+    await p.click('#todo .open');await p.waitForSelector('[data-a=ask]');await p.click('[data-a=ask]');await wide('confirm');
     await p.click('[data-a=ask-no]');ok(await p.locator('[data-a=ask]').count()===1&&(await login()).error_code==='email_not_confirmed','cancel did not cancel');
     await p.click('[data-a=ask]');await p.click('[data-a=set]');await p.waitForTimeout(500);ok(/Reactivate account/.test(await p.textContent('#access')),'not shown as deactivated');ok((await login()).error_code==='user_banned','deactivated account can still sign in');await wide('deactivated');
     {const c2=await b.newContext({viewport:{width:w,height:h}});await c2.addInitScript(m=>{window.LONESTAR_CLOUD={url:m,key:'k'}},M);const g=await c2.newPage();await g.goto('http://localhost:8765/index.html');await g.waitForTimeout(600);await g.fill('#g-email',TY);await g.fill('#g-pw','password1');await g.click('[data-act=g-signin]');await g.waitForTimeout(600);ok(/has been deactivated/.test(await g.textContent('#gate-root')),'the app does not explain a deactivated account');await c2.close()}
-    await p.goBack();await p.waitForTimeout(200);ok(await p.locator('.row').count()===0,'deactivated still under never entered code');await p.selectOption('#show','all');ok(await p.locator('.row').count()===2,'deactivated still in the main list');
+    await p.goBack();await p.waitForTimeout(200);ok(!await p.isVisible('#todo'),'deactivated still under never entered code');ok(await p.locator('.row').count()===2,'deactivated still in the main list');
     await p.selectOption('#show','off');ok(await p.locator('.row').count()===1,'deactivated filter wrong');
-    await p.click('.row');await p.waitForSelector('[data-a=ask]');await p.click('[data-a=ask]');await p.click('[data-a=set]');await p.waitForTimeout(500);ok(/Deactivate account/.test(await p.textContent('#access'))&&(await login()).error_code==='email_not_confirmed','reactivate did not work');
+    await p.click('#list .open');await p.waitForSelector('[data-a=ask]');await p.click('[data-a=ask]');await p.click('[data-a=set]');await p.waitForTimeout(500);ok(/Deactivate account/.test(await p.textContent('#access'))&&(await login()).error_code==='email_not_confirmed','reactivate did not work');
     ok((await post('/rest/v1/rpc/admin_set_active',{account:I['boss@test.com'],active:false},T['joe@test.com'])).code==='42501','non-admin can deactivate');
     await post('/rest/v1/rpc/admin_set_active',{account:(await post('/rest/v1/rpc/admin_accounts',{},T['boss@test.com'])).accounts.find(a=>a.email===TY).id,active:false},T['boss@test.com']);await p.click('[data-a=refresh]');await p.waitForTimeout(500);
     await p.goBack();await p.waitForTimeout(200);ok(await p.locator('#q').count()===1,'back does not return to the list');
