@@ -22,6 +22,20 @@ const post=(p,b,t)=>fetch(M+p,{method:'POST',headers:{'Content-Type':'applicatio
     await p.fill('#q','joe@');ok(await p.locator('.row').count()===1,'search does not filter');
     await p.click('.row');await p.waitForSelector('details');await p.click('summary');const x=await p.textContent('main');ok(x.includes('+$35')&&x.includes('Sam <b>x</b>')&&x.includes('Al')&&x.includes('-$60'),'account details wrong');await wide('account');
     ok(await p.evaluate(()=>!window.PWN&&!document.querySelector('main img[src=x]')),'a name was run as HTML');
+    /* Premium: one tap per account; the main switch asks first, starts everyone's 7 days, and they run out */
+    {const mine=async()=>{const j=await post('/rest/v1/rpc/my_premium',{},T['joe@test.com']);return j.plan+' '+j.mode},home=async()=>{await p.goBack();await p.waitForSelector('#mode h2')},mode=async(k,yes)=>{await p.click(`.seg [data-k=${k}]`);if(yes!==false){await p.click('[data-a=mode-yes]');await p.waitForTimeout(500)}},tx=s=>p.textContent(s);
+    const sw=p.locator('.sw');ok(await sw.getAttribute('aria-checked')==='false'&&/free for everyone right now/.test(await tx('#prem')),'Premium switch wrong before');
+    await sw.click();await p.waitForTimeout(600);ok(await sw.getAttribute('aria-checked')==='true'&&await mine()==='premium free','one tap did not give Premium');await wide('premium');
+    await home();await p.fill('#q','');ok(/Premium/.test(await tx('#list'))&&/1 account with Premium/.test(await tx('#mode')),'Premium missing from the list');
+    await p.click('.row:has-text("joe@")');await p.waitForSelector('.sw');await sw.click();await p.waitForTimeout(600);ok(await sw.getAttribute('aria-checked')==='false'&&await mine()==='trial free','Premium not removed');await home();
+    await mode('paid',false);ok(/Every current account gets 7 days/.test(await tx('#mode'))&&await mine()==='trial free','the main switch did not ask first');await wide('mode-ask');await p.click('[data-a=mode-no]');ok(await p.getAttribute('.seg [data-k=free]','aria-pressed')==='true','cancel moved the switch');
+    await mode('paid');ok(await mine()==='trial paid'&&/7 days left/.test(await tx('#list'))&&/2 in a free week/.test(await tx('#mode')),'free weeks did not start');await wide('mode-paid');
+    await fetch(M+'/_age?days=6.5');await p.click('[data-a=refresh]');await p.waitForTimeout(500);ok(/12 hours left/.test(await tx('#list')),'countdown wrong on the last day');
+    await fetch(M+'/_age?days=1');await p.click('[data-a=refresh]');await p.waitForTimeout(500);ok(await mine()==='free paid'&&/2 on the free plan/.test(await tx('#mode')),'free week did not run out');
+    await p.selectOption('#show','free');ok(await p.locator('.row').count()===2,'free plan filter wrong');await p.selectOption('#show','all');
+    await mode('off');ok(await mine()==='trial off','Off did not make everything free');await mode('free');ok(await mine()==='trial free','Free for all did not come back');
+    for(const [n,x] of [['admin_set_premium',{account:I['joe@test.com'],premium:true}],['admin_set_premium_mode',{new_mode:'off'}]])ok((await post('/rest/v1/rpc/'+n,x,T['joe@test.com'])).code==='42501','non-admin can use '+n);
+    await p.click('.row:has-text("joe@")');await p.waitForSelector('details')}
     /* deactivate: only sign-ups that never entered the code; can be cancelled and undone; blocks sign-in; leaves the main list */
     ok(!await p.locator('[data-a=ask]').count()&&!await p.locator('#access').isVisible(),'a confirmed account offers Deactivate');
     ok(/never entered/.test((await post('/rest/v1/rpc/admin_set_active',{account:I['joe@test.com'],active:false},T['boss@test.com'])).message),'a confirmed account can be deactivated');
