@@ -49,9 +49,10 @@ function renderGate(){
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','current-password','Password',g.pwKeep)}${err}${go('g-signin','Sign in','Signing in…')}</form>
     <button class="tlink g-alt" data-act="g-forgot">Forgot password?</button>
     <div class="g-or"><span>New to Lunaliti?</span></div>
-    <button class="btn wide g-new" data-act="g-to-signup">Create an account</button>`;
+    <button class="btn wide g-new" data-act="g-to-signup">Create an account</button>${LEGAL}`;
   else if(g.step==='signup')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Create your account</h2><p class="g-tag">We’ll email you an 8-digit code to confirm it’s you.</p>
-    <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','new-password','Password (8+ characters)',g.pwKeep)}${err}${go('g-signup','Create account','Creating…')}</form>`;
+    <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','new-password','Password (8+ characters)',g.pwKeep)}${err}${go('g-signup','Create account','Creating…')}</form>
+    <p class="g-fine g-agree">By creating an account, you agree to the ${legalA('terms','Terms')} and ${legalA('privacy','Privacy Policy')}, and confirm you’re 18 or older.</p>`;
   else if(g.step==='forgot')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Reset your password</h2><p class="g-tag">Enter your email and we’ll send you an 8-digit code.</p>
     <form class="g-form" autocomplete="on">${em()}${err}${go('g-recover','Send code','Sending…')}</form>`;
   else if(g.step==='code')body=`<button class="g-backx" data-act="g-back" aria-label="Back">‹ Back</button><h2>Check your email</h2><p class="g-tag">Enter the 8-digit code we sent to <b>${esc(g.email)}</b>. Check spam if it isn’t there in a minute.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
@@ -134,6 +135,9 @@ async function gateHandle(act,b){
 }
 /* never says "Synced" while something on this phone still has to go up */
 function syncLine(){const s=cloud.st,q=cloud.queued;return s.state==='syncing'?'Syncing…':s.state==='error'?s.err:q?`${q} change${q===1?'':'s'} waiting to sync`:`Synced ${ago(s.last)}`}
+/* links to the privacy, terms and refunds pages (made by tools/legal.js) */
+const legalA=(f,t)=>`<a href="legal/${f}.html" target="_blank" rel="noopener">${t}</a>`;
+const LEGAL=`<div class="legal" role="group" aria-label="Policies">${legalA('privacy','Privacy')}${legalA('terms','Terms')}${legalA('refunds','Refunds')}</div>`;
 function acctMenu(){
   if(!cloud.on()||!cloud.signedIn)return '';
   const s=cloud.st, p=cloud.profile||{}, line=esc(syncLine());
@@ -161,7 +165,7 @@ function renderAcct(){
         <div class="ac-sync"><span class="${s.state==='error'?'neg':''}">${esc(syncLine())}</span><button class="btn sm" data-act="acct-sync">Sync now</button></div>
         <button class="btn wide ac-out ${a.out?'danger':''}" data-act="ac-out">${a.out?(q?`${q} change${q===1?'':'s'} haven’t synced. Tap again to sign out anyway`:'Tap again to sign out'):'Sign out'}</button>
         <p class="g-fine" style="text-align:center">Signing out removes your sessions from this phone. They stay safe in your account.</p>
-        <button class="tlink neg ac-delbtn" data-act="ac-del">Delete account</button>`;
+        <button class="tlink neg ac-delbtn" data-act="ac-del">Delete account</button>${LEGAL}`;
     root.innerHTML=`<div class="gf-scrim${an}" data-act="acct-close"></div>
     <div class="gf-sheet acct ac-sheet${an}" role="dialog" aria-modal="true" aria-label="Your account"><div class="gf-grab"></div>
       <div class="gf-head"><button class="gf-x" data-act="acct-close" aria-label="Close">×</button><b>Account</b><span style="min-width:44px"></span></div>

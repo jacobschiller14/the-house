@@ -12,6 +12,7 @@ src/css/NN-*.css    styles, joined in number order
 src/js/NN-*.js      code, joined in number order into one script
 tools/build.js      joins them into index.html
 tools/site.js       packs the public files into dist/ for Cloudflare (not committed); settings in wrangler.jsonc
+tools/legal.js      makes legal/*.html (privacy, terms, refunds) from src/legal/*.md
 tools/lint.js       static checks (see below)
 tests/              browser checks, a stand-in Supabase server, sample data
 ```
