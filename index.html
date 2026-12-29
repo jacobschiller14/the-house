@@ -820,6 +820,49 @@ main.anim .hm{animation:rsUp .42s calc(var(--i)*60ms) cubic-bezier(.2,.8,.2,1) b
 .rs.anim .rs-foot{animation:rsUp .5s .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes rsUp{from{opacity:0;transform:translateY(24px)}}
 @media (prefers-reduced-motion:reduce){.gate .g-in.in,.t-line,.t-graph circle,.sp-t i,main.anim>*,main.anim .hm,.rs.anim,.rs.anim *,.sh.anim{animation:none!important}}
+/* Premium: the page, the plan, and what's locked without it */
+.pm{display:flex;flex-direction:column;max-width:440px;margin:0 auto}
+.pm .mart{--m:clamp(132px,22.5vh,190px);margin:12px auto 30px}
+.pm-has .mart{--m:clamp(150px,26vh,216px);margin:20px auto 40px}
+.pm h1,.pm-lock h1{margin:0;text-align:center;font-family:var(--display);font-weight:700;letter-spacing:-.02em;line-height:1.15;font-size:29px;text-wrap:balance}
+.pm-sub{margin:6px 0 0;text-align:center;font-size:15px;line-height:1.42;color:#b3bac4;text-wrap:balance}
+.pm ul{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:15.5px;line-height:1.35}
+.pm li{display:flex;gap:14px;align-items:center}
+.pm li svg{width:22px;height:22px;flex:none;color:var(--accent)}
+.pm-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.pm-card{display:flex;flex-direction:column;gap:4px;padding:12px 13px;border-radius:16px;border:1.5px solid rgba(var(--acc-rgb),.2);background:rgba(14,15,17,.7);color:var(--text);text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.pm-card.on{border-color:var(--accent);background:rgba(var(--acc2-rgb),.18);box-shadow:0 0 18px rgba(var(--acc-rgb),.16)}
+.pm-l{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:21px;font-size:14px;font-weight:600}
+.pm-l i{font-style:normal;font-size:12px;font-weight:700;color:var(--onaccent);background:var(--accent);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.pm-card b{font-size:23px;letter-spacing:-.02em}
+.pm-card small{font-size:13px;color:#b3bac4}
+.pm .gf-go{margin-top:14px}
+.pm .ghostb{margin-top:16px;min-height:52px}
+.pm-fine{margin:10px 0 0;text-align:center;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.pm-msg{margin:12px 0 0;text-align:center;font-size:14px;color:var(--warn)}
+.pm-plan{margin-top:22px;border:1px solid rgba(var(--acc-rgb),.16);border-radius:18px;background:rgba(16,20,27,.86)}
+.pm-plan div{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;font-size:15.5px;border-bottom:1px solid rgba(var(--acc-rgb),.1)}
+.pm-plan div:last-child{border-bottom:0}
+.pm-plan span{color:#b3bac4} .pm-plan b{font-weight:600;text-align:right}
+.pm-lock{position:relative;min-height:470px}
+.pm-lock .kpis{opacity:.6} .pm-lock .kpi b{filter:blur(9px);user-select:none}
+.pm-lock section{position:absolute;left:0;right:0;top:78px;max-width:440px;margin:0 auto;padding:26px 22px 22px;border-radius:24px;border:1px solid rgba(var(--acc-rgb),.26);background:#11151c;box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:center}
+.pm-lock h1{font-size:24px;margin-top:18px}
+.pm-lock section>p:not(.pm-fine){margin:8px 0 0;font-size:15px;line-height:1.45;color:#b3bac4}
+.pm-lock .gf-go{width:100%;margin-top:20px}
+.pm-orb{display:block;width:74px;height:74px;margin:0 auto;border-radius:50%;background:url(img/moon.webp) center/100.5% no-repeat;box-shadow:0 0 20px 3px rgba(225,240,255,.45)}
+.pm-lk{width:15px;height:15px;flex:none}
+.bd-row .pm-lk{color:var(--muted)}
+.hexp .pm-lk{margin-left:auto;color:var(--muted)}
+.gr-seg button.lk{color:#7f8996}
+/* five tabs: a little less room each */
+nav .five a{letter-spacing:.07em;font-size:9.5px}
+@media (max-width:359px){nav .five a{letter-spacing:0;font-size:9px}}
+/* only in the preview */
+.pm-bar{display:flex;align-items:center;gap:6px;margin:0 0 12px;padding:5px 5px 5px 14px;border-radius:14px;border:1px dashed rgba(var(--acc-rgb),.35);font-size:13px;color:var(--muted)}
+.pm-bar span{margin-right:auto}
+.pm-bar button{min-height:36px;padding:0 13px;border:0;border-radius:10px;background:none;color:var(--text);font-weight:600;cursor:pointer}
+.pm-bar button.on{background:var(--accent);color:var(--onaccent)}
 </style>
 </head>
 <body>
@@ -1162,7 +1205,8 @@ const NAVIC={session:NI('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 
   live:NI('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>'),
   graphs:NI('<path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 21h18"/>'),
   stats:NI('<rect x="4" y="11" width="4" height="9" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="16" y="14" width="4" height="6" rx="1"/>'),
-  history:NI('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')};
+  history:NI('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  premium:NI('<path d="M20.5 14.2A8.7 8.7 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/>')};
 
 /* what the pages show before there is anything to show: an astronaut drifting on a loose tether */
 const IC_ASTRO='<svg viewBox="0 0 150 150" width="150" height="150" aria-hidden="true"><path d="M96 92 C118 104 108 124 128 128 S146 146 150 140" fill="none" stroke="#8fb4e8" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><g class="astro"><rect x="50" y="58" width="50" height="42" rx="11" fill="#7d8795"/><path d="M57 70 C44 72 35 64 30 53" fill="none" stroke="#dfe6ee" stroke-width="12" stroke-linecap="round"/><path d="M93 70 C106 74 113 84 113 95" fill="none" stroke="#c3ccd7" stroke-width="12" stroke-linecap="round"/><circle cx="29" cy="50" r="6.500" fill="#8fb4e8"/><circle cx="113" cy="98" r="6.500" fill="#6f95cc"/><path d="M67 100 C66 112 58 116 56 126" fill="none" stroke="#dfe6ee" stroke-width="13" stroke-linecap="round"/><path d="M84 100 C86 110 94 113 98 121" fill="none" stroke="#c3ccd7" stroke-width="13" stroke-linecap="round"/><path d="M50 129 l13 2" stroke="#8fb4e8" stroke-width="7" stroke-linecap="round"/><path d="M94 125 l11 -4" stroke="#6f95cc" stroke-width="7" stroke-linecap="round"/><rect x="55" y="61" width="40" height="44" rx="14" fill="#eaeff5"/><path d="M83 61 h-2 a14 14 0 0 1 14 14 v16 a14 14 0 0 1 -14 14 h-6 C88 100 90 76 83 61Z" fill="#c3ccd7"/><rect x="64" y="80" width="22" height="13" rx="3" fill="#26374f"/><circle cx="69.500" cy="86.500" r="2" fill="#4ade80"/><circle cx="75.500" cy="86.500" r="2" fill="#cfe6ff"/><circle cx="81.500" cy="86.500" r="2" fill="#f05252"/><circle cx="75" cy="43" r="23" fill="#eaeff5"/><path d="M75 20 a23 23 0 0 1 0 46 C90 58 90 28 75 20Z" fill="#c3ccd7"/><rect x="58" y="31" width="34" height="25" rx="12" fill="#131c2b" stroke="#8fb4e8" stroke-width="2"/><path d="M64 43 C64 38 67 35.500 72 35.500" fill="none" stroke="#cfe6ff" stroke-width="2.600" stroke-linecap="round"/><circle cx="84" cy="48" r="1.500" fill="#cfe6ff" opacity=".7"/></g></svg>';
@@ -1554,12 +1598,12 @@ async function acctSaveAll(){
 function renderHeader(){
   const el=$('#hact');if(!el)return;
   el.innerHTML=`<button class="hbtn hdots" data-act="exp-menu" aria-label="Backup and export" aria-expanded="${S.expMenu?'true':'false'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`+
-    (S.expMenu?`<div class="hmenu" role="menu">${acctMenu()}<button role="menuitem" data-act="exp-pick" aria-expanded="${!!S.expPick}">${IC_UP}<span>Export</span><svg class="hchev ${S.expPick?'open':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${S.expPick?`<div class="hexp"><button data-act="bk-json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v5M9.5 14.5 12 17l2.5-2.5"/></svg><b>Backup file</b></button><button data-act="bk-csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg><b>Spreadsheet</b></button></div>`:''}${S.canWrite?`<label role="menuitem" class="hmi">${IC_DN}<span>Import backup</span><input type="file" id="bk-file" accept=".json,application/json" hidden></label>`:''}<div class="hsep"></div><button role="menuitemcheckbox" aria-checked="${S.skyMove}" data-act="sky-move" class="htog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Moving background</span><span class="tgl ${S.skyMove?'on':''}" aria-hidden="true"></span></button></div>`:'');
+    (S.expMenu?`<div class="hmenu" role="menu">${acctMenu()}<button role="menuitem" data-act="exp-pick" aria-expanded="${!!S.expPick}">${IC_UP}<span>Export</span><svg class="hchev ${S.expPick?'open':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${S.expPick?`<div class="hexp"><button data-act="bk-json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v5M9.5 14.5 12 17l2.5-2.5"/></svg><b>Backup file</b></button><button data-act="bk-csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg><b>Spreadsheet</b>${premLocked()?IC_LOCK:''}</button></div>`:''}${S.canWrite?`<label role="menuitem" class="hmi">${IC_DN}<span>Import backup</span><input type="file" id="bk-file" accept=".json,application/json" hidden></label>`:''}<div class="hsep"></div><button role="menuitemcheckbox" aria-checked="${S.skyMove}" data-act="sky-move" class="htog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Moving background</span><span class="tgl ${S.skyMove?'on':''}" aria-hidden="true"></span></button></div>`:'');
 }
 function render(){
   gateSync();
   const v=(location.hash||'#session').slice(1);
-  S.view=VIEWS.some(x=>x[0]===v)?v:'session';
+  S.view=premViews().some(x=>x[0]===v)?v:'session';
   const open=openSession();
   renderHeader();
   const rnet=r=>allClosed().filter(x=>(r==='play')===isPlay(x)).reduce((a,x)=>a+houseNet(x),0);
@@ -1569,7 +1613,7 @@ function render(){
   {let t=$('#rtoast');if(S.toast){if(!t){t=document.createElement('div');t.id='rtoast';t.className='rtoast';document.body.appendChild(t)}t.textContent=S.toast}else if(t)t.remove()}
   const hl=$('#hlogo');if(hl){hl.setAttribute('aria-label',`Showing ${S.role==='play'?'playing':'hosting'} stats. Switch`);hl.setAttribute('aria-expanded',!!S.roleMenu);hl.classList.toggle('open',!!S.roleMenu)}
   const hr=$('#hrole');if(hr)hr.innerHTML=rmenu;
-  $('#nav').innerHTML='<div class="seg">'+VIEWS.map(([k,l])=>`<a href="#${k}" class="${S.view===k?'on':''}" ${S.view===k?'aria-current="page"':''}>${NAVIC[k==='session'&&open?'live':k]}<span>${k==='session'?(open?'Live':'Home'):l}</span>${k==='session'&&open?'<span class="live-dot"></span>':''}</a>`).join('')+'</div>';
+  $('#nav').innerHTML=`<div class="seg${PREM.on?' five':''}">`+premViews().map(([k,l])=>`<a href="#${k}" class="${S.view===k?'on':''}" ${S.view===k?'aria-current="page"':''}>${NAVIC[k==='session'&&open?'live':k]}<span>${k==='session'?(open?'Live':'Home'):l}</span>${k==='session'&&open?'<span class="live-dot"></span>':''}</a>`).join('')+'</div>';
   const tot=allClosed().reduce((a,s)=>a+houseNet(s),0);
   charts.forEach(c=>c.destroy());charts=[];
   let html='';
@@ -1580,10 +1624,11 @@ function render(){
   if(S.update)bars+=`<div class="banner">A new version of the app is ready. <button class="btn sm" data-act="update">Load it</button></div>`;
   if(S.note)html+=`<div class="banner">${esc(S.note)}</div>`;
   if(S.bkMsg)bars+=`<div class="banner">${esc(S.bkMsg)} <button class="btn sm ghost" data-act="bk-dismiss">OK</button></div>`;
+  if(S.view!=='session')html+=premBar();
   homeBars='';if(S.view==='session'&&!open&&!S.past)homeBars=bars;else html+=bars;
   if(S.msg){html+=`<div class="banner bad toast" role="alert">${esc(S.msg)} <button class="btn sm ghost" data-act="dismiss">OK</button></div>`;clearTimeout(S.msgT);const m=S.msg;S.msgT=setTimeout(()=>{if(S.msg===m){S.msg=null;const t=document.querySelector('.banner.toast');if(t)t.remove()}},5000)}
   if(S.mode==='loading')html+=`<div class="empty">Loading your book…</div>`;
-  else html+=({session:viewSession,graphs:viewGraphs,stats:viewStats,history:viewHistory}[S.view])();
+  else html+=({session:viewSession,graphs:viewGraphs,stats:viewStats,history:viewHistory,premium:viewPremium}[S.view])();
   $('#app').innerHTML=html;
   renderSheet();
   space(S.mode!=='loading');
@@ -1927,7 +1972,7 @@ function bdList(pts){
   const [wk,wv]=best('week'),[mk,mv]=best('month'),[lk,lv]=best('loc');
   const wd=new Date(+wk),we=bdPlus(+wk,6);
   const IC={week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',month:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>',loc:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'};
-  const row=(k,t,sub,v)=>`<button class="bd-row" data-act="bd-open" data-k="${k}"><span class="bd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span><span class="bd-m"><b>${t}</b></span>${IC_CHEV}</button>`;
+  const row=(k,t,sub,v)=>`<button class="bd-row" data-act="bd-open" data-k="${k}"><span class="bd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span><span class="bd-m"><b>${t}</b></span>${premLocked()?IC_LOCK:IC_CHEV}</button>`;
   return `<section class="card bd-card">
     ${row('week','By week',`Best: ${dfmt(wd,sh)} – ${wd.getMonth()===we.getMonth()?we.getDate():dfmt(we,sh)}`,wv)}
     ${row('month','By month',`Best: ${MONTHS[+mk%100]}${Math.floor(+mk/100)!==new Date().getFullYear()?' '+Math.floor(+mk/100):''}`,mv)}
@@ -1982,6 +2027,7 @@ function renderBdSheet(){
   document.body.classList.add('sheet-open');
 }
 function viewGraphs(){
+  premGraph();const lk=premLocked();
   if(S.bd)return viewBreakdown();
   const f=S.gf, pts=series(), p=S.players[f.player], quick=GQUICK.some(x=>x[0]===f.range);
   const total=pts.reduce((a,x)=>a+x.v,0), all=gfChips(f), chips=quick?all.filter(c=>c[0]!=='range'):all;
@@ -1989,10 +2035,10 @@ function viewGraphs(){
   const title=f.player==='all'?(S.role==='play'?'Playing net':'Hosting net'):(f.persp==='house'?`Your net vs ${esc(p?.name)}`:`${esc(p?.name)}’s net`);
   return `<div class="gf-top gr-top"><div style="min-width:0"><div class="gr-eye" id="g-eye">${title}</div>
       <b class="mono ${cls(total)}" id="g-total">${money(total)}</b></div>
-      <button class="gf-btn ${chips.length?'on':''}" data-act="gf-open" aria-label="Filter${chips.length?`, ${chips.length} on`:''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter${chips.length?`<span class="gf-n">${chips.length}</span>`:''}</button></div>
+      <button class="gf-btn ${chips.length?'on':''}" data-act="gf-open" aria-label="Filter${lk?', part of Premium':chips.length?`, ${chips.length} on`:''}">${lk?IC_LOCK:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>'}Filter${chips.length?`<span class="gf-n">${chips.length}</span>`:''}</button></div>
   ${chips.length?`<div class="gf-chips">${chips.map(([k,l])=>`<button class="gf-chip" data-act="gf-clear" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
   ${pts.length?`<div class="chartbox"><canvas id="c1" role="img" aria-label="Running total over ${pts.length} session${pts.length===1?'':'s'}, now ${money(total)}"></canvas><div class="g-tip" id="g-tip" aria-hidden="true"></div></div>`:`<div class="empty gr-none">No sessions match these filters. <button class="btn sm ghost" data-act="gf-reset">Clear filters</button></div>`}
-  <div class="gr-seg" role="group" aria-label="Time range">${GQUICK.map(([k,l])=>`<button class="${f.range===k?'on':''}" data-act="gr-range" data-v="${k}" aria-pressed="${f.range===k}">${l}</button>`).join('')}</div>
+  <div class="gr-seg" role="group" aria-label="Time range">${GQUICK.map(([k,l])=>`<button class="${f.range===k?'on':lk?'lk':''}" data-act="gr-range" data-v="${k}" aria-pressed="${f.range===k}"${lk&&k!=='all'?` aria-label="${l}, part of Premium"`:''}>${l}</button>`).join('')}</div>
   ${pts.length?bdList(pts):''}`;
 }
 const GQUICK=[['1m','1M'],['3m','3M'],['6m','6M'],['1y','1Y'],['all','All']];
@@ -2111,6 +2157,7 @@ function playerList(prow,idle,unused){
   </section>`;
 }
 function viewStats(){
+  if(premLocked())return lockedStats();
   const list=inRange(closedSessions()), st=computeStats(list);
   if(!st.n)return noMissions('stats');
   const k=(label,val,sub,c='',hero='')=>`<div class="kpi ${hero}"><small>${label}</small><b class="${c}">${val}</b>${sub?`<span>${sub}</span>`:''}${hero?constellation(list):''}</div>`;
@@ -2193,6 +2240,60 @@ document.addEventListener('focusout',ev=>{if(ev.target.id==='add-name')setTimeou
 document.addEventListener('mousedown',ev=>{const o=ev.target.closest('[data-pick]');if(o){ev.preventDefault();pick(+o.dataset.pick)}});
 document.addEventListener('mousemove',ev=>{const o=ev.target.closest('[data-pick]');if(o&&+o.dataset.pick!==S.dropIx){S.dropIx=+o.dataset.pick;document.querySelectorAll('#pl-drop .opt').forEach((x,i)=>x.classList.toggle('on',i===S.dropIx))}});
 
+/* ---- Premium: the page next to History, what's locked without it, and the plan once someone has it ----
+   PREM.on is the master switch. It is off, so the tab is hidden and everything is free for everyone.
+   PREM.plan is this person's plan: null, or {plan:'year'|'month', renews:time}.
+   Neither is connected to accounts or payments yet. To look at it before then, open the app with ?premium=free or
+   ?premium=member at the end of the address: it only changes what that browser tab shows, and ?premium=off ends it. */
+const PREM={on:false,plan:null,preview:false};
+const PRICE={year:['$39.99','a year'],month:['$4.99','a month']};
+const premLocked=()=>PREM.on&&!PREM.plan;
+const premViews=()=>PREM.on?[...VIEWS,['premium','Premium']]:VIEWS;
+function premPreview(k){
+  PREM.preview=k==='free'||k==='member';PREM.on=PREM.preview;
+  const d=new Date();d.setFullYear(d.getFullYear()+1);PREM.plan=k==='member'?{plan:'year',renews:d.getTime()}:null;
+  try{if(PREM.preview)sessionStorage.setItem('lonestar.premium',k);else sessionStorage.removeItem('lonestar.premium')}catch(e){}}
+try{const k=new URLSearchParams(location.search).get('premium')||sessionStorage.getItem('lonestar.premium');if(k)premPreview(k)}catch(e){}
+/* what a free account can't tap: it goes to the Premium page instead. History, its filter and backups stay free */
+const premStop=(act,b)=>premLocked()&&((act==='gf-open'&&b.dataset.t!=='hf')||(act==='gr-range'&&b.dataset.v!=='all')||['bd-open','p-graph','bk-csv'].includes(act));
+/* the free graph always shows every night */
+function premGraph(){if(premLocked()){S.gf=GF0();S.bd=null}}
+const IC_LOCK='<svg class="pm-lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const premBar=()=>!PREM.preview?'':`<div class="pm-bar" role="group" aria-label="Premium preview"><span>Preview</span>${[['free','Free'],['member','Premium'],['off','Exit']].map(([k,l])=>`<button data-act="prem-show" data-k="${k}" class="${k==='off'?'':(k==='member')===!!PREM.plan?'on':''}">${l}</button>`).join('')}</div>`;
+function viewPremium(){
+  if(PREM.plan){const p=PREM.plan,[amt,per]=PRICE[p.plan];
+    const row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
+    return `<div class="pm pm-has">${moonArt(true)}<h1>You have Premium</h1><p class="pm-sub">Filters, full Stats, breakdowns and exports are all unlocked.</p>
+      <section class="pm-plan" aria-label="Your plan">${row('Plan',p.plan==='year'?'Yearly':'Monthly')}${row('Price',amt+' '+per)}${row('Renews',dfmt(p.renews,{month:'long',day:'numeric',year:'numeric'}))}</section>
+      <button class="ghostb" data-act="prem-manage">Manage subscription</button>${premMsg()}
+      <p class="pm-fine">Change plan, update your card or cancel. If you cancel, you keep Premium until your renewal date.</p></div>`}
+  const pl=S.plan==='month'?'month':'year';
+  const li=(d,t)=>`<li>${NI(d)}<span>${t}</span></li>`;
+  const card=(k,l,tag,sub)=>`<button class="pm-card ${pl===k?'on':''}" data-act="prem-plan" data-k="${k}" role="radio" aria-checked="${pl===k}"><span class="pm-l">${l}${tag?`<i>${tag}</i>`:''}</span><b>${PRICE[k][0]}</b><small>${sub}</small></button>`;
+  return `<div class="pm">${moonArt(true)}<h1>See the whole picture</h1><p class="pm-sub">Premium shows what’s behind your total.</p>
+    <ul>${li('<path d="M4 7h16M7 12h10M10 17h4"/>','Filter your graph by game, place or date')}
+      ${li('<rect x="4" y="11" width="4" height="9" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="16" y="14" width="4" height="6" rx="1"/>','Net per hour, win rate, streaks, and your best and worst nights')}
+      ${li('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>','Breakdowns by week, month and location')}
+      ${li('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>','Export everything to a spreadsheet')}</ul>
+    <div class="pm-cards" role="radiogroup" aria-label="Choose a plan">${card('year','Yearly','Save 33%','$3.33 a month')}${card('month','Monthly','','Cancel any time')}</div>
+    <button class="gf-go" data-act="prem-buy">Get Premium</button>${premMsg()}
+    <p class="pm-fine">${PRICE[pl].join(' ')}. Renews until you cancel.</p></div>`;
+}
+const premMsg=()=>S.premMsg?`<p class="pm-msg" role="status">${esc(S.premMsg)}</p>`:'';
+/* Stats on a free account: the page's shape, blurred, with no real numbers in it */
+function lockedStats(){
+  const t=[S.role==='play'?'Playing net':'Hosting net','Net per hour','Avg net per session','Win rate','Streak','Best session','Worst session','Avg session length','Total buy-ins','Total cash-outs'];
+  return `<div class="pm-lock"><div class="kpis" aria-hidden="true">${t.map((l,i)=>`<div class="kpi"><small>${l}</small><b>${['$000','$00','00%'][i%3]}</b></div>`).join('')}</div>
+    <section><span class="pm-orb" aria-hidden="true"></span><h1>Stats is part of Premium</h1><p>See your net per hour, win rate, streaks, and best and worst nights, worked out from what you’ve already logged.</p>
+      <button class="gf-go" data-act="prem-open">See Premium</button><p class="pm-fine">Your nights stay free in History.</p></section></div>`;
+}
+function premTap(act,b){
+  if(act==='prem-open'){S.premMsg='';S.expMenu=false;if(S.view==='premium')render();else location.hash='#premium';return}
+  if(act==='prem-show'){premPreview(b.dataset.k);S.premMsg='';if(!PREM.on&&S.view==='premium'){location.hash='#session';return}S.anim=true}
+  if(act==='prem-plan'){S.plan=b.dataset.k;S.premMsg=''}
+  if(act==='prem-buy'||act==='prem-manage')S.premMsg='Payments aren’t set up yet. This is only a preview.';
+  render();
+}
 function viewHistory(){
   if(S.editing&&S.sessions[S.editing]&&S.sessions[S.editing].status==='closed')return editor(S.sessions[S.editing],'edit');
   S.editing=null;
@@ -2363,6 +2464,8 @@ document.addEventListener('click',ev=>{
   if(act!=='ask'&&act!=='discard'&&act!=='del'&&act!=='p-del')S.confirm=null;
   if(!['exp-menu','exp-pick','sky-move','acct-sync'].includes(act))S.expMenu=false;
   if(/^g-/.test(act)){gateHandle(act,b);return}
+  if(/^prem-/.test(act)){premTap(act,b);return}
+  if(premStop(act,b)){premTap('prem-open');return}
   switch(act){
     case 'exp-menu':S.expMenu=!S.expMenu;S.expPick=false;break;
     case 'exp-pick':S.expPick=!S.expPick;renderHeader();return;
@@ -2501,7 +2604,7 @@ document.addEventListener('click',ev=>{
       /* the box only shows minutes, so a session shorter than a minute can read as ending before it started: end it now instead */
       if(t<=s.startedAt&&Math.floor(t/6e4)===Math.floor(s.startedAt/6e4))t=Math.max(Date.now(),s.startedAt+1000);
       if(t<=s.startedAt){S.msg='End time has to be after the start time.';break}
-      s.status='closed';s.endedAt=t;save('sessions',s,0);S.ending=false;if((S.role==='play')!==isPlay(s))setRole(isPlay(s)?'play':'host');location.hash='#stats';afterSessionSaved();render();openResult(s.id);return}
+      s.status='closed';s.endedAt=t;save('sessions',s,0);S.ending=false;if((S.role==='play')!==isPlay(s))setRole(isPlay(s)?'play':'host');location.hash=premLocked()?'#history':'#stats';afterSessionSaved();render();openResult(s.id);return}
     case 'rs-done':S.result=null;renderResult();return;
     case 'sh-open':openShare(b.dataset.id);return;
     case 'sh-close':S.share=null;renderShare();return;
@@ -2573,10 +2676,10 @@ window.addEventListener('hashchange',()=>{
   if(launching){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture during a launch: stay on Home */
   /* the back gesture closes the result or share page (ending a session changes the page itself, hence the moment's grace) */
   if(S.share||(S.result&&Date.now()-S.result.at>800)){S.share=null;S.result=null;renderShare();renderResult()}
-  const ix=v=>VIEWS.findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
+  S.premMsg='';const ix=v=>premViews().findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-31e';
+const BUILD='2026-12-31f';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

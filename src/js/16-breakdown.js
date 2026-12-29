@@ -33,7 +33,7 @@ function bdList(pts){
   const [wk,wv]=best('week'),[mk,mv]=best('month'),[lk,lv]=best('loc');
   const wd=new Date(+wk),we=bdPlus(+wk,6);
   const IC={week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',month:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>',loc:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'};
-  const row=(k,t,sub,v)=>`<button class="bd-row" data-act="bd-open" data-k="${k}"><span class="bd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span><span class="bd-m"><b>${t}</b></span>${IC_CHEV}</button>`;
+  const row=(k,t,sub,v)=>`<button class="bd-row" data-act="bd-open" data-k="${k}"><span class="bd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span><span class="bd-m"><b>${t}</b></span>${premLocked()?IC_LOCK:IC_CHEV}</button>`;
   return `<section class="card bd-card">
     ${row('week','By week',`Best: ${dfmt(wd,sh)} – ${wd.getMonth()===we.getMonth()?we.getDate():dfmt(we,sh)}`,wv)}
     ${row('month','By month',`Best: ${MONTHS[+mk%100]}${Math.floor(+mk/100)!==new Date().getFullYear()?' '+Math.floor(+mk/100):''}`,mv)}

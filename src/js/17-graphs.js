@@ -1,4 +1,5 @@
 function viewGraphs(){
+  premGraph();const lk=premLocked();
   if(S.bd)return viewBreakdown();
   const f=S.gf, pts=series(), p=S.players[f.player], quick=GQUICK.some(x=>x[0]===f.range);
   const total=pts.reduce((a,x)=>a+x.v,0), all=gfChips(f), chips=quick?all.filter(c=>c[0]!=='range'):all;
@@ -6,10 +7,10 @@ function viewGraphs(){
   const title=f.player==='all'?(S.role==='play'?'Playing net':'Hosting net'):(f.persp==='house'?`Your net vs ${esc(p?.name)}`:`${esc(p?.name)}’s net`);
   return `<div class="gf-top gr-top"><div style="min-width:0"><div class="gr-eye" id="g-eye">${title}</div>
       <b class="mono ${cls(total)}" id="g-total">${money(total)}</b></div>
-      <button class="gf-btn ${chips.length?'on':''}" data-act="gf-open" aria-label="Filter${chips.length?`, ${chips.length} on`:''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter${chips.length?`<span class="gf-n">${chips.length}</span>`:''}</button></div>
+      <button class="gf-btn ${chips.length?'on':''}" data-act="gf-open" aria-label="Filter${lk?', part of Premium':chips.length?`, ${chips.length} on`:''}">${lk?IC_LOCK:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>'}Filter${chips.length?`<span class="gf-n">${chips.length}</span>`:''}</button></div>
   ${chips.length?`<div class="gf-chips">${chips.map(([k,l])=>`<button class="gf-chip" data-act="gf-clear" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
   ${pts.length?`<div class="chartbox"><canvas id="c1" role="img" aria-label="Running total over ${pts.length} session${pts.length===1?'':'s'}, now ${money(total)}"></canvas><div class="g-tip" id="g-tip" aria-hidden="true"></div></div>`:`<div class="empty gr-none">No sessions match these filters. <button class="btn sm ghost" data-act="gf-reset">Clear filters</button></div>`}
-  <div class="gr-seg" role="group" aria-label="Time range">${GQUICK.map(([k,l])=>`<button class="${f.range===k?'on':''}" data-act="gr-range" data-v="${k}" aria-pressed="${f.range===k}">${l}</button>`).join('')}</div>
+  <div class="gr-seg" role="group" aria-label="Time range">${GQUICK.map(([k,l])=>`<button class="${f.range===k?'on':lk?'lk':''}" data-act="gr-range" data-v="${k}" aria-pressed="${f.range===k}"${lk&&k!=='all'?` aria-label="${l}, part of Premium"`:''}>${l}</button>`).join('')}</div>
   ${pts.length?bdList(pts):''}`;
 }
 const GQUICK=[['1m','1M'],['3m','3M'],['6m','6M'],['1y','1Y'],['all','All']];

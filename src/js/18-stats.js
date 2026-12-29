@@ -74,6 +74,7 @@ function playerList(prow,idle,unused){
   </section>`;
 }
 function viewStats(){
+  if(premLocked())return lockedStats();
   const list=inRange(closedSessions()), st=computeStats(list);
   if(!st.n)return noMissions('stats');
   const k=(label,val,sub,c='',hero='')=>`<div class="kpi ${hero}"><small>${label}</small><b class="${c}">${val}</b>${sub?`<span>${sub}</span>`:''}${hero?constellation(list):''}</div>`;

@@ -334,6 +334,29 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     const err=await pg.evaluate(()=>{if(bdWeekNo(new Date(2027,0,3))!==1)return 'Jan 3 2027 is not week 1';for(let y=2024;y<2030;y++){let want=0;for(let d=bdWeek(new Date(y,0,7));d.getFullYear()===y;d=bdPlus(d,7)){want++;if(bdWeekNo(d)!==want)return `${d.toDateString()} is week ${bdWeekNo(d)}, expected ${want}`;if(bdPlus(d,6).getDay()!==6)return `${d.toDateString()} week does not end on a Saturday`}}return ''});
     if(err)bad(tz+': '+err);await c.close()}});
 
+  /* Premium: off means nothing shows and nothing is locked; the preview link shows both sides of it */
+  await scen('premium',async()=>{
+    {const pg=await open(seed('normal'));const n=await pg.locator('nav a').count();if(n!==4)bad('premium off: '+n+' tabs');await go(pg,'#premium');if(await has(pg,'.pm')||await pg.evaluate(()=>S.view)!=='session')bad('premium off: the page opens anyway');
+      await go(pg,'#stats');if(await has(pg,'.pm-lock')||await has(pg,'.pm-bar'))bad('premium off: Stats is locked');await go(pg,'#graphs');if(await has(pg,'.pm-lk'))bad('premium off: a lock shows');await pg._ctx.close()}
+    for(const [w,h] of [[390,844],[320,568],[844,390]]){const pg=await open(seed('normal'),{w,h});const at=w+'x'+h+' ';await pg.goto(APP+'?premium=free');await pg.waitForTimeout(300);await pg.waitForFunction(()=>!document.getElementById('splash'));
+      if(await pg.locator('nav a').count()!==5)bad(at+'no Premium tab');
+      const over=await pg.evaluate(()=>[...document.querySelectorAll('nav a')].some(a=>a.querySelector('span').getBoundingClientRect().width>a.getBoundingClientRect().width-4));if(over)bad(at+'tab names do not fit');
+      await go(pg,'#stats');if(!await has(pg,'.pm-lock')||/\d/.test((await pg.locator('.pm-lock .kpi b').allInnerTexts()).join('').replace(/0/g,'')))bad(at+'locked Stats missing or shows numbers');await sane(pg,at+'locked stats');
+      await tap(pg,'[data-act=prem-open]');if(await pg.evaluate(()=>S.view)!=='premium')bad(at+'See Premium did not open the page');await sane(pg,at+'premium');
+      if(!/39\.99 a year/.test(await pg.innerText('.pm-fine')))bad('yearly not chosen first');await tap(pg,'[data-act=prem-plan][data-k=month]');if(!/4\.99 a month/.test(await pg.innerText('.pm-fine')))bad('monthly did not change the small print');
+      await tap(pg,'[data-act=prem-buy]');if(!/set up yet/.test(await pg.innerText('.pm-msg')))bad('Get Premium says nothing');
+      for(const sel of ['[data-act=gf-open]','[data-act=gr-range][data-v="1m"]','[data-act=bd-open] >> nth=0']){await go(pg,'#graphs');if(!await has(pg,'#c1'))bad('free: no graph');await tap(pg,sel);await pg.waitForTimeout(250);if(await pg.evaluate(()=>S.view+S.gf.range+!!S.bd+!!S.fd)!=='premiumallfalsefalse')bad(at+'free: '+sel+' is not locked')}
+      await go(pg,'#graphs');await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=exp-pick]');await tap(pg,'[data-act=bk-csv]');await pg.waitForTimeout(250);if(await pg.evaluate(()=>S.view)!=='premium')bad('free: spreadsheet is not locked');
+      await go(pg,'#history');await tap(pg,'[data-act=gf-open]');if(!await has(pg,'.gf-sheet'))bad('free: the History filter should stay free');await tap(pg,'.gf-x');
+      await tap(pg,'[data-act=prem-show][data-k=member]');await go(pg,'#stats');if(await has(pg,'.pm-lock')||!await has(pg,'.kpis'))bad('member: Stats is locked');
+      await go(pg,'#graphs');await tap(pg,'[data-act=gr-range][data-v="1m"]');if(await pg.evaluate(()=>S.gf.range)!=='1m')bad('member: range is locked');
+      await go(pg,'#premium');if(!/You have Premium/.test(await pg.innerText('main')))bad('member: no plan page');await sane(pg,at+'member');
+      await tap(pg,'[data-act=prem-show][data-k=off]');await pg.waitForTimeout(250);if(await pg.locator('nav a').count()!==4||await pg.evaluate(()=>S.view)!=='session')bad('Exit did not end the preview');
+      await pg._ctx.close()}
+    /* closing a night on a free account lands on History, not on a locked page */
+    {const pg=await open(seed('normal'));await pg.goto(APP+'?premium=free');await pg.waitForTimeout(500);await pg.waitForFunction(()=>!document.getElementById('splash'));await go(pg,'#session');await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');await setup(pg);await pg.fill('#add-name','Q');await pg.keyboard.press('Enter');await pg.waitForTimeout(200);
+      await tap(pg,'[data-act=bust] >> nth=0');await tap(pg,'[data-act=end-start]');await tap(pg,'[data-act=end]');await pg.waitForTimeout(300);if(await pg.evaluate(()=>S.view)!=='history'||!await has(pg,'.rs'))bad('free: closing a night went to the wrong page');await pg._ctx.close()}});
+
   await scen('persistence',async()=>{const pg=await open(seed('normal'));await tap(pg,'#hlogo');await tap(pg,'[data-act=role-set][data-r=play]');
     await go(pg,'#session');await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=sky-move]');
     await pg.reload();await pg.waitForTimeout(500);const r=await pg.evaluate(()=>[S.role,S.skyMove,document.querySelector('#logo-l').textContent]);

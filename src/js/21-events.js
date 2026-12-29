@@ -15,6 +15,8 @@ document.addEventListener('click',ev=>{
   if(act!=='ask'&&act!=='discard'&&act!=='del'&&act!=='p-del')S.confirm=null;
   if(!['exp-menu','exp-pick','sky-move','acct-sync'].includes(act))S.expMenu=false;
   if(/^g-/.test(act)){gateHandle(act,b);return}
+  if(/^prem-/.test(act)){premTap(act,b);return}
+  if(premStop(act,b)){premTap('prem-open');return}
   switch(act){
     case 'exp-menu':S.expMenu=!S.expMenu;S.expPick=false;break;
     case 'exp-pick':S.expPick=!S.expPick;renderHeader();return;
@@ -153,7 +155,7 @@ document.addEventListener('click',ev=>{
       /* the box only shows minutes, so a session shorter than a minute can read as ending before it started: end it now instead */
       if(t<=s.startedAt&&Math.floor(t/6e4)===Math.floor(s.startedAt/6e4))t=Math.max(Date.now(),s.startedAt+1000);
       if(t<=s.startedAt){S.msg='End time has to be after the start time.';break}
-      s.status='closed';s.endedAt=t;save('sessions',s,0);S.ending=false;if((S.role==='play')!==isPlay(s))setRole(isPlay(s)?'play':'host');location.hash='#stats';afterSessionSaved();render();openResult(s.id);return}
+      s.status='closed';s.endedAt=t;save('sessions',s,0);S.ending=false;if((S.role==='play')!==isPlay(s))setRole(isPlay(s)?'play':'host');location.hash=premLocked()?'#history':'#stats';afterSessionSaved();render();openResult(s.id);return}
     case 'rs-done':S.result=null;renderResult();return;
     case 'sh-open':openShare(b.dataset.id);return;
     case 'sh-close':S.share=null;renderShare();return;
@@ -225,5 +227,5 @@ window.addEventListener('hashchange',()=>{
   if(launching){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture during a launch: stay on Home */
   /* the back gesture closes the result or share page (ending a session changes the page itself, hence the moment's grace) */
   if(S.share||(S.result&&Date.now()-S.result.at>800)){S.share=null;S.result=null;renderShare();renderResult()}
-  const ix=v=>VIEWS.findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
+  S.premMsg='';const ix=v=>premViews().findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});

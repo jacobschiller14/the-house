@@ -1,0 +1,43 @@
+/* Premium: the page, the plan, and what's locked without it */
+.pm{display:flex;flex-direction:column;max-width:440px;margin:0 auto}
+.pm .mart{--m:clamp(132px,22.5vh,190px);margin:12px auto 30px}
+.pm-has .mart{--m:clamp(150px,26vh,216px);margin:20px auto 40px}
+.pm h1,.pm-lock h1{margin:0;text-align:center;font-family:var(--display);font-weight:700;letter-spacing:-.02em;line-height:1.15;font-size:29px;text-wrap:balance}
+.pm-sub{margin:6px 0 0;text-align:center;font-size:15px;line-height:1.42;color:#b3bac4;text-wrap:balance}
+.pm ul{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:15.5px;line-height:1.35}
+.pm li{display:flex;gap:14px;align-items:center}
+.pm li svg{width:22px;height:22px;flex:none;color:var(--accent)}
+.pm-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.pm-card{display:flex;flex-direction:column;gap:4px;padding:12px 13px;border-radius:16px;border:1.5px solid rgba(var(--acc-rgb),.2);background:rgba(14,15,17,.7);color:var(--text);text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.pm-card.on{border-color:var(--accent);background:rgba(var(--acc2-rgb),.18);box-shadow:0 0 18px rgba(var(--acc-rgb),.16)}
+.pm-l{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:21px;font-size:14px;font-weight:600}
+.pm-l i{font-style:normal;font-size:12px;font-weight:700;color:var(--onaccent);background:var(--accent);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.pm-card b{font-size:23px;letter-spacing:-.02em}
+.pm-card small{font-size:13px;color:#b3bac4}
+.pm .gf-go{margin-top:14px}
+.pm .ghostb{margin-top:16px;min-height:52px}
+.pm-fine{margin:10px 0 0;text-align:center;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.pm-msg{margin:12px 0 0;text-align:center;font-size:14px;color:var(--warn)}
+.pm-plan{margin-top:22px;border:1px solid rgba(var(--acc-rgb),.16);border-radius:18px;background:rgba(16,20,27,.86)}
+.pm-plan div{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;font-size:15.5px;border-bottom:1px solid rgba(var(--acc-rgb),.1)}
+.pm-plan div:last-child{border-bottom:0}
+.pm-plan span{color:#b3bac4} .pm-plan b{font-weight:600;text-align:right}
+.pm-lock{position:relative;min-height:470px}
+.pm-lock .kpis{opacity:.6} .pm-lock .kpi b{filter:blur(9px);user-select:none}
+.pm-lock section{position:absolute;left:0;right:0;top:78px;max-width:440px;margin:0 auto;padding:26px 22px 22px;border-radius:24px;border:1px solid rgba(var(--acc-rgb),.26);background:#11151c;box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:center}
+.pm-lock h1{font-size:24px;margin-top:18px}
+.pm-lock section>p:not(.pm-fine){margin:8px 0 0;font-size:15px;line-height:1.45;color:#b3bac4}
+.pm-lock .gf-go{width:100%;margin-top:20px}
+.pm-orb{display:block;width:74px;height:74px;margin:0 auto;border-radius:50%;background:url(img/moon.webp) center/100.5% no-repeat;box-shadow:0 0 20px 3px rgba(225,240,255,.45)}
+.pm-lk{width:15px;height:15px;flex:none}
+.bd-row .pm-lk{color:var(--muted)}
+.hexp .pm-lk{margin-left:auto;color:var(--muted)}
+.gr-seg button.lk{color:#7f8996}
+/* five tabs: a little less room each */
+nav .five a{letter-spacing:.07em;font-size:9.5px}
+@media (max-width:359px){nav .five a{letter-spacing:0;font-size:9px}}
+/* only in the preview */
+.pm-bar{display:flex;align-items:center;gap:6px;margin:0 0 12px;padding:5px 5px 5px 14px;border-radius:14px;border:1px dashed rgba(var(--acc-rgb),.35);font-size:13px;color:var(--muted)}
+.pm-bar span{margin-right:auto}
+.pm-bar button{min-height:36px;padding:0 13px;border:0;border-radius:10px;background:none;color:var(--text);font-weight:600;cursor:pointer}
+.pm-bar button.on{background:var(--accent);color:var(--onaccent)}
