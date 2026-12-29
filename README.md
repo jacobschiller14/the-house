@@ -40,7 +40,7 @@ Order matters. JS files run top to bottom as one script, so a file can use anyth
 | 17-graphs | the Graphs page and chart drawing |
 | 18-stats | the Stats page, player cards |
 | 19-player-picker | saved-player dropdown when adding someone |
-| 19-premium | the Premium page, locked Stats, the plan screen, and `PREM`, the switch (`PREM_NOW`: free for everyone for now; `?premium=free`, `?premium=trial` or `?premium=member` previews the other states) |
+| 19-premium | the Premium page, locked Stats, the plan screen, and `PREM`, this person's plan. It follows the switches in the admin app (`my_premium`, kept on the phone for offline); `?premium=free`, `trial`, `week`, `gift` or `member` previews a state |
 | 20-players-history | the History page |
 | 21-events | every tap, change and key handler (the big `switch(act)`) |
 | 22-auto-update | `BUILD` version and the update check |
@@ -86,4 +86,4 @@ Rules that keep one change from breaking another:
 Sessions are saved on the phone first and synced to Supabase (`docs` table, one row per player, session or setting) when signed in. Profiles live in `profiles`. Row-level security limits every user to their own rows. Codes are 8 digits and use the Confirm signup and Reset Password email templates (`{{ .Token }}`).
 
 ## Admin app
-`admin/` is a separate page (`/the-house/admin/`) with its own sign-in. It calls two database functions, `admin_accounts()` and `admin_account(account)`, which refuse anyone not in the `admins` table; that table can only be changed in the Supabase SQL editor. The one change it can make is `admin_set_active(account, active)`: deactivating sets `auth.users.banned_until` and ends the account's sign-ins (nothing is deleted). Only sign-ups that never entered their email code can be deactivated. Its content policy allows no inline scripts or styles. Tested by `tests/admin.js`.
+`admin/` is a separate page (`/the-house/admin/`) with its own sign-in. It calls two database functions, `admin_accounts()` and `admin_account(account)`, which refuse anyone not in the `admins` table; that table can only be changed in the Supabase SQL editor. It sets Premium with `admin_set_premium(account, premium)` for one person and `admin_set_premium_mode(mode)` for everyone (`off`, `free` or `paid`, which starts a free week). The only other change it can make is `admin_set_active(account, active)`: deactivating sets `auth.users.banned_until` and ends the account's sign-ins (nothing is deleted). Only sign-ups that never entered their email code can be deactivated. Its content policy allows no inline scripts or styles. Tested by `tests/admin.js`.

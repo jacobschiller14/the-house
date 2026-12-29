@@ -47,6 +47,7 @@ const cloud=(()=>{
     busy=true;st.state='syncing';cloudUI();
     try{
       await fresh(); if(!auth)return;
+      if(Date.now()-planAt>3e5)askPlan();
       // push
       const keys=Object.keys(outbox), snap=keys.map(k=>outbox[k].t);
       if(keys.length){
@@ -76,8 +77,17 @@ const cloud=(()=>{
     }catch(e){st.state='error';st.err=navigator.onLine===false?'Offline — will sync when you’re back online.':'Sync problem: '+e.message}
     finally{busy=false;cloudUI();if(again){again=false;soon(800)}}
   }
-  async function syncNow(){clearTimeout(timer);for(let i=0;i<40&&busy;i++)await new Promise(r=>setTimeout(r,250));await sync();return st.state==='idle'}
-  function begin(a,email){setAuth({...a,user:a.user||{email}});st.state='idle';st.err='';try{localStorage.removeItem(PK)}catch(e){}return auth.uid}
+  /* this account's Premium plan, worked out by the database: asked on opening, on coming back to the screen, and every 5 minutes.
+     The answer is kept on the phone, so with no internet (or if asking fails) the last one still counts */
+  const PLK='lonestar.plan';let planAt=0;
+  async function askPlan(){
+    const me=auth.uid;planAt=Date.now();
+    try{const r=await api('/rest/v1/rpc/my_premium',{method:'POST',body:'{}'});if(!auth||auth.uid!==me)return;
+      if(r&&r.mode){wr(PLK,{uid:me,mode:r.mode,plan:r.plan,ends:Date.parse(r.ends)||0,gift:!!r.gift});premLoad(true)}}
+    catch(e){planAt=0}
+  }
+  async function syncNow(){planAt=0;clearTimeout(timer);for(let i=0;i<40&&busy;i++)await new Promise(r=>setTimeout(r,250));await sync();return st.state==='idle'}
+  function begin(a,email){planAt=0;setAuth({...a,user:a.user||{email}});st.state='idle';st.err='';try{localStorage.removeItem(PK)}catch(e){}return auth.uid}
   async function signIn(email,password){const a=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});return begin(a,email)}
   /* returns 'code' when a confirmation code was emailed, 'in' if signed straight in, 'exists' if the email already has an account */
   async function signUp(email,password){const a=await api('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password})});
@@ -87,7 +97,7 @@ const cloud=(()=>{
   async function recover(email){await api('/auth/v1/recover',{method:'POST',body:JSON.stringify({email})})}
   async function setPassword(password){await fresh();await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password})})}
   async function verify(email,token,type='email'){
-    const a=await api('/auth/v1/verify',{method:'POST',body:JSON.stringify({type,email,token})});
+    const a=await api('/auth/v1/verify',{method:'POST',body:JSON.stringify({type,email,token})});planAt=0;
     setAuth({...a,user:a.user||{email}});st.state='idle';st.err='';
     try{localStorage.removeItem(PK)}catch(e){}
     return auth.uid;
@@ -100,7 +110,7 @@ const cloud=(()=>{
     await api('/rest/v1/profiles?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(row)});profile={display_name:row.display_name,avatar:row.avatar,color:row.color};wr(PFK,profile);cloudUI()}
   async function deleteAccount(){await fresh();await api('/rest/v1/rpc/delete_my_account',{method:'POST',body:'{}'})}
   /* forget everything this phone knows about the account: used on sign-out and account deletion */
-  function forget(){outbox={};wr(OK,outbox);try{localStorage.removeItem(PK);localStorage.removeItem(PFK);localStorage.removeItem('lonestar.linked')}catch(e){}profile=null;st.last=0}
+  function forget(){outbox={};wr(OK,outbox);try{localStorage.removeItem(PK);localStorage.removeItem(PFK);localStorage.removeItem('lonestar.linked');localStorage.removeItem(PLK)}catch(e){}profile=null;st.last=0;planAt=0;premLoad()}
   async function setUsername(name){
     await fresh();
     const u=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({data:{username:name}})});
@@ -112,12 +122,12 @@ const cloud=(()=>{
     cloudUI();
   }
   if(on()){
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auth)soon(300)});
-    window.addEventListener('online',()=>{if(auth)soon(300)});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auth){planAt=0;soon(300)}});
+    window.addEventListener('online',()=>{if(auth){planAt=0;soon(300)}});
     setInterval(()=>{if(!document.hidden&&auth)sync()},60000);
   }
   if(auth&&!auth.uid){auth.uid=jwtSub(auth.access_token);wr(AK,auth)}
-  return {on,mark,markAll,sync,syncNow,soon,verify,signIn,signUp,resendSignup,recover,setPassword,signOut,setUsername,getProfile,saveProfile,deleteAccount,forget,get profile(){return profile},get uid(){return auth?.uid||''},get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
+  return {on,mark,markAll,sync,syncNow,soon,verify,signIn,signUp,resendSignup,recover,setPassword,signOut,setUsername,getProfile,saveProfile,deleteAccount,forget,get plan(){const p=rd(PLK,null);return p&&auth&&p.uid===auth.uid?p:null},get profile(){return profile},get uid(){return auth?.uid||''},get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
 })();
 function persistLocal(){
   try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,players:S.players,sessions:S.sessions,games:S.games||null}));S.localOK=true}

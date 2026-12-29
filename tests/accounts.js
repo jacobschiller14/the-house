@@ -262,6 +262,31 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
     await X.unroute(/rest\/v1\/docs/);await X.evaluate(()=>cloud.syncNow());expect(/^Synced/.test(await line(X)),'and the next sync goes through');
     await shot(X,'import-synced');await X.context().close();await Y.context().close(); }
 
+  console.log('7g. Premium follows the admin switches');
+  { const post=(p,b,t)=>fetch(SB+p,{method:'POST',headers:{'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:JSON.stringify(b)}).then(r=>r.text()).then(x=>x?JSON.parse(x):null);
+    await post('/auth/v1/signup',{email:'boss@test.com',password:PW});const T=(await post('/auth/v1/verify',{type:'signup',email:'boss@test.com',token:'12345678'})).access_token;
+    const mode=m=>post('/rest/v1/rpc/admin_set_premium_mode',{new_mode:m},T),gift=(id,on)=>post('/rest/v1/rpc/admin_set_premium',{account:id,premium:on},T);
+    const X=await phone(null,{w:390,h:844});await signUp(X,'prem@test.com');await X.waitForSelector('#pf-name');await X.fill('#pf-name','Pat');await X.click('[data-act=g-profile]');const inside=P=>P.waitForFunction(()=>!document.querySelector('#gate-root .gate')&&!document.querySelector('#splash'));await inside(X);
+    await X.evaluate(()=>{S.sessions.z1={id:'z1',status:'closed',game:'Blackjack',location:'Dorm',startedAt:Date.now()-1728e5,endedAt:Date.now()-1692e5,entries:[]};render()});
+    const see=async(P=X)=>{await P.evaluate(()=>cloud.syncNow());await P.waitForTimeout(500);const go=async h=>{await P.evaluate(h=>{location.hash=h},h);await P.waitForTimeout(250)};await go('#stats');const lock=await P.locator('.pm-lock').count();await go('#premium');const tabs=await P.locator('nav a').count();return {tabs,lock,t:tabs===5?(await P.innerText('main')).replace(/\s+/g,' '):''}};
+    const id=await X.evaluate(()=>cloud.uid);let v=await see();expect(v.tabs===5&&!v.lock&&/Free trial/.test(v.t)&&!/Ends/.test(v.t),'free for all: free trial, no end date');expect(await X.evaluate(()=>!!cloud.plan),'the answer came from the database');
+    await mode('off');v=await see();expect(v.tabs===4&&!v.lock,'off: no Premium tab, nothing locked');
+    await mode('paid');v=await see();expect(!v.lock&&/free week ends in 7 days/.test(v.t)&&/Ends \w+ \d+, 20/.test(v.t)&&!(await sideways(X)),'paid: free week with its end date ('+v.t.slice(0,90)+')');await shot(X,'premium-week');
+    await fetch(SB+'/_age?days=6.5');v=await see();expect(/ends in 12 hours/.test(v.t),'last day counts in hours');
+    // the week runs out while a filter sheet is open and a range is chosen
+    await X.evaluate(()=>{location.hash='#graphs'});await X.waitForTimeout(300);await X.click('[data-act=gr-range][data-v="1m"]');await X.click('[data-act=gf-open]');await fetch(SB+'/_age?days=1');
+    v=await see();expect(v.lock===1&&/free week has ended/.test(v.t)&&/Get Premium/.test(v.t)&&!await X.locator('.gf-sheet').count(),'week over: Stats locked, prices shown');await shot(X,'premium-ended');
+    expect(await X.evaluate(()=>{location.hash='#graphs';render();return S.gf.range})==='all','the graph is back to all nights');await X.evaluate(()=>{location.hash='#premium'});await X.waitForTimeout(200);
+    await X.click('[data-act=prem-buy]');expect(/can’t buy Premium just yet/.test(await X.innerText('main')),'the button says Premium can’t be bought yet');
+    // coming back to the app is enough to pick up a change
+    await gift(id,true);await X.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await X.waitForTimeout(1200);v={t:(await X.innerText('main')).replace(/\s+/g,' ')};expect(/You have Premium/.test(v.t)&&/Plan Premium Price Free Renews$/.test(v.t.trim()),'a gift shows up on coming back ('+v.t+')');await shot(X,'premium-gift');
+    // no internet: the last answer stands, also after a restart
+    await gift(id,false);await X.route(/127\.0\.0\.1:8790/,r=>r.abort());await X.reload();await inside(X);v=await see();expect(!v.lock&&/You have Premium/.test(v.t),'offline: keeps the last answer');
+    await X.unroute(/127\.0\.0\.1:8790/);v=await see();expect(v.lock===1,'back online: the gift is gone');await X.reload();await inside(X);expect(await X.evaluate(()=>premLocked()),'locked from the first moment after a restart');
+    // another account on the same phone does not inherit it
+    await gift((await dump()).users['old@test.com'],true);await X.evaluate(()=>{cloud.signOut();wipeLocal();S.gate={step:'welcome'};renderGate();render()});expect(await X.evaluate(()=>!cloud.plan&&!localStorage.getItem('lonestar.plan')),'signing out forgets the plan');
+    await mode('free');await X.context().close(); }
+
   console.log('8. Delete account');
   await E.click('[data-act=exp-menu]');await E.click('[data-act=acct-page]');await E.waitForTimeout(400);
   await E.click('[data-act=ac-del]');await shot(E,'delete');
