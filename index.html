@@ -861,7 +861,8 @@ nav .five a{letter-spacing:.07em;font-size:9.5px}
 /* only in the preview */
 .pm-bar{display:flex;align-items:center;gap:6px;margin:0 0 12px;padding:5px 5px 5px 14px;border-radius:14px;border:1px dashed rgba(var(--acc-rgb),.35);font-size:13px;color:var(--muted)}
 .pm-bar span{margin-right:auto}
-.pm-bar button{min-height:36px;padding:0 13px;border:0;border-radius:10px;background:none;color:var(--text);font-weight:600;cursor:pointer}
+@media (max-width:359px){.pm-bar{padding-left:5px;justify-content:space-between}.pm-bar span{display:none}}
+.pm-bar button{min-height:36px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--text);font-weight:600;cursor:pointer}
 .pm-bar button.on{background:var(--accent);color:var(--onaccent)}
 </style>
 </head>
@@ -2242,16 +2243,17 @@ document.addEventListener('mousemove',ev=>{const o=ev.target.closest('[data-pick
 
 /* ---- Premium: the page next to History, what's locked without it, and the plan once someone has it ----
    PREM.on is the master switch. It is off, so the tab is hidden and everything is free for everyone.
-   PREM.plan is this person's plan: null, or {plan:'year'|'month', renews:time}.
-   Neither is connected to accounts or payments yet. To look at it before then, open the app with ?premium=free or
+   PREM.plan is this person's plan: null, {plan:'year'|'month', renews:time},
+   or {plan:'trial'} while Premium is free for everyone.
+   Neither is connected to accounts or payments yet. To look at it before then, open the app with ?premium=free, ?premium=trial or
    ?premium=member at the end of the address: it only changes what that browser tab shows, and ?premium=off ends it. */
 const PREM={on:false,plan:null,preview:false};
 const PRICE={year:['$39.99','a year'],month:['$4.99','a month']};
 const premLocked=()=>PREM.on&&!PREM.plan;
 const premViews=()=>PREM.on?[...VIEWS,['premium','Premium']]:VIEWS;
 function premPreview(k){
-  PREM.preview=k==='free'||k==='member';PREM.on=PREM.preview;
-  const d=new Date();d.setFullYear(d.getFullYear()+1);PREM.plan=k==='member'?{plan:'year',renews:d.getTime()}:null;
+  PREM.preview=['free','trial','member'].includes(k);PREM.on=PREM.preview;
+  const d=new Date();d.setFullYear(d.getFullYear()+1);PREM.plan=k==='member'?{plan:'year',renews:d.getTime()}:k==='trial'?{plan:'trial'}:null;
   try{if(PREM.preview)sessionStorage.setItem('lonestar.premium',k);else sessionStorage.removeItem('lonestar.premium')}catch(e){}}
 try{const k=new URLSearchParams(location.search).get('premium')||sessionStorage.getItem('lonestar.premium');if(k)premPreview(k)}catch(e){}
 /* what a free account can't tap: it goes to the Premium page instead. History, its filter and backups stay free */
@@ -2259,14 +2261,14 @@ const premStop=(act,b)=>premLocked()&&((act==='gf-open'&&b.dataset.t!=='hf')||(a
 /* the free graph always shows every night */
 function premGraph(){if(premLocked()){S.gf=GF0();S.bd=null}}
 const IC_LOCK='<svg class="pm-lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-const premBar=()=>!PREM.preview?'':`<div class="pm-bar" role="group" aria-label="Premium preview"><span>Preview</span>${[['free','Free'],['member','Premium'],['off','Exit']].map(([k,l])=>`<button data-act="prem-show" data-k="${k}" class="${k==='off'?'':(k==='member')===!!PREM.plan?'on':''}">${l}</button>`).join('')}</div>`;
+const premBar=()=>!PREM.preview?'':`<div class="pm-bar" role="group" aria-label="Premium preview"><span>Preview</span>${[['free','Free'],['trial','Trial'],['member','Premium'],['off','Exit']].map(([k,l])=>`<button data-act="prem-show" data-k="${k}" class="${k===(!PREM.plan?'free':PREM.plan.plan==='trial'?'trial':'member')?'on':''}">${l}</button>`).join('')}</div>`;
 function viewPremium(){
-  if(PREM.plan){const p=PREM.plan,[amt,per]=PRICE[p.plan];
+  if(PREM.plan){const p=PREM.plan,free=p.plan==='trial',[amt,per]=PRICE[p.plan]||[];
     const row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
     return `<div class="pm pm-has">${moonArt(true)}<h1>You have Premium</h1><p class="pm-sub">Filters, full Stats, breakdowns and exports are all unlocked.</p>
-      <section class="pm-plan" aria-label="Your plan">${row('Plan',p.plan==='year'?'Yearly':'Monthly')}${row('Price',amt+' '+per)}${row('Renews',dfmt(p.renews,{month:'long',day:'numeric',year:'numeric'}))}</section>
-      <button class="ghostb" data-act="prem-manage">Manage subscription</button>${premMsg()}
-      <p class="pm-fine">Change plan, update your card or cancel. If you cancel, you keep Premium until your renewal date.</p></div>`}
+      <section class="pm-plan" aria-label="Your plan">${row('Plan',free?'Free trial':p.plan==='year'?'Yearly':'Monthly')}${row('Price',free?'Free':amt+' '+per)}${row('Renews',free?'':dfmt(p.renews,{month:'long',day:'numeric',year:'numeric'}))}</section>
+      ${free?'':`<button class="ghostb" data-act="prem-manage">Manage subscription</button>${premMsg()}
+      <p class="pm-fine">Change plan, update your card or cancel. If you cancel, you keep Premium until your renewal date.</p>`}</div>`}
   const pl=S.plan==='month'?'month':'year';
   const li=(d,t)=>`<li>${NI(d)}<span>${t}</span></li>`;
   const card=(k,l,tag,sub)=>`<button class="pm-card ${pl===k?'on':''}" data-act="prem-plan" data-k="${k}" role="radio" aria-checked="${pl===k}"><span class="pm-l">${l}${tag?`<i>${tag}</i>`:''}</span><b>${PRICE[k][0]}</b><small>${sub}</small></button>`;
@@ -2679,7 +2681,7 @@ window.addEventListener('hashchange',()=>{
   S.premMsg='';const ix=v=>premViews().findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-31f';
+const BUILD='2026-12-31g';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

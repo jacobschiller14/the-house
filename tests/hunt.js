@@ -351,6 +351,9 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
       await tap(pg,'[data-act=prem-show][data-k=member]');await go(pg,'#stats');if(await has(pg,'.pm-lock')||!await has(pg,'.kpis'))bad('member: Stats is locked');
       await go(pg,'#graphs');await tap(pg,'[data-act=gr-range][data-v="1m"]');if(await pg.evaluate(()=>S.gf.range)!=='1m')bad('member: range is locked');
       await go(pg,'#premium');if(!/You have Premium/.test(await pg.innerText('main')))bad('member: no plan page');await sane(pg,at+'member');
+      /* free for everyone: all unlocked, nothing to pay, renew or manage */
+      await tap(pg,'[data-act=prem-show][data-k=trial]');const tr=await pg.evaluate(()=>[...document.querySelectorAll('.pm-plan div')].map(d=>[...d.children].map(x=>x.textContent).join('=')).join('|'));if(tr!=='Plan=Free trial|Price=Free|Renews=')bad('trial: plan reads '+tr);if(await has(pg,'[data-act=prem-manage]'))bad('trial: nothing to manage');await sane(pg,at+'trial');
+      await go(pg,'#stats');if(await has(pg,'.pm-lock'))bad('trial: Stats is locked');await go(pg,'#premium');
       await tap(pg,'[data-act=prem-show][data-k=off]');await pg.waitForTimeout(250);if(await pg.locator('nav a').count()!==4||await pg.evaluate(()=>S.view)!=='session')bad('Exit did not end the preview');
       await pg._ctx.close()}
     /* closing a night on a free account lands on History, not on a locked page */

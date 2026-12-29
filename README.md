@@ -40,7 +40,7 @@ Order matters. JS files run top to bottom as one script, so a file can use anyth
 | 17-graphs | the Graphs page and chart drawing |
 | 18-stats | the Stats page, player cards |
 | 19-player-picker | saved-player dropdown when adding someone |
-| 19-premium | the Premium page, locked Stats, the plan screen, and `PREM`, the switch that turns it all on (off for now; `?premium=free` or `?premium=member` previews it) |
+| 19-premium | the Premium page, locked Stats, the plan screen, and `PREM`, the switch that turns it all on (off for now; `?premium=free`, `?premium=trial` or `?premium=member` previews it) |
 | 20-players-history | the History page |
 | 21-events | every tap, change and key handler (the big `switch(act)`) |
 | 22-auto-update | `BUILD` version and the update check |
