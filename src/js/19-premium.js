@@ -1,16 +1,18 @@
 /* ---- Premium: the page next to History, what's locked without it, and the plan once someone has it ----
-   PREM.on is the master switch. It is off, so the tab is hidden and everything is free for everyone.
+   PREM_NOW is what everyone gets today: Premium free for all, so the tab shows and nothing is locked.
+   PREM.on is the master switch; off hides the tab and unlocks everything.
    PREM.plan is this person's plan: null, {plan:'year'|'month', renews:time},
    or {plan:'trial'} while Premium is free for everyone.
    Neither is connected to accounts or payments yet. To look at it before then, open the app with ?premium=free, ?premium=trial or
    ?premium=member at the end of the address: it only changes what that browser tab shows, and ?premium=off ends it. */
-const PREM={on:false,plan:null,preview:false};
+const PREM_NOW={on:true,plan:{plan:'trial'}};
+const PREM={...PREM_NOW,preview:false};
 const PRICE={year:['$39.99','a year'],month:['$4.99','a month']};
 const premLocked=()=>PREM.on&&!PREM.plan;
 const premViews=()=>PREM.on?[...VIEWS,['premium','Premium']]:VIEWS;
 function premPreview(k){
-  PREM.preview=['free','trial','member'].includes(k);PREM.on=PREM.preview;
-  const d=new Date();d.setFullYear(d.getFullYear()+1);PREM.plan=k==='member'?{plan:'year',renews:d.getTime()}:k==='trial'?{plan:'trial'}:null;
+  PREM.preview=['free','trial','member'].includes(k);PREM.on=PREM.preview||PREM_NOW.on;
+  const d=new Date();d.setFullYear(d.getFullYear()+1);PREM.plan=k==='member'?{plan:'year',renews:d.getTime()}:k==='trial'?{plan:'trial'}:k==='free'?null:PREM_NOW.plan;
   try{if(PREM.preview)sessionStorage.setItem('lonestar.premium',k);else sessionStorage.removeItem('lonestar.premium')}catch(e){}}
 try{const k=new URLSearchParams(location.search).get('premium')||sessionStorage.getItem('lonestar.premium');if(k)premPreview(k)}catch(e){}
 /* what a free account can't tap: it goes to the Premium page instead. History, its filter and backups stay free */

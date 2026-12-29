@@ -334,9 +334,12 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     const err=await pg.evaluate(()=>{if(bdWeekNo(new Date(2027,0,3))!==1)return 'Jan 3 2027 is not week 1';for(let y=2024;y<2030;y++){let want=0;for(let d=bdWeek(new Date(y,0,7));d.getFullYear()===y;d=bdPlus(d,7)){want++;if(bdWeekNo(d)!==want)return `${d.toDateString()} is week ${bdWeekNo(d)}, expected ${want}`;if(bdPlus(d,6).getDay()!==6)return `${d.toDateString()} week does not end on a Saturday`}}return ''});
     if(err)bad(tz+': '+err);await c.close()}});
 
-  /* Premium: off means nothing shows and nothing is locked; the preview link shows both sides of it */
+  /* Premium: free for everyone today; off means nothing shows and nothing is locked; the preview link shows both sides of it */
   await scen('premium',async()=>{
-    {const pg=await open(seed('normal'));const n=await pg.locator('nav a').count();if(n!==4)bad('premium off: '+n+' tabs');await go(pg,'#premium');if(await has(pg,'.pm')||await pg.evaluate(()=>S.view)!=='session')bad('premium off: the page opens anyway');
+    {const pg=await open(seed('normal'));if(await pg.locator('nav a').count()!==5)bad('no Premium tab');if(await has(pg,'.pm-bar'))bad('preview bar shows to everyone');
+      await tap(pg,'nav a[href="#premium"]');const tx=await pg.innerText('main');if(!/You have Premium/.test(tx)||!/Free trial/.test(tx)||/\$|Get Premium/.test(tx))bad('today everyone should have the free trial');
+      await go(pg,'#stats');if(await has(pg,'.pm-lock'))bad('today: Stats is locked');await go(pg,'#graphs');if(await has(pg,'.pm-lk'))bad('today: a lock shows');await tap(pg,'[data-act=gr-range][data-v="1m"]');if(await pg.evaluate(()=>S.gf.range)!=='1m')bad('today: range is locked');await pg._ctx.close()}
+    {const pg=await open(seed('normal'));await pg.evaluate(()=>{PREM.on=false;PREM.plan=null;render()});const n=await pg.locator('nav a').count();if(n!==4)bad('premium off: '+n+' tabs');await go(pg,'#premium');if(await has(pg,'.pm')||await pg.evaluate(()=>S.view)!=='session')bad('premium off: the page opens anyway');
       await go(pg,'#stats');if(await has(pg,'.pm-lock')||await has(pg,'.pm-bar'))bad('premium off: Stats is locked');await go(pg,'#graphs');if(await has(pg,'.pm-lk'))bad('premium off: a lock shows');await pg._ctx.close()}
     for(const [w,h] of [[390,844],[320,568],[844,390]]){const pg=await open(seed('normal'),{w,h});const at=w+'x'+h+' ';await pg.goto(APP+'?premium=free');await pg.waitForTimeout(300);await pg.waitForFunction(()=>!document.getElementById('splash'));
       if(await pg.locator('nav a').count()!==5)bad(at+'no Premium tab');
@@ -354,7 +357,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
       /* free for everyone: all unlocked, nothing to pay, renew or manage */
       await tap(pg,'[data-act=prem-show][data-k=trial]');const tr=await pg.evaluate(()=>[...document.querySelectorAll('.pm-plan div')].map(d=>[...d.children].map(x=>x.textContent).join('=')).join('|'));if(tr!=='Plan=Free trial|Price=Free|Renews=')bad('trial: plan reads '+tr);if(await has(pg,'[data-act=prem-manage]'))bad('trial: nothing to manage');await sane(pg,at+'trial');
       await go(pg,'#stats');if(await has(pg,'.pm-lock'))bad('trial: Stats is locked');await go(pg,'#premium');
-      await tap(pg,'[data-act=prem-show][data-k=off]');await pg.waitForTimeout(250);if(await pg.locator('nav a').count()!==4||await pg.evaluate(()=>S.view)!=='session')bad('Exit did not end the preview');
+      await tap(pg,'[data-act=prem-show][data-k=off]');await pg.waitForTimeout(250);if(await has(pg,'.pm-bar')||await pg.evaluate(()=>premLocked()||PREM.plan.plan!=='trial'))bad('Exit did not end the preview');
       await pg._ctx.close()}
     /* closing a night on a free account lands on History, not on a locked page */
     {const pg=await open(seed('normal'));await pg.goto(APP+'?premium=free');await pg.waitForTimeout(500);await pg.waitForFunction(()=>!document.getElementById('splash'));await go(pg,'#session');await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');await setup(pg);await pg.fill('#add-name','Q');await pg.keyboard.press('Enter');await pg.waitForTimeout(200);
