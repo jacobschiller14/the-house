@@ -43,7 +43,7 @@ async function load(){
     if(data){const n=$('#note');if(n){n.textContent=m;n.hidden=false}}else if($('#err'))fail(m);else{root.innerHTML=`<main class="gate"><p class="empty">${esc(m)}</p><button class="btn" data-a="refresh">Try again</button></main>`}}}
 const SHOW={all:['All accounts',a=>on(a)],prem:['Premium',a=>on(a)&&a.prem.plan==='premium'],week:['In free week',a=>on(a)&&paid()&&a.prem.plan==='trial'],free:['Free plan',a=>on(a)&&a.prem.plan==='free'],off:['Deactivated',a=>a.deactivated]};
 const waiting=a=>!a.confirmed&&!a.deactivated;
-const paid=()=>data.premium.mode==='paid',on=a=>a.confirmed&&!a.deactivated;
+const paid=()=>['paid','notrial'].includes(data.premium.mode),on=a=>a.confirmed&&!a.deactivated;
 const left=t=>{const h=(new Date(t)-Date.now())/36e5;return h>=24?plural(Math.ceil(h/24),'day')+' left':plural(Math.max(1,Math.ceil(h)),'hour')+' left'};
 const planBadge=a=>!on(a)?'':a.prem.plan==='premium'?'<span class="badge prem">Premium</span>':!paid()?'':a.prem.plan==='trial'?`<span class="badge">${left(a.prem.ends)}</span>`:'<span class="badge plain">Free plan</span>';
 const avatar=a=>{const c=/^#[0-9a-f]{3,8}$/i.test(a.color||'')?a.color:'#8fb4e8',l=esc((a.name||a.email||'?').trim()[0].toUpperCase());
@@ -92,15 +92,17 @@ async function quick(fn,body){
   say();try{await rpc(fn,body);data=await rpc('admin_accounts');data.at=Date.now()}catch(e){if(lost(e))return;say(why(e))}
   view.ask='';paint();if(!$('[data-a=mode-yes]'))modeCard()}
 /* ---- main Premium switch: always asks first, because it changes the app for everyone ---- */
-const MODES={off:['Off','The Premium tab is hidden and every feature is free.'],free:['Free for all','The Premium tab shows and every feature is free for everyone.'],paid:['Paid','']};
+const MODES={off:['Off','The Premium tab is hidden and every feature is free.'],free:['Free for all','The Premium tab shows and every feature is free for everyone.'],paid:['Free week',''],notrial:['No trial','Nobody gets a free week. Premium features are locked for everyone you haven’t given Premium.']};
 function modeCard(ask,err){
   const box=$('#mode');if(!box)return;const m=data.premium.mode,n=k=>data.accounts.filter(SHOW[k][1]).length;
   const now=m==='paid'?`Free weeks have been running since ${day(data.premium.paid_since)}. New accounts get 7 days from when they enter their code.`:MODES[m][1];
   const q={off:'Hide Premium? The tab disappears and every feature is free for everyone.',free:'Make Premium free for everyone? Every feature unlocks and the free weeks stop.',
-    paid:'Start the free weeks? Every current account gets 7 days from now, and new accounts get 7 days from when they enter their code. After that, Premium features lock.'}[ask];
+    paid:'Start the free weeks? Every current account gets 7 days from now, and new accounts get 7 days from when they enter their code. After that, Premium features lock.',
+    notrial:'Remove the free trial for everyone? Premium features lock right away, for current and new accounts. People you’ve given Premium keep it.'}[ask];
+  const warn=[ask==='paid'&&'Payments aren’t connected yet. After the free week, people would see prices but couldn’t buy Premium.',ask==='notrial'&&'Payments aren’t connected yet. People would see prices but couldn’t buy Premium.',m==='paid'&&'If you start the free weeks again later, everyone gets a new 7 days.'].filter(Boolean);
   box.innerHTML=`<h2>Premium for everyone</h2><div class="seg" role="group" aria-label="Premium for everyone">${Object.entries(MODES).map(([k,[l]])=>`<button data-a="mode" data-k="${k}" aria-pressed="${k===(ask||m)}">${l}</button>`).join('')}</div>
-    ${ask?`<p>${q}</p>${ask==='paid'?'<p class="warn">Payments aren’t connected yet. After the free week, people would see prices but couldn’t buy Premium.</p>':m==='paid'?'<p class="warn">If you start the free weeks again later, everyone gets a new 7 days.</p>':''}<div class="acts"><button class="btn" data-a="mode-no">Cancel</button><button class="btn go" data-a="mode-yes" data-k="${ask}">${ask==='paid'?'Start free weeks':'Change'}</button></div>`
-      :`<p class="muted">${now}</p><p class="muted">${[n('prem')?`You’ve given Premium to ${plural(n('prem'),'account')}`:'You haven’t given anyone Premium',m==='paid'&&n('week')+' in a free week',m==='paid'&&n('free')+' on the free plan'].filter(Boolean).join(' · ')}</p>`}<p class="err" role="alert">${esc(err||'')}</p>`}
+    ${ask?`<p>${q}</p>${warn.map(w=>`<p class="warn">${w}</p>`).join('')}<div class="acts"><button class="btn" data-a="mode-no">Cancel</button><button class="btn go" data-a="mode-yes" data-k="${ask}">${{paid:'Start free weeks',notrial:'Remove free trial'}[ask]||'Change'}</button></div>`
+      :`<p class="muted">${now}</p><p class="muted">${[n('prem')?`You’ve given Premium to ${plural(n('prem'),'account')}`:'You haven’t given anyone Premium',m==='paid'&&n('week')+' in a free week',paid()&&n('free')+' on the free plan'].filter(Boolean).join(' · ')}</p>`}<p class="err" role="alert">${esc(err||'')}</p>`}
 const lost=e=>{if(e.out||e.status===401){keep(null);gate('You were signed out. Sign in again.');return true}};
 const why=e=>e.status?e.message:'Can’t connect. Check your internet and try again.';
 async function setMode(b){const k=b.dataset.k;b.disabled=true;b.textContent='Saving…';

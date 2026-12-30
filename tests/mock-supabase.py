@@ -5,8 +5,8 @@ from urllib.parse import urlparse,parse_qs
 USERS={}; TOK={}; ROWS={}; CODES={}; META={}; PROF={}; PW={}; PEND={}; RCODE={}; SENT=[]; BAN=set(); GIFT=set(); MODE={'mode':'free','paid_since':None}; CONF={}
 ISO=lambda t:time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(t))
 def plan_of(i):  # same rule as private.plan_of in the database
-    g=i in GIFT;paid=MODE['mode']=='paid';ends=max(MODE['paid_since'] or 0,CONF.get(i,0))+7*86400
-    return {'mode':MODE['mode'],'gift':g,'plan':'premium' if g else 'trial' if not paid or ends>time.time() else 'free','ends':ISO(ends) if paid and not g else None}
+    g=i in GIFT;paid=MODE['mode']=='paid';none=MODE['mode']=='notrial';ends=max(MODE['paid_since'] or 0,CONF.get(i,0))+7*86400
+    return {'mode':'paid' if none else MODE['mode'],'gift':g,'plan':'premium' if g else 'free' if none or paid and ends<=time.time() else 'trial','ends':ISO(ends) if paid and not g else None}
 PID=lambda e:str(uuid.uuid5(uuid.NAMESPACE_DNS,e))  # id of a sign-up that hasn't entered its code
 class H(BaseHTTPRequestHandler):
     def _h(self,code=200,body=None):
