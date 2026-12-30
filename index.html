@@ -2336,7 +2336,7 @@ function viewPremium(){
       ${li('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>','Export everything to a spreadsheet')}</ul>
     <div class="pm-cards" role="radiogroup" aria-label="Choose a plan">${card('year','Yearly','Save 33%','$3.33 a month')}${card('month','Monthly','','Cancel any time')}</div>
     <button class="gf-go" data-act="prem-buy" ${S.premBusy?'disabled':''}>${S.premBusy?'Opening Stripe…':'Get Premium'}</button>${premMsg()}
-    <p class="pm-fine">${PRICE[pl].join(' ')}. Renews until you cancel. You’ll pay on Stripe’s secure page. Only sold in the United States for now.</p></div>`;
+    <p class="pm-fine">${PRICE[pl].join(' ')}. Renews until you cancel. You’ll pay on Stripe’s secure page. Only sold in the United States for now, with a US card.</p></div>`;
 }
 const premMsg=()=>S.premMsg?`<p class="pm-msg" role="status">${esc(S.premMsg)}</p>`:'';
 /* Stats on a free account: the page's shape, blurred, with no real numbers in it */
@@ -2353,6 +2353,7 @@ function premTap(act,b){
   if(act==='prem-buy'||act==='prem-manage'){premPay(act==='prem-buy'?'checkout':'portal');return}
   render();
 }
+const US_CARD='Premium is only sold in the United States for now, so it needs a US card.';
 /* open Stripe's page to pay or to manage the plan */
 async function premPay(action){
   if(S.premBusy)return;
@@ -2364,6 +2365,7 @@ async function premPay(action){
     if(!/^https:\/\/[a-z]+\.stripe\.com\//.test(r&&r.url||''))throw new Error('no page');location.href=r.url}
   catch(e){const c=e.message;
     if(c==='already'){premPreview('off');await cloud.planNow().catch(()=>{});say('You already have Premium.');return}
+    if(c==='card_country'){say(US_CARD);return}
     say(navigator.onLine===false?'You’re offline. Connect to the internet and try again.':c==='not_open'||c==='no_key'?'You can’t buy Premium just yet. Please check back soon.':'Couldn’t open Stripe. Please try again.')}
 }
 window.addEventListener('pageshow',e=>{if(e.persisted&&S.premBusy){S.premBusy=false;render()}});
@@ -2373,8 +2375,8 @@ async function premReturn(){
   q.delete('billing');const s=q.toString();try{history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}catch(e){}
   premPreview('off');if(!cloud.on()||!cloud.signedIn)return;
   if(k==='paid'){S.premMsg='Payment received. Unlocking Premium…';render()}
-  let ok=false;for(let i=0;i<4&&!ok;i++){try{await cloud.billing('sync');await cloud.planNow();ok=k!=='paid'||!!(PREM.plan&&PREM.plan.renews)}catch(e){}if(!ok)await new Promise(r=>setTimeout(r,2000))}
-  S.premMsg=k==='paid'?(ok?'Thank you! Premium is on.':'Your payment went through, but Premium isn’t showing yet. Tap Sync now on your Account page in a minute.'):'';render();
+  let ok=false,refused=false;for(let i=0;i<4&&!ok&&!refused;i++){try{const r=await cloud.billing('sync');refused=k==='paid'&&!!(r&&r.refused);await cloud.planNow();ok=k!=='paid'||!!(PREM.plan&&PREM.plan.renews)}catch(e){}if(!ok&&!refused)await new Promise(r=>setTimeout(r,2000))}
+  S.premMsg=refused?US_CARD+' Your payment was refunded. Your bank may take 5–10 days to show it.':k==='paid'?(ok?'Thank you! Premium is on.':'Your payment went through, but Premium isn’t showing yet. Tap Sync now on your Account page in a minute.'):'';render();
 }
 window.addEventListener('load',()=>setTimeout(premReturn,0));
 function viewHistory(){
@@ -2764,7 +2766,7 @@ window.addEventListener('hashchange',()=>{
   S.premMsg='';const ix=v=>premViews().findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-31n';
+const BUILD='2026-12-31o';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
