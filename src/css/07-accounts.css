@@ -81,3 +81,5 @@ button.pf-pic{background:none;border:0;padding:0;border-radius:50%}
 #sug-text{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);color:var(--text);font-family:inherit;font-size:16px;line-height:1.45;resize:vertical}
 #sug-text:focus{outline:0;border-color:var(--accent)}
 .ac-sugnote{text-align:center}
+.ac-sent{padding:22px 0 20px;text-align:center} .ac-sent b{font-size:22px} .ac-sent p{margin:6px 0 0;color:var(--muted)}
+.ac-more{display:block;margin:10px auto 0}

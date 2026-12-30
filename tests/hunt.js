@@ -226,14 +226,18 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await pg.reload();await pg.waitForTimeout(500);if((await list()).some(x=>x.startsWith('Pai Gow')))bad('deleted game came back after reload');
     await pg._ctx.close()});
 
-  /* a suggestion opens the person's email app, addressed and filled in */
+  /* a suggestion goes to the database; the text is only cleared once it has gone */
   await scen('suggestion',async()=>{for(const [w,h] of [[390,844],[320,568],[844,390]]){const pg=await open(seed('normal'),{w,h});await go(pg,'#session');
-    await pg.evaluate(()=>{window.mails=[];document.addEventListener('click',e=>{const a=e.target.closest('a[href^="mailto:"]');if(a){e.preventDefault();mails.push(a.href)}},true)});
-    const start=async()=>{await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=sug-open]');await pg.waitForTimeout(350)};await start();
-    await tap(pg,'[data-act=sug-send]');if(await pg.evaluate(()=>mails.length)||!/first/.test(await pg.innerText('#acct-root .err')))bad('an empty suggestion went through');
-    await pg.fill('#sug-text','Dark & light <b>\nmode?');await tap(pg,'.gf-x');await start();if(await pg.inputValue('#sug-text')!=='Dark & light <b>\nmode?')bad('closing lost the text');
-    await sane(pg,w+'x'+h+' suggestion');await tap(pg,'[data-act=sug-send]');const u=new URL((await pg.evaluate(()=>mails[0]))||'x:');if(u.pathname!=='jacobschiller2006@gmail.com'||!u.searchParams.get('body').startsWith('Dark & light <b>\r\nmode?'))bad('email wrong: '+u.href);
-    if(!/Tap send in your email app/.test(await pg.innerText('.ac-sugnote')))bad('no next step after opening email');await tap(pg,'.gf-x');if(await has(pg,'.ac-sheet'))bad('suggestion did not close');await pg._ctx.close()}});
+    const got=[];let reply={status:204};const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+    await pg.route(/rpc\/send_suggestion/,r=>{if(r.request().method()==='OPTIONS')return r.fulfill({status:200,headers:cors});if(reply==='dead')return r.abort();got.push(r.request().postDataJSON());return r.fulfill({...reply,headers:cors})});
+    const start=async()=>{await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=sug-open]');await pg.waitForTimeout(350)},err=()=>pg.innerText('#acct-root .err'),val=()=>pg.inputValue('#sug-text');await start();
+    await tap(pg,'[data-act=sug-send]');if(got.length||!/first/.test(await err()))bad('an empty suggestion went through');
+    const m='Dark & light <b>\nmode?';await pg.fill('#sug-text',m);await tap(pg,'.gf-x');await start();if(await val()!==m)bad('closing lost the text');
+    await sane(pg,w+'x'+h+' suggestion');reply='dead';await tap(pg,'[data-act=sug-send]');await pg.waitForTimeout(300);if(!/try again/.test(await err())||await val()!==m)bad('a failed send lost the text or said nothing');
+    reply={status:400,contentType:'application/json',body:'{"code":"P0001","message":"too_many_suggestions"}'};await tap(pg,'[data-act=sug-send]');await pg.waitForTimeout(300);if(!/tomorrow/.test(await err()))bad('no message at the daily limit');
+    reply={status:204};got.length=0;await tap(pg,'[data-act=sug-send]');await pg.waitForTimeout(300);if(got.length!==1||got[0].message!==m||!got[0].version)bad('sent wrong: '+JSON.stringify(got));
+    if(!/Thanks, sent!/.test(await pg.innerText('.ac-sent')))bad('no thank you');await sane(pg,w+'x'+h+' sent');await tap(pg,'.ac-more');if(await val()!=='')bad('the old text is still there');
+    await tap(pg,'.gf-x');if(await has(pg,'.ac-sheet'))bad('suggestion did not close');await pg._ctx.close()}});
 
   await scen('import-export',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
     const fp=path.join(OUT,'bad.json');fs.writeFileSync(fp,'{not json');

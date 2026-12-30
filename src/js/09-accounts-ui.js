@@ -152,13 +152,14 @@ const dataTools=()=>`<button data-act="bk-json">${IC_FILE}<span>Download a backu
 {const f=document.createElement('input');f.type='file';f.id='bk-file';f.accept='.json,application/json';f.hidden=true;document.body.appendChild(f)}
 /* the result of a download or import shows on the Account page too, since it covers the message bar */
 function dataMsg(){const m=$('#ac-datamsg');if(m&&S.acct)m.textContent=S.bkMsg&&S.bkMsg!==S.acct.msg0?S.bkMsg:''}
-/* suggestions open in the person's own email app, addressed to Jacob; nothing is sent from here */
-const SUG_TO='jacobschiller2006@gmail.com';
-function sugSend(){
-  const a=S.acct,v=($('#sug-text')?.value||'').trim();S.sug=v;
+/* suggestions are saved to the database for Jacob to read. The text stays here until it has really gone */
+async function sugSend(){
+  const a=S.acct,v=($('#sug-text')?.value||'').trim();S.sug=v;if(a.busy)return;
   if(!v){a.err='Type your suggestion first.';renderAcct();$('#sug-text')?.focus();return}
-  a.err='';a.sent=true;renderAcct();
-  const l=document.createElement('a');l.href=`mailto:${SUG_TO}?subject=${encodeURIComponent('Lunaliti suggestion')}&body=${encodeURIComponent(v.replace(/\r?\n/g,'\r\n')+'\r\n\r\nApp version '+BUILD)}`;document.body.appendChild(l);l.click();l.remove();
+  a.err='';a.busy=true;renderAcct();
+  try{await cloud.suggest(v);if(S.sug===v)S.sug='';a.sent=true}
+  catch(e){a.err=navigator.onLine===false?'You’re offline. Connect to the internet and try again.':/too_many/.test(e.message)?'That’s 10 suggestions today. Please send more tomorrow.':'Couldn’t send it. Please try again.'}
+  a.busy=false;if(S.acct===a)renderAcct();
 }
 function renderAcct(){
   let root=$('#acct-root');
@@ -170,10 +171,12 @@ function renderAcct(){
     root.innerHTML=`<div class="gf-scrim${an}" data-act="acct-close"></div>
     <div class="gf-sheet acct ac-sheet${an}" role="dialog" aria-modal="true" aria-label="Send a suggestion"><div class="gf-grab"></div>
       <div class="gf-head"><button class="gf-x" data-act="acct-close" aria-label="Close">×</button><b>Suggestion</b><span style="min-width:44px"></span></div>
-      <div class="gf-body acct-body"><label class="pf-lab">What would make Lunaliti better?<textarea id="sug-text" rows="6" maxlength="1500" placeholder="An idea, a bug, anything">${esc(S.sug||'')}</textarea></label>
+      <div class="gf-body acct-body">${a.sent?`<div class="ac-sent" role="status"><b>Thanks, sent!</b><p>Every suggestion gets read.</p></div>
+        <button class="gf-go" data-act="acct-close">Done</button><button class="tlink ac-more" data-act="sug-open">Send another</button>`
+        :`<label class="pf-lab">What would make Lunaliti better?<textarea id="sug-text" rows="6" maxlength="1500" placeholder="An idea, a bug, anything" ${a.busy?'readonly':''}>${esc(S.sug||'')}</textarea></label>
         <div class="err" role="alert">${esc(a.err||'')}</div>
-        <button class="gf-go" data-act="sug-send">${a.sent?'Open my email again':'Continue in email'}</button>
-        <p class="g-fine ac-sugnote" role="status">${a.sent?`Tap send in your email app to finish. Didn’t open? Email <b>${SUG_TO}</b>.`:'This opens your email app with your suggestion filled in. You just tap send.'}</p></div></div>`;
+        <button class="gf-go" data-act="sug-send" ${a.busy?'disabled':''}>${a.busy?'Sending…':'Send suggestion'}</button>
+        <p class="g-fine ac-sugnote">Sent with your account email, so we can reply.</p>`}</div></div>`;
     document.body.classList.add('sheet-open');return}
   if(a.step==='account'){const p=a.p, s=cloud.st, q=cloud.queued;
     const body=a.del?`<div class="ac-del"><h3>Delete your account?</h3><p class="hint">This permanently deletes your account, your profile and every session saved to it, on every device. It can’t be undone. Go back and download a backup first if you might want them.</p>

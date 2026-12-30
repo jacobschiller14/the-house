@@ -108,6 +108,7 @@ const cloud=(()=>{
   async function getProfile(){await fresh();const r=await api(`/rest/v1/profiles?select=display_name,avatar,color&id=eq.${encodeURIComponent(auth.uid||jwtSub(auth.access_token))}`,{method:'GET'});profile=(r&&r[0])||null;wr(PFK,profile);return profile}
   async function saveProfile(p){await fresh();const row={id:auth.uid||jwtSub(auth.access_token),display_name:p.display_name,avatar:p.avatar||null,color:p.color||null,updated_at:new Date().toISOString()};
     await api('/rest/v1/profiles?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(row)});profile={display_name:row.display_name,avatar:row.avatar,color:row.color};wr(PFK,profile);cloudUI()}
+  async function suggest(message){await fresh();await api('/rest/v1/rpc/send_suggestion',{method:'POST',body:JSON.stringify({message,version:BUILD})})}
   async function deleteAccount(){await fresh();await api('/rest/v1/rpc/delete_my_account',{method:'POST',body:'{}'})}
   /* forget everything this phone knows about the account: used on sign-out and account deletion */
   function forget(){outbox={};wr(OK,outbox);try{localStorage.removeItem(PK);localStorage.removeItem(PFK);localStorage.removeItem('lonestar.linked');localStorage.removeItem(PLK)}catch(e){}profile=null;st.last=0;planAt=0;premLoad()}
@@ -127,7 +128,7 @@ const cloud=(()=>{
     setInterval(()=>{if(!document.hidden&&auth)sync()},60000);
   }
   if(auth&&!auth.uid){auth.uid=jwtSub(auth.access_token);wr(AK,auth)}
-  return {on,mark,markAll,sync,syncNow,soon,verify,signIn,signUp,resendSignup,recover,setPassword,signOut,setUsername,getProfile,saveProfile,deleteAccount,forget,get plan(){const p=rd(PLK,null);return p&&auth&&p.uid===auth.uid?p:null},get profile(){return profile},get uid(){return auth?.uid||''},get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
+  return {on,mark,markAll,sync,syncNow,soon,verify,signIn,signUp,resendSignup,recover,setPassword,signOut,setUsername,getProfile,saveProfile,suggest,deleteAccount,forget,get plan(){const p=rd(PLK,null);return p&&auth&&p.uid===auth.uid?p:null},get profile(){return profile},get uid(){return auth?.uid||''},get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
 })();
 function persistLocal(){
   try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,players:S.players,sessions:S.sessions,games:S.games||null}));S.localOK=true}
