@@ -31,7 +31,7 @@
 .pm-orb{display:block;width:74px;height:74px;margin:0 auto;border-radius:50%;background:url(img/moon.webp) center/100.5% no-repeat;box-shadow:0 0 20px 3px rgba(225,240,255,.45)}
 .pm-lk{width:15px;height:15px;flex:none}
 .bd-row .pm-lk{color:var(--muted)}
-.hexp .pm-lk{margin-left:auto;color:var(--muted)}
+.hmenu .pm-lk,.ac-data .pm-lk{margin-left:auto;color:var(--muted)}
 .gr-seg button.lk{color:#7f8996}
 /* five tabs: a little less room each */
 nav .five a{letter-spacing:.07em;font-size:9.5px}

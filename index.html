@@ -75,9 +75,7 @@ label.hbtn{flex-direction:row;margin:0}
 .hmenu{position:absolute;right:0;top:calc(100% + 8px);background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:6px;display:flex;flex-direction:column;width:min(290px,calc(100vw - 32px));box-sizing:border-box;box-shadow:0 10px 30px rgba(4,5,6,.4);z-index:10}
 .hdots{width:38px;padding:0;justify-content:center}
 .hdots svg{width:18px;height:18px}
-.hmenu .hmi{display:flex;cursor:pointer;border-radius:9px;padding:10px 12px;font-size:14px;font-weight:500;color:var(--text)}
-.hmenu .hmi:hover{background:var(--line2)}
-.hmenu button,.hmenu .hmi{display:flex;flex-direction:row;margin:0;gap:10px;align-items:flex-start}
+.hmenu button{display:flex;flex-direction:row;margin:0;gap:10px;align-items:flex-start}
 .hmenu svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--accent)}
 
 
@@ -223,6 +221,15 @@ button.pf-pic{background:none;border:0;padding:0;border-radius:50%}
 .legal a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--muted);font-size:13px;text-decoration:none}
 .legal a:hover,.legal a:focus-visible{color:var(--text)}
 .g-agree{text-align:center} .g-agree a{color:var(--accent)}
+.ac-data{margin:0 0 12px;padding:14px 6px 6px;border-radius:12px;background:var(--panel2)}
+.ac-data h3{margin:0 10px 4px;font-size:13px;font-weight:600;color:var(--muted)}
+.ac-data button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 10px;box-sizing:border-box;background:none;border:0;border-radius:9px;color:var(--text);font:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer}
+.ac-data button:active{background:var(--line2)}
+.ac-data svg{width:19px;height:19px;flex:none;color:var(--accent)}
+.ac-datamsg{margin:4px 10px 8px;font-size:13px;line-height:1.4;color:var(--accent)} .ac-datamsg:empty{display:none}
+#sug-text{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);color:var(--text);font-family:inherit;font-size:16px;line-height:1.45;resize:vertical}
+#sug-text:focus{outline:0;border-color:var(--accent)}
+.ac-sugnote{text-align:center}
 .hmenu small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}
 .avbtn{position:relative;background:none;border:0;padding:0;margin:0;cursor:pointer;border-radius:50%;display:inline-flex;flex:none}
 .avbtn:hover .av,.avbtn:focus-visible .av{background:var(--line2);color:var(--text)}
@@ -276,14 +283,6 @@ nav a.on{color:var(--accent)}
 
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-.02em;position:relative}
 .logo{flex:none;display:block}
-.hchev{width:16px;height:16px;margin-left:auto;color:var(--muted);transition:transform .15s;flex:none}
-.hchev.open{transform:rotate(180deg)}
-.hexp{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 8px 10px}
-.hexp button{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid rgba(var(--acc-rgb),.4);background:rgba(var(--acc-rgb),.08);color:var(--text);border-radius:14px;padding:13px 8px;font-family:inherit;cursor:pointer}
-.hexp button svg{width:22px;height:22px;color:var(--accent)}
-.hexp button b{font-size:13.5px;font-weight:600}
-.hexp button small{font-size:11px;color:var(--muted)}
-.hexp button:active{background:rgba(var(--acc-rgb),.18);border-color:var(--accent)}
 .banner.toast{background:#1f2023!important;border:1px solid rgba(106,111,118,.55)!important;color:#b0b7c3;display:flex;align-items:center;justify-content:space-between;gap:10px;position:fixed;left:16px;right:16px;top:calc(var(--hh,90px) + 6px);z-index:45;max-width:560px;margin:0 auto;box-shadow:0 12px 34px rgba(4,5,6,.5);animation:rise .2s ease both}
 .hlogo{background:none;border:0;padding:6px 4px 6px 6px;margin:-6px 0 -6px -6px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:2px;color:var(--accent);-webkit-tap-highlight-color:transparent}
 .hlogo:active,.hlogo.open{background:rgba(var(--acc-rgb),.12)}
@@ -853,7 +852,7 @@ main.anim .hm{animation:rsUp .42s calc(var(--i)*60ms) cubic-bezier(.2,.8,.2,1) b
 .pm-orb{display:block;width:74px;height:74px;margin:0 auto;border-radius:50%;background:url(img/moon.webp) center/100.5% no-repeat;box-shadow:0 0 20px 3px rgba(225,240,255,.45)}
 .pm-lk{width:15px;height:15px;flex:none}
 .bd-row .pm-lk{color:var(--muted)}
-.hexp .pm-lk{margin-left:auto;color:var(--muted)}
+.hmenu .pm-lk,.ac-data .pm-lk{margin-left:auto;color:var(--muted)}
 .gr-seg button.lk{color:#7f8996}
 /* five tabs: a little less room each */
 nav .five a{letter-spacing:.07em;font-size:9.5px}
@@ -1208,7 +1207,6 @@ function softRender(){
 document.addEventListener('focusout',()=>setTimeout(()=>{if(deferRender){const a=document.activeElement;if(!(a&&/INPUT|SELECT/.test(a.tagName))){deferRender=false;render()}}},0));
 
 /* ---------- views ---------- */
-const IC_UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>';
 const IC_DN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
 const IC_PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 const NI=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -1504,14 +1502,40 @@ function acctMenu(){
   const s=cloud.st, p=cloud.profile||{}, line=esc(syncLine());
   return `<button class="hacct2" role="menuitem" data-act="acct-page">${avatarHTML(p,40)}<span><b>${esc(p.display_name||(cloud.username?'@'+cloud.username:'Your account'))}</b><small class="${s.state==='error'?'neg':''}">${line}</small></span><svg class="hchev2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="hsep"></div>`;
 }
+/* backup, spreadsheet and import: on the Account page, or in the ⋯ menu where there are no accounts */
+const IC_FILE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v5M9.5 14.5 12 17l2.5-2.5"/></svg>';
+const IC_SHEET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg>';
+const IC_SUG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-4.5 4V16H4z"/><path d="M8 9h8M8 12h5"/></svg>';
+const dataTools=()=>`<button data-act="bk-json">${IC_FILE}<span>Download a backup</span></button><button data-act="bk-csv">${IC_SHEET}<span>Download a spreadsheet</span>${premLocked()?IC_LOCK:''}</button>${S.canWrite?`<button data-act="bk-import">${IC_DN}<span>Import a backup</span></button>`:''}`;
+/* the file picker lives outside the pages, so one that redraws while it is open can't lose the chosen file */
+{const f=document.createElement('input');f.type='file';f.id='bk-file';f.accept='.json,application/json';f.hidden=true;document.body.appendChild(f)}
+/* the result of a download or import shows on the Account page too, since it covers the message bar */
+function dataMsg(){const m=$('#ac-datamsg');if(m&&S.acct)m.textContent=S.bkMsg&&S.bkMsg!==S.acct.msg0?S.bkMsg:''}
+/* suggestions open in the person's own email app, addressed to Jacob; nothing is sent from here */
+const SUG_TO='jacobschiller2006@gmail.com';
+function sugSend(){
+  const a=S.acct,v=($('#sug-text')?.value||'').trim();S.sug=v;
+  if(!v){a.err='Type your suggestion first.';renderAcct();$('#sug-text')?.focus();return}
+  a.err='';a.sent=true;renderAcct();
+  const l=document.createElement('a');l.href=`mailto:${SUG_TO}?subject=${encodeURIComponent('Lunaliti suggestion')}&body=${encodeURIComponent(v.replace(/\r?\n/g,'\r\n')+'\r\n\r\nApp version '+BUILD)}`;document.body.appendChild(l);l.click();l.remove();
+}
 function renderAcct(){
   let root=$('#acct-root');
   if(!root){root=document.createElement('div');root.id='acct-root';document.body.appendChild(root)}
   const a=S.acct;
   if(!a){root.innerHTML='';if(!S.fd)document.body.classList.remove('sheet-open');return}
   const an=a.anim?' anim':'';a.anim=false;
+  if(a.step==='suggest'){
+    root.innerHTML=`<div class="gf-scrim${an}" data-act="acct-close"></div>
+    <div class="gf-sheet acct ac-sheet${an}" role="dialog" aria-modal="true" aria-label="Send a suggestion"><div class="gf-grab"></div>
+      <div class="gf-head"><button class="gf-x" data-act="acct-close" aria-label="Close">×</button><b>Suggestion</b><span style="min-width:44px"></span></div>
+      <div class="gf-body acct-body"><label class="pf-lab">What would make Lunaliti better?<textarea id="sug-text" rows="6" maxlength="1500" placeholder="An idea, a bug, anything">${esc(S.sug||'')}</textarea></label>
+        <div class="err" role="alert">${esc(a.err||'')}</div>
+        <button class="gf-go" data-act="sug-send">${a.sent?'Open my email again':'Continue in email'}</button>
+        <p class="g-fine ac-sugnote" role="status">${a.sent?`Tap send in your email app to finish. Didn’t open? Email <b>${SUG_TO}</b>.`:'This opens your email app with your suggestion filled in. You just tap send.'}</p></div></div>`;
+    document.body.classList.add('sheet-open');return}
   if(a.step==='account'){const p=a.p, s=cloud.st, q=cloud.queued;
-    const body=a.del?`<div class="ac-del"><h3>Delete your account?</h3><p class="hint">This permanently deletes your account, your profile and every session saved to it, on every device. It can’t be undone. Download a backup first from the ⋯ menu if you might want them.</p>
+    const body=a.del?`<div class="ac-del"><h3>Delete your account?</h3><p class="hint">This permanently deletes your account, your profile and every session saved to it, on every device. It can’t be undone. Go back and download a backup first if you might want them.</p>
         <div class="err">${esc(a.err||'')}</div>
         <button class="btn danger wide" data-act="ac-del-go" ${a.busy?'disabled':''}>${a.busy?'Deleting…':'Delete my account forever'}</button>
         <button class="btn ghost wide" data-act="ac-del-cancel">Keep my account</button></div>`
@@ -1524,6 +1548,7 @@ function renderAcct(){
         <div class="err" id="acct-err">${esc(a.err||'')}</div>
         <button class="gf-go ${a.saved?'saved':''}" data-act="ac-save" ${a.busy||a.saved?'disabled':''}>${a.busy?'Saving…':a.saved?'Changes Saved!':'Save changes'}</button>
         <div class="ac-sync"><span class="${s.state==='error'?'neg':''}">${esc(syncLine())}</span><button class="btn sm" data-act="acct-sync">Sync now</button></div>
+        <section class="ac-data" aria-label="Your data"><h3>Your data</h3>${dataTools()}<p class="ac-datamsg" id="ac-datamsg" role="status"></p></section>
         <button class="btn wide ac-out ${a.out?'danger':''}" data-act="ac-out">${a.out?(q?`${q} change${q===1?'':'s'} haven’t synced. Tap again to sign out anyway`:'Tap again to sign out'):'Sign out'}</button>
         <p class="g-fine" style="text-align:center">Signing out removes your sessions from this phone. They stay safe in your account.</p>
         <button class="tlink neg ac-delbtn" data-act="ac-del">Delete account</button>${LEGAL}`;
@@ -1531,7 +1556,7 @@ function renderAcct(){
     <div class="gf-sheet acct ac-sheet${an}" role="dialog" aria-modal="true" aria-label="Your account"><div class="gf-grab"></div>
       <div class="gf-head"><button class="gf-x" data-act="acct-close" aria-label="Close">×</button><b>Account</b><span style="min-width:44px"></span></div>
       <div class="gf-body acct-body">${body}</div></div>`;
-    document.body.classList.add('sheet-open');return}
+    dataMsg();document.body.classList.add('sheet-open');return}
   root.innerHTML='';S.acct=null;if(!S.fd)document.body.classList.remove('sheet-open');
 }
 /* big numbers shrink until they fit their card instead of pushing the page wider */
@@ -1608,8 +1633,8 @@ async function acctSaveAll(){
 }
 function renderHeader(){
   const el=$('#hact');if(!el)return;
-  el.innerHTML=`<button class="hbtn hdots" data-act="exp-menu" aria-label="Backup and export" aria-expanded="${S.expMenu?'true':'false'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`+
-    (S.expMenu?`<div class="hmenu" role="menu">${acctMenu()}<button role="menuitem" data-act="exp-pick" aria-expanded="${!!S.expPick}">${IC_UP}<span>Export</span><svg class="hchev ${S.expPick?'open':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${S.expPick?`<div class="hexp"><button data-act="bk-json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v5M9.5 14.5 12 17l2.5-2.5"/></svg><b>Backup file</b></button><button data-act="bk-csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg><b>Spreadsheet</b>${premLocked()?IC_LOCK:''}</button></div>`:''}${S.canWrite?`<label role="menuitem" class="hmi">${IC_DN}<span>Import backup</span><input type="file" id="bk-file" accept=".json,application/json" hidden></label>`:''}<div class="hsep"></div><button role="menuitemcheckbox" aria-checked="${S.skyMove}" data-act="sky-move" class="htog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Moving background</span><span class="tgl ${S.skyMove?'on':''}" aria-hidden="true"></span></button></div>`:'');
+  el.innerHTML=`<button class="hbtn hdots" data-act="exp-menu" aria-label="Menu" aria-expanded="${S.expMenu?'true':'false'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`+
+    (S.expMenu?`<div class="hmenu" role="menu">${acctMenu()}<button role="menuitem" data-act="sug-open">${IC_SUG}<span>Send a suggestion</span></button>${cloud.on()&&cloud.signedIn?'':dataTools()}<div class="hsep"></div><button role="menuitemcheckbox" aria-checked="${S.skyMove}" data-act="sky-move" class="htog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Moving background</span><span class="tgl ${S.skyMove?'on':''}" aria-hidden="true"></span></button></div>`:'');
 }
 function render(){
   gateSync();
@@ -1626,6 +1651,7 @@ function render(){
   const hr=$('#hrole');if(hr)hr.innerHTML=rmenu;
   $('#nav').innerHTML=`<div class="seg${PREM.on?' five':''}">`+premViews().map(([k,l])=>`<a href="#${k}" class="${S.view===k?'on':''}" ${S.view===k?'aria-current="page"':''}>${NAVIC[k==='session'&&open?'live':k]}<span>${k==='session'?(open?'Live':'Home'):l}</span>${k==='session'&&open?'<span class="live-dot"></span>':''}</a>`).join('')+'</div>';
   const tot=allClosed().reduce((a,s)=>a+houseNet(s),0);
+  dataMsg();
   charts.forEach(c=>c.destroy());charts=[];
   let html='';
   if(S.mode==='local'&&!S.localOK)html+=`<div class="banner bad">This browser won’t let the app save. Your sessions will be lost when you close the page.</div>`;
@@ -2309,7 +2335,7 @@ function lockedStats(){
       <button class="gf-go" data-act="prem-open">See Premium</button><p class="pm-fine">Your nights stay free in History.</p></section></div>`;
 }
 function premTap(act,b){
-  if(act==='prem-open'){S.premMsg='';S.expMenu=false;if(S.view==='premium')render();else location.hash='#premium';return}
+  if(act==='prem-open'){S.premMsg='';if(S.acct){S.acct=null;renderAcct()}S.expMenu=false;if(S.view==='premium')render();else location.hash='#premium';return}
   if(act==='prem-show'){premPreview(b.dataset.k);S.premMsg='';if(!PREM.on&&S.view==='premium'){location.hash='#session';return}S.anim=true}
   if(act==='prem-plan'){S.plan=b.dataset.k;S.premMsg=''}
   if(act==='prem-buy'||act==='prem-manage')S.premMsg=PREM.preview?'Payments aren’t set up yet. This is only a preview.':'You can’t buy Premium just yet. Please check back soon.';
@@ -2483,13 +2509,15 @@ document.addEventListener('click',ev=>{
   if(!b||b.disabled)return;
   const act=b.dataset.act, s=curSession(b), i=+b.dataset.i;
   if(act!=='ask'&&act!=='discard'&&act!=='del'&&act!=='p-del')S.confirm=null;
-  if(!['exp-menu','exp-pick','sky-move','acct-sync'].includes(act))S.expMenu=false;
+  if(!['exp-menu','sky-move','acct-sync'].includes(act))S.expMenu=false;
   if(/^g-/.test(act)){gateHandle(act,b);return}
   if(/^prem-/.test(act)){premTap(act,b);return}
   if(premStop(act,b)){premTap('prem-open');return}
   switch(act){
-    case 'exp-menu':S.expMenu=!S.expMenu;S.expPick=false;break;
-    case 'exp-pick':S.expPick=!S.expPick;renderHeader();return;
+    case 'exp-menu':S.expMenu=!S.expMenu;break;
+    case 'bk-import':$('#bk-file').click();renderHeader();return;
+    case 'sug-open':S.acct={step:'suggest',anim:true};renderHeader();renderAcct();return;
+    case 'sug-send':sugSend();return;
     case 'role-menu':S.roleMenu=!S.roleMenu;break;
     case 'bd-open':S.bd=b.dataset.k;S.bdYears=null;S.anim=true;window.scrollTo(0,0);break;
     case 'bd-back':S.bd=null;S.anim=true;window.scrollTo(0,0);break;
@@ -2498,7 +2526,7 @@ document.addEventListener('click',ev=>{
     case 'bd-close':S.bdSheet=false;renderBdSheet();return;
     case 'bd-m':S.bdm=b.dataset.m;S.bdSheet=false;renderBdSheet();break;
     case 'role-set':{S.roleMenu=false;const ch=b.dataset.r!==S.role;if(ch){setRole(b.dataset.r);S.bd=null;S.editing=null;S.anim=true;S.flip=true}break}
-    case 'acct-page':{S.expMenu=false;const p=cloud.profile||{};S.acct={step:'account',p:{display_name:p.display_name||'',avatar:p.avatar||null,color:p.color||AV_COLORS[0]},name:cloud.username,anim:true};renderHeader();renderAcct();cloud.getProfile().then(x=>{if(x&&S.acct&&S.acct.step==='account'&&!S.acct.dirty){S.acct.p={...x};renderAcct()}}).catch(()=>{});return}
+    case 'acct-page':{S.expMenu=false;const p=cloud.profile||{};S.acct={step:'account',p:{display_name:p.display_name||'',avatar:p.avatar||null,color:p.color||AV_COLORS[0]},name:cloud.username,msg0:S.bkMsg,anim:true};renderHeader();renderAcct();cloud.getProfile().then(x=>{if(x&&S.acct&&S.acct.step==='account'&&!S.acct.dirty){S.acct.p={...x};renderAcct()}}).catch(()=>{});return}
     case 'pf-edit':{const a=S.acct;a.p.display_name=$('#pf-name')?.value??a.p.display_name;a.name=$('#acct-name')?.value??a.name;a.pick=!a.pick;renderAcct();return}
     case 'pf-color':{const t=b.dataset.ctx==='gate'?S.gate.p:S.acct.p;t.color=b.dataset.c;t.avatar=null;if(b.dataset.ctx==='gate'){t.display_name=$('#pf-name')?.value??t.display_name;renderGate()}else{S.acct.dirty=true;S.acct.saved=false;t.display_name=$('#pf-name')?.value??t.display_name;S.acct.name=$('#acct-name')?.value??S.acct.name;renderAcct()}return}
     case 'pf-nophoto':{const t=b.dataset.ctx==='gate'?S.gate.p:S.acct.p;t.avatar=null;if(b.dataset.ctx==='gate')renderGate();else{S.acct.dirty=true;S.acct.saved=false;renderAcct()}return}
@@ -2512,7 +2540,7 @@ document.addEventListener('click',ev=>{
     case 'ac-del':S.acct.del=true;S.acct.err='';renderAcct();return;
     case 'ac-del-cancel':S.acct.del=false;renderAcct();return;
     case 'ac-del-go':acctDelete();return;
-    case 'acct-close':S.acct=null;renderAcct();return;
+    case 'acct-close':{const t=$('#sug-text');if(t)S.sug=t.value;if($('#ac-datamsg')?.textContent&&!/Syncing/.test(S.bkMsg||'')){S.bkMsg=null;render()}S.acct=null;renderAcct();return;}
     case 'acct-sync':if(S.acct&&S.acct.step==='account'){cloud.syncNow();return}S.expMenu=true;cloud.syncNow();break;
     case 'sky-move':S.skyMove=!S.skyMove;orbSet(S.skyMove);try{localStorage.setItem('lonestar.sky',S.skyMove?'1':'0')}catch(e){}S.expMenu=true;break;
     case 'meta-open':S.metaOpen=true;break;
@@ -2650,7 +2678,7 @@ document.addEventListener('change',ev=>{
     photoToData(f).then(d=>{const t=ctx==='gate'?S.gate?.p:S.acct?.p;if(!t)return;t.display_name=$('#pf-name')?.value??t.display_name;t.avatar=d;
       if(ctx==='gate')renderGate();else{S.acct.name=$('#acct-name')?.value??S.acct.name;S.acct.pick=false;S.acct.dirty=true;S.acct.saved=false;renderAcct()}})
     .catch(()=>{S.msg='That photo couldn’t be opened. Try a different one.';render()});return}
-  if(el.id==='bk-file'&&el.files&&el.files[0]){const f=el.files[0];S.expMenu=false;f.text().then(t=>{S.bkMsg=importBackup(t);render();if(/^Imported/.test(S.bkMsg))afterImport(S.bkMsg)});return}
+  if(el.id==='bk-file'&&el.files&&el.files[0]){const f=el.files[0];S.expMenu=false;el.value='';f.text().then(t=>{S.bkMsg=importBackup(t);render();if(/^Imported/.test(S.bkMsg))afterImport(S.bkMsg)});return}
   if(el.dataset.gamesel){
     const ctx=el.dataset.gamesel;
     if(el.value==='__add'){S.addingGame=ctx;render();setTimeout(()=>$('#ng-name')?.focus(),0);return}
@@ -2700,7 +2728,7 @@ window.addEventListener('hashchange',()=>{
   S.premMsg='';const ix=v=>premViews().findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-31j';
+const BUILD='2026-12-31k';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

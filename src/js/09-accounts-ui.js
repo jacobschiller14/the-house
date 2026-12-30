@@ -143,14 +143,40 @@ function acctMenu(){
   const s=cloud.st, p=cloud.profile||{}, line=esc(syncLine());
   return `<button class="hacct2" role="menuitem" data-act="acct-page">${avatarHTML(p,40)}<span><b>${esc(p.display_name||(cloud.username?'@'+cloud.username:'Your account'))}</b><small class="${s.state==='error'?'neg':''}">${line}</small></span><svg class="hchev2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="hsep"></div>`;
 }
+/* backup, spreadsheet and import: on the Account page, or in the ⋯ menu where there are no accounts */
+const IC_FILE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v5M9.5 14.5 12 17l2.5-2.5"/></svg>';
+const IC_SHEET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg>';
+const IC_SUG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-4.5 4V16H4z"/><path d="M8 9h8M8 12h5"/></svg>';
+const dataTools=()=>`<button data-act="bk-json">${IC_FILE}<span>Download a backup</span></button><button data-act="bk-csv">${IC_SHEET}<span>Download a spreadsheet</span>${premLocked()?IC_LOCK:''}</button>${S.canWrite?`<button data-act="bk-import">${IC_DN}<span>Import a backup</span></button>`:''}`;
+/* the file picker lives outside the pages, so one that redraws while it is open can't lose the chosen file */
+{const f=document.createElement('input');f.type='file';f.id='bk-file';f.accept='.json,application/json';f.hidden=true;document.body.appendChild(f)}
+/* the result of a download or import shows on the Account page too, since it covers the message bar */
+function dataMsg(){const m=$('#ac-datamsg');if(m&&S.acct)m.textContent=S.bkMsg&&S.bkMsg!==S.acct.msg0?S.bkMsg:''}
+/* suggestions open in the person's own email app, addressed to Jacob; nothing is sent from here */
+const SUG_TO='jacobschiller2006@gmail.com';
+function sugSend(){
+  const a=S.acct,v=($('#sug-text')?.value||'').trim();S.sug=v;
+  if(!v){a.err='Type your suggestion first.';renderAcct();$('#sug-text')?.focus();return}
+  a.err='';a.sent=true;renderAcct();
+  const l=document.createElement('a');l.href=`mailto:${SUG_TO}?subject=${encodeURIComponent('Lunaliti suggestion')}&body=${encodeURIComponent(v.replace(/\r?\n/g,'\r\n')+'\r\n\r\nApp version '+BUILD)}`;document.body.appendChild(l);l.click();l.remove();
+}
 function renderAcct(){
   let root=$('#acct-root');
   if(!root){root=document.createElement('div');root.id='acct-root';document.body.appendChild(root)}
   const a=S.acct;
   if(!a){root.innerHTML='';if(!S.fd)document.body.classList.remove('sheet-open');return}
   const an=a.anim?' anim':'';a.anim=false;
+  if(a.step==='suggest'){
+    root.innerHTML=`<div class="gf-scrim${an}" data-act="acct-close"></div>
+    <div class="gf-sheet acct ac-sheet${an}" role="dialog" aria-modal="true" aria-label="Send a suggestion"><div class="gf-grab"></div>
+      <div class="gf-head"><button class="gf-x" data-act="acct-close" aria-label="Close">×</button><b>Suggestion</b><span style="min-width:44px"></span></div>
+      <div class="gf-body acct-body"><label class="pf-lab">What would make Lunaliti better?<textarea id="sug-text" rows="6" maxlength="1500" placeholder="An idea, a bug, anything">${esc(S.sug||'')}</textarea></label>
+        <div class="err" role="alert">${esc(a.err||'')}</div>
+        <button class="gf-go" data-act="sug-send">${a.sent?'Open my email again':'Continue in email'}</button>
+        <p class="g-fine ac-sugnote" role="status">${a.sent?`Tap send in your email app to finish. Didn’t open? Email <b>${SUG_TO}</b>.`:'This opens your email app with your suggestion filled in. You just tap send.'}</p></div></div>`;
+    document.body.classList.add('sheet-open');return}
   if(a.step==='account'){const p=a.p, s=cloud.st, q=cloud.queued;
-    const body=a.del?`<div class="ac-del"><h3>Delete your account?</h3><p class="hint">This permanently deletes your account, your profile and every session saved to it, on every device. It can’t be undone. Download a backup first from the ⋯ menu if you might want them.</p>
+    const body=a.del?`<div class="ac-del"><h3>Delete your account?</h3><p class="hint">This permanently deletes your account, your profile and every session saved to it, on every device. It can’t be undone. Go back and download a backup first if you might want them.</p>
         <div class="err">${esc(a.err||'')}</div>
         <button class="btn danger wide" data-act="ac-del-go" ${a.busy?'disabled':''}>${a.busy?'Deleting…':'Delete my account forever'}</button>
         <button class="btn ghost wide" data-act="ac-del-cancel">Keep my account</button></div>`
@@ -163,6 +189,7 @@ function renderAcct(){
         <div class="err" id="acct-err">${esc(a.err||'')}</div>
         <button class="gf-go ${a.saved?'saved':''}" data-act="ac-save" ${a.busy||a.saved?'disabled':''}>${a.busy?'Saving…':a.saved?'Changes Saved!':'Save changes'}</button>
         <div class="ac-sync"><span class="${s.state==='error'?'neg':''}">${esc(syncLine())}</span><button class="btn sm" data-act="acct-sync">Sync now</button></div>
+        <section class="ac-data" aria-label="Your data"><h3>Your data</h3>${dataTools()}<p class="ac-datamsg" id="ac-datamsg" role="status"></p></section>
         <button class="btn wide ac-out ${a.out?'danger':''}" data-act="ac-out">${a.out?(q?`${q} change${q===1?'':'s'} haven’t synced. Tap again to sign out anyway`:'Tap again to sign out'):'Sign out'}</button>
         <p class="g-fine" style="text-align:center">Signing out removes your sessions from this phone. They stay safe in your account.</p>
         <button class="tlink neg ac-delbtn" data-act="ac-del">Delete account</button>${LEGAL}`;
@@ -170,6 +197,6 @@ function renderAcct(){
     <div class="gf-sheet acct ac-sheet${an}" role="dialog" aria-modal="true" aria-label="Your account"><div class="gf-grab"></div>
       <div class="gf-head"><button class="gf-x" data-act="acct-close" aria-label="Close">×</button><b>Account</b><span style="min-width:44px"></span></div>
       <div class="gf-body acct-body">${body}</div></div>`;
-    document.body.classList.add('sheet-open');return}
+    dataMsg();document.body.classList.add('sheet-open');return}
   root.innerHTML='';S.acct=null;if(!S.fd)document.body.classList.remove('sheet-open');
 }

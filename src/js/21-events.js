@@ -13,13 +13,15 @@ document.addEventListener('click',ev=>{
   if(!b||b.disabled)return;
   const act=b.dataset.act, s=curSession(b), i=+b.dataset.i;
   if(act!=='ask'&&act!=='discard'&&act!=='del'&&act!=='p-del')S.confirm=null;
-  if(!['exp-menu','exp-pick','sky-move','acct-sync'].includes(act))S.expMenu=false;
+  if(!['exp-menu','sky-move','acct-sync'].includes(act))S.expMenu=false;
   if(/^g-/.test(act)){gateHandle(act,b);return}
   if(/^prem-/.test(act)){premTap(act,b);return}
   if(premStop(act,b)){premTap('prem-open');return}
   switch(act){
-    case 'exp-menu':S.expMenu=!S.expMenu;S.expPick=false;break;
-    case 'exp-pick':S.expPick=!S.expPick;renderHeader();return;
+    case 'exp-menu':S.expMenu=!S.expMenu;break;
+    case 'bk-import':$('#bk-file').click();renderHeader();return;
+    case 'sug-open':S.acct={step:'suggest',anim:true};renderHeader();renderAcct();return;
+    case 'sug-send':sugSend();return;
     case 'role-menu':S.roleMenu=!S.roleMenu;break;
     case 'bd-open':S.bd=b.dataset.k;S.bdYears=null;S.anim=true;window.scrollTo(0,0);break;
     case 'bd-back':S.bd=null;S.anim=true;window.scrollTo(0,0);break;
@@ -28,7 +30,7 @@ document.addEventListener('click',ev=>{
     case 'bd-close':S.bdSheet=false;renderBdSheet();return;
     case 'bd-m':S.bdm=b.dataset.m;S.bdSheet=false;renderBdSheet();break;
     case 'role-set':{S.roleMenu=false;const ch=b.dataset.r!==S.role;if(ch){setRole(b.dataset.r);S.bd=null;S.editing=null;S.anim=true;S.flip=true}break}
-    case 'acct-page':{S.expMenu=false;const p=cloud.profile||{};S.acct={step:'account',p:{display_name:p.display_name||'',avatar:p.avatar||null,color:p.color||AV_COLORS[0]},name:cloud.username,anim:true};renderHeader();renderAcct();cloud.getProfile().then(x=>{if(x&&S.acct&&S.acct.step==='account'&&!S.acct.dirty){S.acct.p={...x};renderAcct()}}).catch(()=>{});return}
+    case 'acct-page':{S.expMenu=false;const p=cloud.profile||{};S.acct={step:'account',p:{display_name:p.display_name||'',avatar:p.avatar||null,color:p.color||AV_COLORS[0]},name:cloud.username,msg0:S.bkMsg,anim:true};renderHeader();renderAcct();cloud.getProfile().then(x=>{if(x&&S.acct&&S.acct.step==='account'&&!S.acct.dirty){S.acct.p={...x};renderAcct()}}).catch(()=>{});return}
     case 'pf-edit':{const a=S.acct;a.p.display_name=$('#pf-name')?.value??a.p.display_name;a.name=$('#acct-name')?.value??a.name;a.pick=!a.pick;renderAcct();return}
     case 'pf-color':{const t=b.dataset.ctx==='gate'?S.gate.p:S.acct.p;t.color=b.dataset.c;t.avatar=null;if(b.dataset.ctx==='gate'){t.display_name=$('#pf-name')?.value??t.display_name;renderGate()}else{S.acct.dirty=true;S.acct.saved=false;t.display_name=$('#pf-name')?.value??t.display_name;S.acct.name=$('#acct-name')?.value??S.acct.name;renderAcct()}return}
     case 'pf-nophoto':{const t=b.dataset.ctx==='gate'?S.gate.p:S.acct.p;t.avatar=null;if(b.dataset.ctx==='gate')renderGate();else{S.acct.dirty=true;S.acct.saved=false;renderAcct()}return}
@@ -42,7 +44,7 @@ document.addEventListener('click',ev=>{
     case 'ac-del':S.acct.del=true;S.acct.err='';renderAcct();return;
     case 'ac-del-cancel':S.acct.del=false;renderAcct();return;
     case 'ac-del-go':acctDelete();return;
-    case 'acct-close':S.acct=null;renderAcct();return;
+    case 'acct-close':{const t=$('#sug-text');if(t)S.sug=t.value;if($('#ac-datamsg')?.textContent&&!/Syncing/.test(S.bkMsg||'')){S.bkMsg=null;render()}S.acct=null;renderAcct();return;}
     case 'acct-sync':if(S.acct&&S.acct.step==='account'){cloud.syncNow();return}S.expMenu=true;cloud.syncNow();break;
     case 'sky-move':S.skyMove=!S.skyMove;orbSet(S.skyMove);try{localStorage.setItem('lonestar.sky',S.skyMove?'1':'0')}catch(e){}S.expMenu=true;break;
     case 'meta-open':S.metaOpen=true;break;
@@ -180,7 +182,7 @@ document.addEventListener('change',ev=>{
     photoToData(f).then(d=>{const t=ctx==='gate'?S.gate?.p:S.acct?.p;if(!t)return;t.display_name=$('#pf-name')?.value??t.display_name;t.avatar=d;
       if(ctx==='gate')renderGate();else{S.acct.name=$('#acct-name')?.value??S.acct.name;S.acct.pick=false;S.acct.dirty=true;S.acct.saved=false;renderAcct()}})
     .catch(()=>{S.msg='That photo couldn’t be opened. Try a different one.';render()});return}
-  if(el.id==='bk-file'&&el.files&&el.files[0]){const f=el.files[0];S.expMenu=false;f.text().then(t=>{S.bkMsg=importBackup(t);render();if(/^Imported/.test(S.bkMsg))afterImport(S.bkMsg)});return}
+  if(el.id==='bk-file'&&el.files&&el.files[0]){const f=el.files[0];S.expMenu=false;el.value='';f.text().then(t=>{S.bkMsg=importBackup(t);render();if(/^Imported/.test(S.bkMsg))afterImport(S.bkMsg)});return}
   if(el.dataset.gamesel){
     const ctx=el.dataset.gamesel;
     if(el.value==='__add'){S.addingGame=ctx;render();setTimeout(()=>$('#ng-name')?.focus(),0);return}

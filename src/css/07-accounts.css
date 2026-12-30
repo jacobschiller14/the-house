@@ -72,3 +72,12 @@ button.pf-pic{background:none;border:0;padding:0;border-radius:50%}
 .legal a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--muted);font-size:13px;text-decoration:none}
 .legal a:hover,.legal a:focus-visible{color:var(--text)}
 .g-agree{text-align:center} .g-agree a{color:var(--accent)}
+.ac-data{margin:0 0 12px;padding:14px 6px 6px;border-radius:12px;background:var(--panel2)}
+.ac-data h3{margin:0 10px 4px;font-size:13px;font-weight:600;color:var(--muted)}
+.ac-data button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 10px;box-sizing:border-box;background:none;border:0;border-radius:9px;color:var(--text);font:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer}
+.ac-data button:active{background:var(--line2)}
+.ac-data svg{width:19px;height:19px;flex:none;color:var(--accent)}
+.ac-datamsg{margin:4px 10px 8px;font-size:13px;line-height:1.4;color:var(--accent)} .ac-datamsg:empty{display:none}
+#sug-text{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);color:var(--text);font-family:inherit;font-size:16px;line-height:1.45;resize:vertical}
+#sug-text:focus{outline:0;border-color:var(--accent)}
+.ac-sugnote{text-align:center}

@@ -56,7 +56,7 @@ function lockedStats(){
       <button class="gf-go" data-act="prem-open">See Premium</button><p class="pm-fine">Your nights stay free in History.</p></section></div>`;
 }
 function premTap(act,b){
-  if(act==='prem-open'){S.premMsg='';S.expMenu=false;if(S.view==='premium')render();else location.hash='#premium';return}
+  if(act==='prem-open'){S.premMsg='';if(S.acct){S.acct=null;renderAcct()}S.expMenu=false;if(S.view==='premium')render();else location.hash='#premium';return}
   if(act==='prem-show'){premPreview(b.dataset.k);S.premMsg='';if(!PREM.on&&S.view==='premium'){location.hash='#session';return}S.anim=true}
   if(act==='prem-plan'){S.plan=b.dataset.k;S.premMsg=''}
   if(act==='prem-buy'||act==='prem-manage')S.premMsg=PREM.preview?'Payments aren’t set up yet. This is only a preview.':'You can’t buy Premium just yet. Please check back soon.';

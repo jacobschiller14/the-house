@@ -48,7 +48,7 @@ Share pictures are made on your device and never include player names. They go o
 
 ## Your choices
 
-- **See or download your data:** use Export in the menu.
+- **See or download your data:** use Download a backup on your Account page.
 - **Correct it:** edit your sessions or your Account page.
 - **Delete a session:** its details are removed from our database when your device syncs.
 - **Delete your account:** use Delete account on the Account page. This removes your account, profile and sessions from our database right away. Copies in provider logs or backups may last a little longer. Another device you used may keep its own copy until you clear the app’s data there.

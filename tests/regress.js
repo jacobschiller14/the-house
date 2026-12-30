@@ -70,7 +70,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     if(await pg.locator('.hist').count()){await click(pg,'.hist >> nth=0','history row');await check(pg,`${R}-history-edit`);await click(pg,'[data-act=back]','All sessions')}
   }
   // menus
-  await go(pg,'#session');await click(pg,'[data-act=exp-menu]','⋯ menu');await click(pg,'[data-act=exp-pick]','Export');await check(pg,'menu',false);await click(pg,'[data-act=exp-menu]','close menu');
+  await go(pg,'#session');await click(pg,'[data-act=exp-menu]','⋯ menu');await check(pg,'menu',false);await click(pg,'[data-act=exp-menu]','close menu');
   await click(pg,'#hlogo','H/P token');await check(pg,'role-menu',false);await click(pg,'[data-act=role-set][data-r=host]','Hosting');
   // live hosting session
   await go(pg,'#session');await click(pg,'.go','Start');await click(pg,'[data-act=role-pick][data-r=host]','Hosting choice');await pg.waitForTimeout(400);await check(pg,'setup-host',false);await pg.fill('#su-place','My place');await click(pg,'[data-act=su-game] >> nth=0','a game');await click(pg,'[data-act=su-go]','Start session');

@@ -226,20 +226,30 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await pg.reload();await pg.waitForTimeout(500);if((await list()).some(x=>x.startsWith('Pai Gow')))bad('deleted game came back after reload');
     await pg._ctx.close()});
 
+  /* a suggestion opens the person's email app, addressed and filled in */
+  await scen('suggestion',async()=>{for(const [w,h] of [[390,844],[320,568],[844,390]]){const pg=await open(seed('normal'),{w,h});await go(pg,'#session');
+    await pg.evaluate(()=>{window.mails=[];document.addEventListener('click',e=>{const a=e.target.closest('a[href^="mailto:"]');if(a){e.preventDefault();mails.push(a.href)}},true)});
+    const start=async()=>{await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=sug-open]');await pg.waitForTimeout(350)};await start();
+    await tap(pg,'[data-act=sug-send]');if(await pg.evaluate(()=>mails.length)||!/first/.test(await pg.innerText('#acct-root .err')))bad('an empty suggestion went through');
+    await pg.fill('#sug-text','Dark & light <b>\nmode?');await tap(pg,'.gf-x');await start();if(await pg.inputValue('#sug-text')!=='Dark & light <b>\nmode?')bad('closing lost the text');
+    await sane(pg,w+'x'+h+' suggestion');await tap(pg,'[data-act=sug-send]');const u=new URL((await pg.evaluate(()=>mails[0]))||'x:');if(u.pathname!=='jacobschiller2006@gmail.com'||!u.searchParams.get('body').startsWith('Dark & light <b>\r\nmode?'))bad('email wrong: '+u.href);
+    if(!/Tap send in your email app/.test(await pg.innerText('.ac-sugnote')))bad('no next step after opening email');await tap(pg,'.gf-x');if(await has(pg,'.ac-sheet'))bad('suggestion did not close');await pg._ctx.close()}});
+
   await scen('import-export',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
     const fp=path.join(OUT,'bad.json');fs.writeFileSync(fp,'{not json');
-    await tap(pg,'[data-act=exp-menu]');await pg.setInputFiles('#bk-file',fp);await pg.waitForTimeout(400);
+    const acct=async p=>{if(!await has(p,'#ac-datamsg')){await tap(p,'[data-act=exp-menu]');await tap(p,'[data-act=acct-page]');await p.waitForTimeout(200)}};
+    await tap(pg,'[data-act=exp-menu]');if(/backup|spreadsheet|export/i.test(await pg.innerText('.hmenu')))bad('export is still in the menu');await tap(pg,'[data-act=exp-menu]');
+    await acct(pg);await pg.setInputFiles('#bk-file',fp);await pg.waitForTimeout(400);if(!/isn/.test(await pg.innerText('#ac-datamsg')))bad('import error not shown on the Account page');
     if(!/isn/.test(await pg.evaluate(()=>S.bkMsg||'')))bad('bad import gave no error');
-    await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=exp-pick]');
     const [d]=await Promise.all([pg.waitForEvent('download'),tap(pg,'[data-act=bk-json]')]);const p=await d.path();const txt=fs.readFileSync(p,'utf8');
     const j=JSON.parse(txt);if(!j.sessions||j.sessions.length!==9)bad('backup has '+(j.sessions||[]).length+' sessions, expected 9');
-    await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=exp-pick]');
+    await pg.waitForTimeout(200);if(!/Backup saved/.test(await pg.innerText('#ac-datamsg')))bad('no "Backup saved" on the Account page');
     const [d2]=await Promise.all([pg.waitForEvent('download'),tap(pg,'[data-act=bk-csv]')]);const csv=fs.readFileSync(await d2.path(),'utf8').trim().split('\n');
     if(csv.length!==1+8*3+1)bad('CSV rows '+csv.length+' expected '+(1+8*3+1));
     const sumYour=csv.slice(1).map(l=>l.match(/("([^"]|"")*"|[^,]*)/g).filter((x,i,a)=>true)).length;
     // re-import into empty app
     const pg2=await open(null);await go(pg2,'#session');fs.writeFileSync(path.join(OUT,'good.json'),txt);
-    await tap(pg2,'[data-act=exp-menu]');await pg2.setInputFiles('#bk-file',path.join(OUT,'good.json'));await pg2.waitForTimeout(400);
+    await acct(pg2);{const [fc]=await Promise.all([pg2.waitForEvent('filechooser'),tap(pg2,'[data-act=bk-import]')]);await pg2.evaluate(()=>renderAcct());await fc.setFiles(path.join(OUT,'good.json'))}await pg2.waitForTimeout(400);if(!/Imported/.test(await pg2.innerText('#ac-datamsg')))bad('import not confirmed on the Account page');await tap(pg2,'.gf-x');
     const n=await pg2.evaluate(()=>Object.keys(S.sessions).length);if(n!==9)bad('import restored '+n+' sessions');
     const t1=await pg.evaluate(()=>allClosed().reduce((a,s)=>a+houseNet(s),0)),t2=await pg2.evaluate(()=>allClosed().reduce((a,s)=>a+houseNet(s),0));if(t1!==t2)bad('totals differ after backup/restore');
     await tour(pg2,'restored');await pg._ctx.close();await pg2._ctx.close()});
@@ -349,7 +359,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
       if(!/39\.99 a year/.test(await pg.innerText('.pm-fine')))bad('yearly not chosen first');await tap(pg,'[data-act=prem-plan][data-k=month]');if(!/4\.99 a month/.test(await pg.innerText('.pm-fine')))bad('monthly did not change the small print');
       await tap(pg,'[data-act=prem-buy]');if(!/set up yet/.test(await pg.innerText('.pm-msg')))bad('Get Premium says nothing');
       for(const sel of ['[data-act=gf-open]','[data-act=gr-range][data-v="1m"]','[data-act=bd-open] >> nth=0']){await go(pg,'#graphs');if(!await has(pg,'#c1'))bad('free: no graph');await tap(pg,sel);await pg.waitForTimeout(250);if(await pg.evaluate(()=>S.view+S.gf.range+!!S.bd+!!S.fd)!=='premiumallfalsefalse')bad(at+'free: '+sel+' is not locked')}
-      await go(pg,'#graphs');await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=exp-pick]');await tap(pg,'[data-act=bk-csv]');await pg.waitForTimeout(250);if(await pg.evaluate(()=>S.view)!=='premium')bad('free: spreadsheet is not locked');
+      await go(pg,'#graphs');await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=acct-page]');await tap(pg,'[data-act=bk-csv]');await pg.waitForTimeout(250);if(await pg.evaluate(()=>S.view+!!S.acct)!=='premiumfalse')bad('free: spreadsheet is not locked');
       await go(pg,'#history');await tap(pg,'[data-act=gf-open]');if(!await has(pg,'.gf-sheet'))bad('free: the History filter should stay free');await tap(pg,'.gf-x');
       await tap(pg,'[data-act=prem-show][data-k=member]');await go(pg,'#stats');if(await has(pg,'.pm-lock')||!await has(pg,'.kpis'))bad('member: Stats is locked');
       await go(pg,'#graphs');await tap(pg,'[data-act=gr-range][data-v="1m"]');if(await pg.evaluate(()=>S.gf.range)!=='1m')bad('member: range is locked');
