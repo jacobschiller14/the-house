@@ -1,0 +1,120 @@
+/* Lunaliti billing: the only code that talks to Stripe.
+   The app sends {action} with the person's sign-in: "checkout" opens Stripe's payment page, "portal" opens the page to change plan, card or
+   cancel, "sync" re-reads their subscription, "cancel" ends it now (used before deleting an account).
+   Stripe sends its updates here too. They are never trusted as sent: the event is looked up at Stripe, then the subscription itself.
+   STRIPE_SECRET_KEY is a Supabase secret. With a test key, only admins can open the payment page. */
+const env = (k: string) => Deno.env.get(k) ?? "";
+const KEY = env("STRIPE_SECRET_KEY").trim(), URL_ = env("SUPABASE_URL"), SERVICE = env("SUPABASE_SERVICE_ROLE_KEY"), ANON = env("SUPABASE_ANON_KEY");
+const LIVE = /^(sk|rk)_live_/.test(KEY);
+/* where the app lives, and the page Stripe sends people back to */
+const SITES: Record<string, string> = {
+  "https://lunaliti.tracklnl.workers.dev": "https://lunaliti.tracklnl.workers.dev/",
+  "https://jacobschiller14.github.io": "https://jacobschiller14.github.io/the-house/",
+};
+const RUNNING = ["active", "trialing", "past_due", "unpaid", "incomplete", "paused"];
+type J = Record<string, any>;
+class Bad extends Error { constructor(public code: string, public status = 400) { super(code); } }
+
+function form(o: J, pre = "", out = new URLSearchParams()) {
+  for (const [k, v] of Object.entries(o)) {
+    const n = pre ? `${pre}[${k}]` : k;
+    if (v && typeof v === "object") form(v, n, out); else if (v !== undefined && v !== null) out.append(n, String(v));
+  }
+  return out;
+}
+async function stripe(method: string, path: string, body?: J, once?: string): Promise<J> {
+  const q = method === "GET" && body ? "?" + form(body) : "";
+  const r = await fetch("https://api.stripe.com/v1/" + path + q, {
+    method, body: method === "GET" ? undefined : form(body ?? {}), signal: AbortSignal.timeout(20000),
+    headers: { Authorization: "Bearer " + KEY, ...(once ? { "Idempotency-Key": once } : {}) },
+  });
+  const j = await r.json();
+  if (!r.ok) { console.error("stripe", method, path.split("/")[0], r.status, j?.error?.code, j?.error?.message); throw new Bad(j?.error?.code === "resource_missing" ? "missing" : "stripe", 502); }
+  return j;
+}
+async function db(fn: string, body: J) {
+  const r = await fetch(`${URL_}/rest/v1/rpc/${fn}`, { method: "POST", body: JSON.stringify(body), headers: { apikey: SERVICE, Authorization: "Bearer " + SERVICE, "Content-Type": "application/json" } });
+  const t = await r.text();
+  if (!r.ok) { console.error("db", fn, r.status, t.slice(0, 200)); throw new Bad("db", 500); }
+  return t ? JSON.parse(t) : null;
+}
+async function person(req: Request): Promise<J> {
+  const a = req.headers.get("Authorization") ?? "";
+  const r = a ? await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: ANON, Authorization: a } }) : null;
+  const u = r?.ok ? await r.json() : null;
+  if (!u?.id) throw new Bad("signed_out", 401);
+  return u;
+}
+async function subsOf(customer: string): Promise<J[]> { return (await stripe("GET", "subscriptions", { customer, status: "all", limit: 20 })).data; }
+/* copy the customer's current subscription from Stripe into the database */
+async function save(account: string, customer: string) {
+  const end = (s: J) => s.current_period_end ?? s.items?.data?.[0]?.current_period_end ?? 0;
+  const all = await subsOf(customer), rank = (s: J) => (RUNNING.indexOf(s.status) + 1) || 99;
+  const s = all.sort((a, b) => rank(a) - rank(b) || end(b) - end(a))[0];
+  const every = s?.items?.data?.[0]?.price?.recurring?.interval;
+  await db("billing_save", {
+    account, is_live: LIVE, customer, subscription: s?.id ?? null, new_plan: every === "year" || every === "month" ? every : null, new_status: s?.status ?? null,
+    until: s && end(s) ? new Date((s.cancel_at ?? end(s)) * 1000).toISOString() : null, will_cancel: !!(s && (s.cancel_at_period_end || s.cancel_at)),
+  });
+  return s;
+}
+async function fromStripe(id: string) {
+  const ev = await stripe("GET", "events/" + id), o = ev.data?.object ?? {};
+  const customer = typeof o.customer === "string" ? o.customer : null;
+  if (!customer || !/^(customer\.subscription\.|checkout\.session\.completed$)/.test(ev.type)) return "ignored";
+  const account = (await db("billing_owner", { customer })) ?? o.metadata?.user_id ?? null;
+  if (!account || !/^[0-9a-f-]{36}$/.test(account)) return "no account";
+  await save(account, customer);
+  return "saved";
+}
+async function act(req: Request, b: J) {
+  const u = await person(req), acc = await db("billing_account", { account: u.id, is_live: LIVE });
+  const back = SITES[req.headers.get("Origin") ?? ""] ?? Object.values(SITES)[0];
+  if (b.action === "sync") { if (acc.customer) await save(u.id, acc.customer); return { ok: true }; }
+  if (b.action === "cancel") {
+    if (acc.customer) {
+      for (const s of await subsOf(acc.customer)) if (RUNNING.includes(s.status)) await stripe("DELETE", "subscriptions/" + s.id);
+      await save(u.id, acc.customer);
+    }
+    return { ok: true };
+  }
+  if (b.action === "portal") {
+    if (!acc.customer) throw new Bad("no_subscription");
+    return { url: (await stripe("POST", "billing_portal/sessions", { customer: acc.customer, return_url: back + "?billing=back#premium" })).url };
+  }
+  if (b.action === "checkout") {
+    if (!LIVE && !acc.admin) throw new Bad("not_open", 403);
+    if (b.plan !== "year" && b.plan !== "month") throw new Bad("plan");
+    let customer = acc.customer;
+    if (customer) { const c = await stripe("GET", "customers/" + customer).catch((e) => { if (e.code === "missing") return { deleted: true }; throw e; }); if (c.deleted) customer = null; }
+    if (customer && (await subsOf(customer)).some((s) => ["active", "trialing", "past_due", "unpaid", "paused"].includes(s.status))) { await save(u.id, customer); throw new Bad("already", 409); }
+    if (!customer) {
+      customer = (await stripe("POST", "customers", { email: u.email, metadata: { user_id: u.id } }, `customer-${u.id}-${acc.customer ?? "first"}`)).id;
+      await db("billing_save", { account: u.id, is_live: LIVE, customer, subscription: null, new_plan: null, new_status: null, until: null, will_cancel: false });
+    }
+    const price = (await stripe("GET", "prices", { "lookup_keys": ["premium_" + b.plan], active: true, limit: 1 })).data[0];
+    if (!price) throw new Bad("no_price", 500);
+    const s = await stripe("POST", "checkout/sessions", {
+      mode: "subscription", customer, client_reference_id: u.id, line_items: [{ price: price.id, quantity: 1 }],
+      subscription_data: { metadata: { user_id: u.id } }, success_url: back + "?billing=paid#premium", cancel_url: back + "#premium",
+    });
+    return { url: s.url };
+  }
+  throw new Bad("action");
+}
+Deno.serve(async (req) => {
+  const o = req.headers.get("Origin") ?? "";
+  const h = { "Content-Type": "application/json", Vary: "Origin", ...(SITES[o] ? { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST" } : {}) };
+  const send = (x: J, status = 200) => new Response(JSON.stringify(x), { status, headers: h });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
+  if (req.method !== "POST") return send({ error: "method" }, 405);
+  try {
+    if (!/^(sk|rk)_(test|live)_/.test(KEY)) throw new Bad("no_key", 503);
+    const b = await req.json().catch(() => ({}));
+    if (b.object === "event") return send({ ok: /^evt_\w+$/.test(b.id) ? await fromStripe(b.id) : "ignored" });
+    return send(await act(req, b));
+  } catch (e) {
+    if (!(e instanceof Bad)) console.error(e);
+    return send({ error: e instanceof Bad ? e.code : "failed" }, e instanceof Bad ? e.status : 500);
+  }
+});

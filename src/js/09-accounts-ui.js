@@ -179,7 +179,7 @@ function renderAcct(){
         <p class="g-fine ac-sugnote">Sent with your account email, so we can reply.</p>`}</div></div>`;
     document.body.classList.add('sheet-open');return}
   if(a.step==='account'){const p=a.p, s=cloud.st, q=cloud.queued;
-    const body=a.del?`<div class="ac-del"><h3>Delete your account?</h3><p class="hint">This permanently deletes your account, your profile and every session saved to it, on every device. It can’t be undone. Go back and download a backup first if you might want them.</p>
+    const body=a.del?`<div class="ac-del"><h3>Delete your account?</h3><p class="hint">This permanently deletes your account, your profile and every session saved to it, on every device. ${PREM.plan&&PREM.plan.renews&&!PREM.preview?'Your Premium subscription is cancelled right away too. ':''}It can’t be undone. Go back and download a backup first if you might want them.</p>
         <div class="err">${esc(a.err||'')}</div>
         <button class="btn danger wide" data-act="ac-del-go" ${a.busy?'disabled':''}>${a.busy?'Deleting…':'Delete my account forever'}</button>
         <button class="btn ghost wide" data-act="ac-del-cancel">Keep my account</button></div>`

@@ -1,19 +1,20 @@
 /* ---- Premium: the page next to History, what's locked without it, and the plan once someone has it ----
    PREM.on: the tab shows. Off hides it and unlocks everything.
    PREM.plan: null (the free plan), {plan:'trial'} (Premium is free for everyone), {plan:'trial', ends:time} (the free first week),
-   {plan:'gift'} (given to this person in the admin app), or {plan:'year'|'month', renews:time} (paid, not connected yet).
+   {plan:'gift'} (given to this person in the admin app), or {plan:'year'|'month', renews:time, cancels, due} (paid through Stripe; it wins over a gift, so it can be managed).
    All of it comes from the switches in the admin app: the database works out the plan (my_premium) and cloud.plan holds the last answer.
    PREM_NOW is used when there is no answer yet. To look at the other states, open the app with ?premium=free, trial, week, gift or
    member at the end of the address: it only changes what that browser tab shows, and ?premium=off ends it. */
+const PRICE={year:['$39.99','a year'],month:['$4.99','a month']};
 const PREM_NOW={on:true,plan:{plan:'trial'}};
 function premNow(){const a=cloud.plan;if(!a)return PREM_NOW;
+  if(a.sub&&PRICE[a.sub.plan])return {on:true,plan:a.sub};
   return {on:a.mode!=='off',plan:a.plan==='premium'?{plan:'gift'}:a.plan==='trial'?{plan:'trial',ends:a.ends||0}:null,ended:a.plan==='free'&&!!a.ends}}
 const PREM={...premNow(),preview:false};
 function premLoad(draw){if(PREM.preview)return;const k=()=>JSON.stringify([PREM.on,PREM.plan,PREM.ended]),was=k();
   Object.assign(PREM,{ended:false},premNow());if(k()===was)return;
   if(premLocked()&&S.fd&&S.ft!=='hf'){S.fd=null;renderSheet()}
   if(draw)softRender()}
-const PRICE={year:['$39.99','a year'],month:['$4.99','a month']};
 const premLocked=()=>PREM.on&&!PREM.plan;
 const premViews=()=>PREM.on?[...VIEWS,['premium','Premium']]:VIEWS;
 function premPreview(k){
@@ -29,12 +30,12 @@ const IC_LOCK='<svg class="pm-lk" viewBox="0 0 24 24" fill="none" stroke="curren
 const premBar=()=>!PREM.preview?'':`<div class="pm-bar" role="group" aria-label="Premium preview"><span>Preview</span>${[['free','Free'],['trial','Trial'],['member','Premium'],['off','Exit']].map(([k,l])=>`<button data-act="prem-show" data-k="${k}" class="${k===(!PREM.plan?'free':PREM.plan.renews?'member':'trial')?'on':''}">${l}</button>`).join('')}</div>`;
 const premLeft=ms=>{const h=Math.ceil(ms/36e5);return h<=1?'within the hour':h<=24?`in ${h} hours`:`in ${Math.ceil(ms/864e5)} days`};
 function viewPremium(){
-  if(PREM.plan){const p=PREM.plan,free=!p.renews,gift=p.plan==='gift',left=p.ends?p.ends-Date.now():0,[amt,per]=PRICE[p.plan]||[];
+  if(PREM.plan){const p=PREM.plan,free=!p.renews,gift=p.plan==='gift',left=p.ends?p.ends-Date.now():0,end=p.ends||p.cancels,[amt,per]=PRICE[p.plan]||[];
     const row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
-    return `<div class="pm pm-has">${moonArt(true)}<h1>You have Premium</h1><p class="pm-sub">${p.ends?`Your free week ends ${premLeft(left)}.`:'Filters, full Stats, breakdowns and exports are all unlocked.'}</p>
-      <section class="pm-plan" aria-label="Your plan">${row('Plan',gift?'Premium':free?'Free trial':p.plan==='year'?'Yearly':'Monthly')}${row('Price',free?'Free':amt+' '+per)}${row(p.ends?'Ends':'Renews',free&&!p.ends?'':dfmt(p.ends||p.renews,{month:'long',day:'numeric',year:'numeric'}))}</section>
-      ${p.ends?'<p class="pm-fine">After that you’ll be on the free plan. Your sessions stay in your account.</p>':free?'':`<button class="ghostb" data-act="prem-manage">Manage subscription</button>${premMsg()}
-      <p class="pm-fine">Change plan, update your card or cancel. If you cancel, you keep Premium until your renewal date.</p>`}</div>`}
+    return `<div class="pm pm-has">${moonArt(true)}<h1>You have Premium</h1><p class="pm-sub">${p.ends?`Your free week ends ${premLeft(left)}.`:p.due?'Your last payment didn’t go through. Update your card to keep Premium.':p.cancels?'You cancelled. Everything stays unlocked until your plan ends.':'Filters, full Stats, breakdowns and exports are all unlocked.'}</p>
+      <section class="pm-plan" aria-label="Your plan">${row('Plan',gift?'Premium':free?'Free trial':p.plan==='year'?'Yearly':'Monthly')}${row('Price',free?'Free':amt+' '+per)}${row(end?'Ends':'Renews',free&&!p.ends?'':dfmt(p.ends||p.renews,{month:'long',day:'numeric',year:'numeric'}))}</section>
+      ${p.ends?'<p class="pm-fine">After that you’ll be on the free plan. Your sessions stay in your account.</p>':free?'':`<button class="ghostb" data-act="prem-manage" ${S.premBusy?'disabled':''}>${S.premBusy?'Opening Stripe…':'Manage subscription'}</button>${premMsg()}
+      <p class="pm-fine">${p.cancels?'You can restart your plan any time before it ends.':'Change plan, update your card or cancel. If you cancel, you keep Premium until your renewal date.'}</p>`}</div>`}
   const pl=S.plan==='month'?'month':'year';
   const li=(d,t)=>`<li>${NI(d)}<span>${t}</span></li>`;
   const card=(k,l,tag,sub)=>`<button class="pm-card ${pl===k?'on':''}" data-act="prem-plan" data-k="${k}" role="radio" aria-checked="${pl===k}"><span class="pm-l">${l}${tag?`<i>${tag}</i>`:''}</span><b>${PRICE[k][0]}</b><small>${sub}</small></button>`;
@@ -44,8 +45,8 @@ function viewPremium(){
       ${li('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>','Breakdowns by week, month and location')}
       ${li('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>','Export everything to a spreadsheet')}</ul>
     <div class="pm-cards" role="radiogroup" aria-label="Choose a plan">${card('year','Yearly','Save 33%','$3.33 a month')}${card('month','Monthly','','Cancel any time')}</div>
-    <button class="gf-go" data-act="prem-buy">Get Premium</button>${premMsg()}
-    <p class="pm-fine">${PRICE[pl].join(' ')}. Renews until you cancel.</p></div>`;
+    <button class="gf-go" data-act="prem-buy" ${S.premBusy?'disabled':''}>${S.premBusy?'Opening Stripe…':'Get Premium'}</button>${premMsg()}
+    <p class="pm-fine">${PRICE[pl].join(' ')}. Renews until you cancel. You’ll pay on Stripe’s secure page.</p></div>`;
 }
 const premMsg=()=>S.premMsg?`<p class="pm-msg" role="status">${esc(S.premMsg)}</p>`:'';
 /* Stats on a free account: the page's shape, blurred, with no real numbers in it */
@@ -59,6 +60,30 @@ function premTap(act,b){
   if(act==='prem-open'){S.premMsg='';if(S.acct){S.acct=null;renderAcct()}S.expMenu=false;if(S.view==='premium')render();else location.hash='#premium';return}
   if(act==='prem-show'){premPreview(b.dataset.k);S.premMsg='';if(!PREM.on&&S.view==='premium'){location.hash='#session';return}S.anim=true}
   if(act==='prem-plan'){S.plan=b.dataset.k;S.premMsg=''}
-  if(act==='prem-buy'||act==='prem-manage')S.premMsg=PREM.preview?'Payments aren’t set up yet. This is only a preview.':'You can’t buy Premium just yet. Please check back soon.';
+  if(act==='prem-buy'||act==='prem-manage'){premPay(act==='prem-buy'?'checkout':'portal');return}
   render();
 }
+/* open Stripe's page to pay or to manage the plan */
+async function premPay(action){
+  if(S.premBusy)return;
+  const say=m=>{S.premBusy=false;S.premMsg=m;render()};
+  if(!cloud.on()||!cloud.signedIn){say('Sign in to your account first.');return}
+  if(action==='portal'&&PREM.preview){say('This is only a preview.');return}
+  S.premBusy=true;S.premMsg='';render();
+  try{const r=await cloud.billing(action,action==='checkout'?{plan:S.plan==='month'?'month':'year'}:{});
+    if(!/^https:\/\/[a-z]+\.stripe\.com\//.test(r&&r.url||''))throw new Error('no page');location.href=r.url}
+  catch(e){const c=e.message;
+    if(c==='already'){premPreview('off');await cloud.planNow().catch(()=>{});say('You already have Premium.');return}
+    say(navigator.onLine===false?'You’re offline. Connect to the internet and try again.':c==='not_open'||c==='no_key'?'You can’t buy Premium just yet. Please check back soon.':'Couldn’t open Stripe. Please try again.')}
+}
+window.addEventListener('pageshow',e=>{if(e.persisted&&S.premBusy){S.premBusy=false;render()}});
+/* back from Stripe: read the plan straight away instead of waiting for the next check */
+async function premReturn(){
+  const q=new URLSearchParams(location.search),k=q.get('billing');if(!k)return;
+  q.delete('billing');const s=q.toString();try{history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}catch(e){}
+  premPreview('off');if(!cloud.on()||!cloud.signedIn)return;
+  if(k==='paid'){S.premMsg='Payment received. Unlocking Premium…';render()}
+  let ok=false;for(let i=0;i<4&&!ok;i++){try{await cloud.billing('sync');await cloud.planNow();ok=k!=='paid'||!!(PREM.plan&&PREM.plan.renews)}catch(e){}if(!ok)await new Promise(r=>setTimeout(r,2000))}
+  S.premMsg=k==='paid'?(ok?'Thank you! Premium is on.':'Your payment went through, but Premium isn’t showing yet. Tap Sync now on your Account page in a minute.'):'';render();
+}
+window.addEventListener('load',()=>setTimeout(premReturn,0));

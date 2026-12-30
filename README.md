@@ -91,3 +91,7 @@ Sessions are saved on the phone first and synced to Supabase (`docs` table, one 
 ## Keeping the database awake
 
 `.github/workflows/keep-awake.yml` calls `keep_awake()` once a day, because Supabase pauses free projects after a quiet week. The function only records the time in `private.heartbeat`.
+
+## Payments
+
+`supabase/functions/billing/index.ts` is the only code that talks to Stripe: it opens Stripe's payment and manage pages, receives Stripe's updates and records them in `private.subscriptions`. Pushing does not deploy it; it is deployed to Supabase separately, with JWT checking off because Stripe calls it too (it checks sign-ins itself). The key is the Supabase secret `STRIPE_SECRET_KEY`. While that is a test key, only admins can pay and only admins' test subscriptions count. Prices are found by lookup key, `premium_month` and `premium_year`; the amounts shown in the app are `PRICE` in `src/js/19-premium.js`.

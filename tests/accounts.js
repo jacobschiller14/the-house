@@ -277,7 +277,8 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
     await X.evaluate(()=>{location.hash='#graphs'});await X.waitForTimeout(300);await X.click('[data-act=gr-range][data-v="1m"]');await X.click('[data-act=gf-open]');await fetch(SB+'/_age?days=1');
     v=await see();expect(v.lock===1&&/free week has ended/.test(v.t)&&/Get Premium/.test(v.t)&&!await X.locator('.gf-sheet').count(),'week over: Stats locked, prices shown');await shot(X,'premium-ended');
     expect(await X.evaluate(()=>{location.hash='#graphs';render();return S.gf.range})==='all','the graph is back to all nights');await X.evaluate(()=>{location.hash='#premium'});await X.waitForTimeout(200);
-    await X.click('[data-act=prem-buy]');expect(/can’t buy Premium just yet/.test(await X.innerText('main')),'the button says Premium can’t be bought yet');
+    await X.route(/functions\/v1\/billing/,r=>r.fulfill({status:r.request().method()==='OPTIONS'?200:403,contentType:'application/json',headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'},body:'{"error":"not_open"}'}));
+    await X.click('[data-act=prem-buy]');await X.waitForTimeout(400);expect(/can’t buy Premium just yet/.test(await X.innerText('main')),'the button says Premium can’t be bought yet');
     // coming back to the app is enough to pick up a change
     await gift(id,true);await X.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await X.waitForTimeout(1200);v={t:(await X.innerText('main')).replace(/\s+/g,' ')};expect(/You have Premium/.test(v.t)&&/Plan Premium Price Free Renews$/.test(v.t.trim()),'a gift shows up on coming back ('+v.t+')');await shot(X,'premium-gift');
     // no internet: the last answer stands, also after a restart
@@ -286,6 +287,28 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
     // another account on the same phone does not inherit it
     await gift((await dump()).users['old@test.com'],true);await X.evaluate(()=>{cloud.signOut();wipeLocal();S.gate={step:'welcome'};renderGate();render()});expect(await X.evaluate(()=>!cloud.plan&&!localStorage.getItem('lonestar.plan')),'signing out forgets the plan');
     await mode('free');await X.context().close(); }
+
+  console.log('7h. Paying, managing and coming back from Stripe');
+  { const X=await phone(null,{w:390,h:844});await signUp(X,'pay@test.com');await X.waitForSelector('#pf-name');await X.fill('#pf-name','Pam');await X.click('[data-act=g-profile]');const inside=()=>X.waitForFunction(()=>!document.querySelector('#gate-root .gate')&&!document.querySelector('#splash'));await inside();
+    const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*'},json=(r,b,status=200)=>r.fulfill({status,contentType:'application/json',headers:cors,body:JSON.stringify(b)});
+    let sub=null,asked=[],answer=null,running=false;const yr=new Date(now+365*D).toISOString();
+    await X.route(/rpc\/my_premium/,r=>r.request().method()==='OPTIONS'?json(r,{}):json(r,{mode:'paid',gift:false,ends:null,plan:sub?'premium':'free',sub}));
+    await X.route(/rpc\/delete_my_account/,r=>r.request().method()!=='OPTIONS'&&running?json(r,{code:'P0001',message:'has_subscription'},400):r.continue());
+    await X.route(/functions\/v1\/billing/,r=>{if(r.request().method()==='OPTIONS')return json(r,{});const b=r.request().postDataJSON();asked.push(b);if(b.action==='cancel')running=false;if(answer)return json(r,...answer);return json(r,b.action==='checkout'?{url:'https://checkout.stripe.com/c/pay/x'}:b.action==='portal'?{url:'https://billing.stripe.com/p/x'}:{ok:true})});
+    let went='';await X.route(/https:\/\/(checkout|billing)\.stripe\.com/,r=>{went=r.request().url();return r.fulfill({contentType:'text/html',body:'stripe'})});
+    const page=async()=>{await X.goto(APP+'#premium');await inside();await X.evaluate(()=>cloud.syncNow());await X.waitForTimeout(300)},tx=async()=>(await X.innerText('main')).replace(/\s+/g,' ');
+    await page();await X.click('[data-act=prem-plan][data-k=month]');await X.click('[data-act=prem-buy]');await X.waitForTimeout(600);expect(went==='https://checkout.stripe.com/c/pay/x'&&asked[0].action==='checkout'&&asked[0].plan==='month','Get Premium opens Stripe with the chosen plan');
+    answer=[{url:'https://evil.example/x'}];await page();await X.click('[data-act=prem-buy]');await X.waitForTimeout(500);expect(/Couldn’t open Stripe/.test(await tx())&&/#premium/.test(X.url()),'never opens a page that isn’t Stripe’s');
+    answer=[{error:'stripe'},502];await X.click('[data-act=prem-buy]');await X.waitForTimeout(500);expect(/try again/.test(await tx())&&!await X.locator('[data-act=prem-buy][disabled]').count(),'an error lets them try again');answer=null;
+    // back from paying: unlocked straight away, address cleaned, a reload doesn't repeat it
+    sub={plan:'month',renews:yr,cancels:false,due:false};asked=[];await X.goto(APP+'?billing=paid#premium');await inside();await X.waitForTimeout(700);let v=await tx();
+    expect(/Premium is on/.test(v)&&/Plan Monthly Price \$4\.99 a month Renews/.test(v)&&asked[0].action==='sync','back from paying: Premium is on ('+v.slice(0,120)+')');expect(!/billing=/.test(X.url()),'address cleaned up');await shot(X,'paid');
+    await X.click('[data-act=prem-manage]');await X.waitForTimeout(600);expect(went==='https://billing.stripe.com/p/x','Manage subscription opens Stripe');
+    sub={...sub,cancels:true};await page();v=await tx();expect(/You cancelled/.test(v)&&/Ends \w+ \d+/.test(v)&&!/Renews/.test(v),'cancelled: shows when it ends');await shot(X,'cancelled');
+    sub={plan:'year',renews:yr,cancels:false,due:true};await page();v=await tx();expect(/didn’t go through/.test(v)&&/Yearly Price \$39\.99/.test(v),'a failed payment is explained');expect(!(await sideways(X)),'fits');
+    // deleting the account cancels at Stripe first
+    running=true;asked=[];await X.click('[data-act=exp-menu]');await X.click('[data-act=acct-page]');await X.click('[data-act=ac-del]');expect(/subscription is cancelled right away/.test(await X.textContent('.ac-del')),'delete warns about the subscription');await X.click('[data-act=ac-del-go]');await X.waitForTimeout(1200);
+    expect(asked.some(a=>a.action==='cancel')&&!(await dump()).users['pay@test.com']&&await gateOn(X),'deleting cancels the subscription, then the account');await X.context().close(); }
 
   console.log('8. Delete account');
   await E.click('[data-act=exp-menu]');await E.click('[data-act=acct-page]');await E.waitForTimeout(400);

@@ -110,7 +110,7 @@
 /* motion on these pages */
 .gr-seg button:active,.bd-row:active,.gf-go:active,.ghostb:active,.gate .btn:active{transform:scale(.97)}
 .gf-go,.ghostb,.bd-row{transition:transform .12s}
-main.anim{overflow-x:clip}
+main{overflow-x:clip}
 main.anim.sl-r>*{animation:slR .34s cubic-bezier(.2,.8,.2,1) both}
 main.anim.sl-l>*{animation:slL .34s cubic-bezier(.2,.8,.2,1) both}
 @keyframes slR{from{opacity:0;transform:translateX(46px)}}
