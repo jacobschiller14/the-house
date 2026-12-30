@@ -87,3 +87,7 @@ Sessions are saved on the phone first and synced to Supabase (`docs` table, one 
 
 ## Admin app
 `admin/` is a separate page (`/the-house/admin/`) with its own sign-in. It calls two database functions, `admin_accounts()` and `admin_account(account)`, which refuse anyone not in the `admins` table; that table can only be changed in the Supabase SQL editor. It sets Premium with `admin_set_premium(account, premium)` for one person and `admin_set_premium_mode(mode)` for everyone (`off`, `free` or `paid`, which starts a free week). The only other change it can make is `admin_set_active(account, active)`: deactivating sets `auth.users.banned_until` and ends the account's sign-ins (nothing is deleted). Only sign-ups that never entered their email code can be deactivated. Its content policy allows no inline scripts or styles. Tested by `tests/admin.js`.
+
+## Keeping the database awake
+
+`.github/workflows/keep-awake.yml` calls `keep_awake()` once a day, because Supabase pauses free projects after a quiet week. The function only records the time in `private.heartbeat`.

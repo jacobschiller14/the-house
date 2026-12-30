@@ -1,0 +1,23 @@
+# Supabase pauses free projects after a quiet week. This makes one small database call a day so that can't happen.
+# The key is the public one the app itself uses. If every try fails, GitHub emails the repo's owner.
+name: Keep the database awake
+on:
+  schedule:
+    - cron: '23 10 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/keep-awake.yml']
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Record the time in the database
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -sS --fail-with-body --max-time 30 -X POST "https://rwpxwudwmfqnmlhkaoav.supabase.co/rest/v1/rpc/keep_awake" \
+              -H "apikey: sb_publishable_MwQyLkReoxJxlne1-KPCVg_-WbrS_yU" -H "Content-Type: application/json" -d '{}'; then exit 0; fi
+            sleep $((i * 30))
+          done
+          echo "The database did not answer. Check that the Supabase project isn't paused."; exit 1
