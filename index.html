@@ -2336,7 +2336,7 @@ function viewPremium(){
       ${li('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>','Export everything to a spreadsheet')}</ul>
     <div class="pm-cards" role="radiogroup" aria-label="Choose a plan">${card('year','Yearly','Save 33%','$3.33 a month')}${card('month','Monthly','','Cancel any time')}</div>
     <button class="gf-go" data-act="prem-buy" ${S.premBusy?'disabled':''}>${S.premBusy?'Opening Stripe…':'Get Premium'}</button>${premMsg()}
-    <p class="pm-fine">${PRICE[pl].join(' ')}. Renews until you cancel. You’ll pay on Stripe’s secure page.</p></div>`;
+    <p class="pm-fine">${PRICE[pl].join(' ')}. Renews until you cancel. You’ll pay on Stripe’s secure page. Only sold in the United States for now.</p></div>`;
 }
 const premMsg=()=>S.premMsg?`<p class="pm-msg" role="status">${esc(S.premMsg)}</p>`:'';
 /* Stats on a free account: the page's shape, blurred, with no real numbers in it */
@@ -2764,7 +2764,7 @@ window.addEventListener('hashchange',()=>{
   S.premMsg='';const ix=v=>premViews().findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-31m';
+const BUILD='2026-12-31n';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

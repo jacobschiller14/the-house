@@ -46,7 +46,7 @@ function viewPremium(){
       ${li('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>','Export everything to a spreadsheet')}</ul>
     <div class="pm-cards" role="radiogroup" aria-label="Choose a plan">${card('year','Yearly','Save 33%','$3.33 a month')}${card('month','Monthly','','Cancel any time')}</div>
     <button class="gf-go" data-act="prem-buy" ${S.premBusy?'disabled':''}>${S.premBusy?'Opening Stripe…':'Get Premium'}</button>${premMsg()}
-    <p class="pm-fine">${PRICE[pl].join(' ')}. Renews until you cancel. You’ll pay on Stripe’s secure page.</p></div>`;
+    <p class="pm-fine">${PRICE[pl].join(' ')}. Renews until you cancel. You’ll pay on Stripe’s secure page. Only sold in the United States for now.</p></div>`;
 }
 const premMsg=()=>S.premMsg?`<p class="pm-msg" role="status">${esc(S.premMsg)}</p>`:'';
 /* Stats on a free account: the page's shape, blurred, with no real numbers in it */

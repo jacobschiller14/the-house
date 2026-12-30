@@ -96,6 +96,9 @@ async function act(req: Request, b: J) {
     if (!price) throw new Bad("no_price", 500);
     const s = await stripe("POST", "checkout/sessions", {
       mode: "subscription", customer, client_reference_id: u.id, line_items: [{ price: price.id, quantity: 1 }],
+      // US only: Stripe can limit the shipping country but not the billing one, so the US address is asked for there
+      shipping_address_collection: { allowed_countries: ["US"] }, customer_update: { address: "auto", shipping: "auto" }, adaptive_pricing: { enabled: "false" },
+      custom_text: { shipping_address: { message: "Nothing is shipped. Premium is only sold in the United States for now, so we need a US address." } },
       subscription_data: { metadata: { user_id: u.id } }, success_url: back + "?billing=paid#premium", cancel_url: back + "#premium",
     });
     return { url: s.url };
