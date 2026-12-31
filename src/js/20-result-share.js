@@ -26,7 +26,7 @@ function renderResult(){
   const an=r.anim?' anim':'';r.anim=false;
   root.innerHTML=`<div class="rs${an}" tabindex="-1" role="dialog" aria-modal="true" aria-label="Session result"><div class="rs-in">
     <div class="rs-sky" aria-hidden="true"><i class="rs-moon"></i></div>
-    <div class="rs-top"><h2>Mission complete</h2><b class="rs-net ${cls(n)}" id="rs-net">${money(n)}</b><p>${[esc(s.game||'Session'),s.location?esc(s.location):''].filter(Boolean).join(' at ')}</p></div>
+    <div class="rs-top"><h2>Session complete</h2><b class="rs-net ${cls(n)}" id="rs-net">${money(n)}</b><p>${[esc(s.game||'Session'),s.location?esc(s.location):''].filter(Boolean).join(' at ')}</p></div>
     <div class="rs-cells">${cells.map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('')}</div>
     ${rows?`<div class="rs-list">${rows}</div>`:''}
     <div class="rs-foot"><button class="ghostb" data-act="sh-open" data-id="${s.id}">Share</button><button class="gf-go" data-act="rs-done">Done</button></div></div></div>`;
