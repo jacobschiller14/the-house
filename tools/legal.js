@@ -2,7 +2,7 @@
 /* Makes legal/*.html (privacy, terms, refunds) from src/legal/*.md. Edit the .md files, change UPDATED, then run: node tools/legal.js
    tools/links.js fails if the pages don't match. */
 const fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
-const UPDATED='December 30, 2026';
+const UPDATED='December 31, 2026';
 const PAGES={privacy:'Privacy',terms:'Terms',refunds:'Refunds'};
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[(.+?)\]\(([\w.]+)\)/g,'<a href="$2">$1</a>').replace(/[\w.]+@[\w.]+\w/g,'<a href="mailto:$&">$&</a>');

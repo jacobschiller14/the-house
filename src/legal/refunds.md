@@ -6,7 +6,7 @@ Lunaliti is free right now, so there’s nothing to refund or cancel. When paid 
 
 Go to your Account page and choose Manage subscription. You keep your paid features until the end of the period you’ve paid for, and you won’t be charged again. After that you move to the free plan, and your sessions stay in your account.
 
-If you can’t get into your account, email jacobschiller2006@gmail.com and we’ll cancel it for you.
+If you can’t get into your account, email lunalitiapp@gmail.com and we’ll cancel it for you.
 
 ## Refunds
 
@@ -17,4 +17,4 @@ If you can’t get into your account, email jacobschiller2006@gmail.com and we�
 
 ## How to ask
 
-Email jacobschiller2006@gmail.com from the address on your account. We aim to reply within 3 business days. Refunds go back to the card you paid with, and your bank may take 5–10 business days to show them.
+Email lunalitiapp@gmail.com from the address on your account. We aim to reply within 3 business days. Refunds go back to the card you paid with, and your bank may take 5–10 business days to show them.

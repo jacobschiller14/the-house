@@ -79,4 +79,4 @@ We’ll post changes here and update the date. If a change is important, we’ll
 
 ## Contact
 
-jacobschiller2006@gmail.com
+lunalitiapp@gmail.com

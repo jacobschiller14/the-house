@@ -2,7 +2,7 @@
 
 Lunaliti saves the results you enter so you can see them on your devices. We don’t sell your information, show ads or track you on other sites.
 
-Lunaliti is run by Jacob Schiller, an individual in Florida, USA (“we”, “us”). Questions: jacobschiller2006@gmail.com.
+Lunaliti is run by Jacob Schiller, an individual in Florida, USA (“we”, “us”). Questions: lunalitiapp@gmail.com.
 
 ## What we collect
 
