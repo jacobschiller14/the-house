@@ -24,7 +24,7 @@ async function rpc(name,body){
   return api('/rest/v1/rpc/'+name,body)}
 /* ---- sign in ---- */
 function gate(msg,email){
-  data=null;
+  data=null;bar.hidden=true;tab='accounts';shown='';
   root.innerHTML=`<main class="gate"><img src="admin-icon-192.png" alt=""><div class="logo">LUNALITI<span>ADMIN</span></div>
     <form id="f"><label>Email<input id="em" type="email" autocomplete="username" required value="${esc(email||'')}"></label><label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
     <button class="btn main" id="go">Sign in</button><p class="err" id="err" role="alert">${esc(msg||'')}</p></form></main>`;
@@ -49,7 +49,22 @@ const left=t=>{const h=(new Date(t)-Date.now())/36e5;return h>=24?plural(Math.ce
 const planBadge=a=>!on(a)?'':a.prem.plan==='premium'?'<span class="badge prem">Premium</span>':!paid()?'':a.prem.plan==='trial'?`<span class="badge">${left(a.prem.ends)}</span>`:'<span class="badge plain">Free plan</span>';
 const avatar=a=>{const c=/^#[0-9a-f]{3,8}$/i.test(a.color||'')?a.color:'#8fb4e8',l=esc((a.name||a.email||'?').trim()[0].toUpperCase());
   return `<span class="av" aria-hidden="true">${/^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(a.avatar||'')?`<img src="${a.avatar}" alt="">`:`<svg viewBox="0 0 40 40"><rect width="40" height="40" fill="${c}"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#0a0a0c">${l}</text></svg>`}</span>`};
-const top=back=>`<div class="top">${back?'<button class="btn" data-a="back">‹ Accounts</button><span class="logo"></span>':'<div class="logo">LUNALITI<span>ADMIN</span></div>'}<button class="btn" data-a="refresh">Refresh</button>${back?'':'<button class="btn" data-a="out">Sign out</button>'}</div>`;
+/* ---- pages, picked from the bar at the bottom like in the app. A page's name must not be an id on the page, or the browser jumps to it ---- */
+const NI=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const TABS={accounts:['Accounts',NI('<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6.500 7-6.500s7 2.500 7 6.500"/><path d="M16 4.500a4 4 0 0 1 0 7M18.500 15c2 .9 3.500 2.900 3.500 6"/>')],
+  premium:['Premium',NI('<path d="M7 4h10l4.500 5.500L12 20.500 2.500 9.500z"/><path d="M2.500 9.500h19M9 9.500l3 11 3-11"/>')],
+  suggestions:['Suggestions',NI('<path d="M21 12a8 8 0 0 1-8 8H4l2.200-3A8 8 0 1 1 21 12z"/><path d="M9 10.500h7M9 14h4"/>')],
+  stats:['Stats',NI('<rect x="4" y="11" width="4" height="9" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="16" y="14" width="4" height="6" rx="1"/>')]};
+const bar=document.createElement('nav');bar.setAttribute('aria-label','Sections');bar.hidden=true;document.body.append(bar);
+let tab='accounts',shown='';const Y={};
+function tabs(){
+  bar.hidden=!data;if(!data)return;const n={accounts:data.accounts.filter(waiting).length,suggestions:freshIdeas()},say={accounts:'need a look',suggestions:'new'};
+  bar.innerHTML=`<div class="tabs">${Object.entries(TABS).map(([k,[l,ic]])=>`<a href="#${k}" class="${k===tab?'on':''}" ${k===tab?'aria-current="page"':''}>${ic}<span>${l}</span>${n[k]?`<em>${n[k]>99?'99+':n[k]}<i> ${say[k]}</i></em>`:''}</a>`).join('')}</div>`;
+  document.documentElement.style.setProperty('--nh',bar.offsetHeight+'px')}
+/* iPhone Home Screen apps can report a page that is too short, so the bar is placed from the screen's real height (same fix as the app) */
+function fit(){if(navigator.standalone!==true)return;const a=screen.width,b=screen.height,e=document.documentElement;e.classList.add('sa');e.style.setProperty('--fullh',Math.max(innerWidth>innerHeight?Math.min(a,b):Math.max(a,b),innerHeight)+'px')}
+fit();addEventListener('resize',fit);
+const top=back=>`<div class="top">${back?`<button class="btn" data-a="back">‹ ${TABS[tab][0]}</button><span class="logo"></span>`:'<div class="logo">LUNALITI<span>ADMIN</span></div>'}<button class="btn" data-a="refresh">Refresh</button>${back?'':'<button class="btn" data-a="out">Sign out</button>'}</div>`;
 const tile=(l,v,s)=>`<div class="card tile"><small>${l}</small><b>${v}</b>${s?`<em>${s}</em>`:''}</div>`;
 /* ---- overview ---- */
 function weeks(){
@@ -70,6 +85,8 @@ function list(){
   return data.accounts.filter(a=>SHOW[view.show][1](a)&&((a.name||'')+' '+a.email).toLowerCase().includes(q)).sort((a,b)=>k(b)-k(a)).map(a=>a.deactivated?offRow(a):premRow(a)).join('')||'<p class="empty">No accounts match.</p>'}
 /* redraw only the parts that change, so the page doesn't jump */
 function paint(){
+  tabs();const g=$('#gifts');
+  if(g){const G=data.accounts.filter(a=>on(a)&&a.prem.gift);g.innerHTML=`<h2>People you gave Premium</h2>${G.map(premRow).join('')||'<p class="muted">Nobody yet. Turn on the switch next to someone in Accounts.</p>'}`}
   if(!$('#list'))return;const w=data.accounts.filter(waiting),t=$('#todo');
   t.hidden=!w.length;t.innerHTML=`<h2>Never entered their code <em>${w.length}</em></h2><p class="muted">Often a typo in the email.</p>${w.map(offRow).join('')}`;
   $('#list').innerHTML=list();$('#hint').textContent=view.show==='off'?'These emails can’t sign in.':'Turn the switch on to give someone Premium for free.'}
@@ -77,25 +94,26 @@ const say=m=>{const n=$('#note');if(n){n.textContent=m||'';n.hidden=!m;if(m)n.sc
 function stats(){
   const A=data.accounts,ok=A.filter(on),wk=t=>t&&Date.now()-new Date(t)<6048e5,sum=k=>A.reduce((s,a)=>s+a[k],0),g={},act=ok.filter(a=>wk(a.last_active)).length;
   data.sessions.forEach(s=>g[s.g||'Other']=(g[s.g||'Other']||0)+1);const best=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];
-  return `<details class="card fold" id="stats" ${view.stats?'open':''}><summary><span><b>Stats</b><small>${plural(ok.length,'account')} · ${act} active this week</small></span></summary><div class="tiles">
+  return `<div class="tiles">
     ${tile('Accounts',ok.length)}${tile('New this week',ok.filter(a=>wk(a.created_at)).length)}${tile('Active this week',act)}
-    ${tile('Sessions',sum('hosted')+sum('played'),`${sum('hosted')} hosting · ${sum('played')} playing`)}${tile('Live now',sum('live'))}${best?tile('Top game',esc(best[0]),plural(best[1],'session')):''}</div>${weeks()}</details>`}
+    ${tile('Sessions',sum('hosted')+sum('played'),`${sum('hosted')} hosting · ${sum('played')} playing`)}${tile('Live now',sum('live'))}${best?tile('Top game',esc(best[0]),plural(best[1],'session')):''}</div>${weeks()}`}
 /* ---- suggestions: what people wrote is always shown as plain text ---- */
 const SEEN='lunaliti.ideas',seenId=()=>{try{return +localStorage.getItem(SEEN)||0}catch(e){return 0}};
+const freshIdeas=()=>{const l=seenId();return (ideas||[]).filter(s=>s.id>l).length};
 function ideasCard(){
-  const L=ideas||[],last=seenId(),fresh=L.filter(s=>s.id>last).length;
-  return `<details class="card fold" id="ideas" ${view.ideas?'open':''}><summary><span><b>Suggestions${fresh?`<em class="badge">${fresh} new</em>`:''}</b><small>${!ideas?'Couldn’t load. Tap Refresh.':L.length?`${plural(L.length,'suggestion')} · Latest ${ago(L[0].created_at)}`:'None yet'}</small></span></summary>
-    ${L.map(s=>`<article class="idea"><p>${esc(s.message)}</p><small>${s.id>last?'<span class="badge">New</span> ':''}<button class="by" data-a="open" data-id="${esc(s.account)}">${esc(s.name||s.email)}</button> · ${day(s.created_at)}${s.version?' · App '+esc(s.version):''}</small></article>`).join('')||`<p class="empty">${ideas?'Suggestions people send from the app show up here.':'Suggestions couldn’t be loaded.'}</p>`}</details>`}
+  const L=ideas||[],last=seenId();
+  return `<section class="card" id="ideas"><h2>Suggestions</h2>
+    ${L.map(s=>`<article class="idea"><p>${esc(s.message)}</p><small>${s.id>last?'<span class="badge">New</span> ':''}<button class="by" data-a="open" data-id="${esc(s.account)}">${esc(s.name||s.email)}</button> · ${day(s.created_at)}${s.version?' · App '+esc(s.version):''}</small></article>`).join('')||`<p class="empty">${ideas?'None yet. Suggestions people send from the app show up here.':'Couldn’t load suggestions. Tap Refresh to try again.'}</p>`}</section>`}
 function overview(){
   const opts=(o,v)=>Object.entries(o).map(([k,[l]])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
-  root.innerHTML=`<main class="wrap">${top()}<p class="err" id="note" role="alert" hidden></p>
-    <section class="card" id="mode"></section><section class="card" id="todo"></section>${ideasCard()}
-    <section class="card"><h2>Give Premium</h2><p class="muted" id="hint"></p><div class="tools"><input id="q" type="search" placeholder="Search name or email" aria-label="Search accounts" value="${esc(view.q)}"><select id="show" aria-label="Show accounts">${opts(SHOW,view.show)}</select><select id="sort" aria-label="Sort accounts">${opts(SORT,view.sort)}</select></div><div id="list"></div></section>
-    ${stats()}<p class="muted">Updated ${new Date(data.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</p></main>`;
-  modeCard();paint();$('#q').addEventListener('input',e=>{view.q=e.target.value;$('#list').innerHTML=list()});for(const k of ['sort','show'])$('#'+k).addEventListener('change',e=>{view[k]=e.target.value;view.ask='';paint()});
-  $('#ideas').addEventListener('toggle',e=>{view.ideas=e.target.open;if(e.target.open&&ideas&&ideas.length)try{localStorage.setItem(SEEN,ideas[0].id)}catch(x){}});
-  $('#stats').addEventListener('toggle',e=>{if(e.target.id==='stats')view.stats=e.target.open})}
-/* change something from the home page, then fetch the truth and redraw in place */
+  const body={accounts:()=>`<section class="card" id="todo"></section>
+    <section class="card"><h2>Accounts</h2><p class="muted" id="hint"></p><div class="tools"><input id="q" type="search" placeholder="Search name or email" aria-label="Search accounts" value="${esc(view.q)}"><select id="show" aria-label="Show accounts">${opts(SHOW,view.show)}</select><select id="sort" aria-label="Sort accounts">${opts(SORT,view.sort)}</select></div><div id="list"></div></section>`,
+    premium:()=>'<section class="card" id="mode"></section><section class="card" id="gifts"></section>',suggestions:ideasCard,stats}[tab]();
+  root.innerHTML=`<main class="wrap">${top()}<p class="err" id="note" role="alert" hidden></p>${body}<p class="muted">Updated ${new Date(data.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</p></main>`;
+  if(tab==='suggestions'&&ideas&&ideas.length)try{localStorage.setItem(SEEN,ideas[0].id)}catch(x){}
+  modeCard();paint();if(!$('#q'))return;
+  $('#q').addEventListener('input',e=>{view.q=e.target.value;$('#list').innerHTML=list()});for(const k of ['sort','show'])$('#'+k).addEventListener('change',e=>{view[k]=e.target.value;view.ask='';paint()})}
+/* change something from a list, then fetch the truth and redraw in place */
 async function quick(fn,body){
   say();try{await rpc(fn,body);data=await rpc('admin_accounts');data.at=Date.now()}catch(e){if(lost(e))return;say(why(e))}
   view.ask='';paint();if(!$('[data-a=mode-yes]'))modeCard()}
@@ -169,10 +187,14 @@ async function checkUpdate(){
     sessionStorage.setItem('lunality.tried',v);location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});checkUpdate();
 /* ---- navigation ---- */
-function route(){if(!data)return;const id=location.hash.slice(1);if(/^[0-9a-f-]{36}$/.test(id))account(id);else overview()}
+function route(){
+  if(!data)return;const id=location.hash.slice(1),acc=/^[0-9a-f-]{36}$/.test(id),next=acc?id:Object.hasOwn(TABS,id)?id:'accounts';
+  if(shown&&shown!==next){Y[shown]=scrollY;view.ask=''}
+  if(acc){shown=next;tabs();return account(id)}
+  tab=next;overview();if(shown!==next){shown=next;scrollTo(0,Y[next]||0)}}
 addEventListener('hashchange',route);
 root.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
-  if(a==='open')location.hash=b.dataset.id;else if(a==='back')location.hash='';else if(a==='out')signOut();
+  if(a==='open')location.hash=b.dataset.id;else if(a==='back')location.hash=tab;else if(a==='out')signOut();
   else if(a==='ask')access(cur,true);else if(a==='ask-no')access(cur);else if(a==='set')setActive(b);
   else if(a==='mode')modeCard(b.dataset.k===data.premium.mode?'':b.dataset.k);else if(a==='mode-no')modeCard();else if(a==='mode-yes')setMode(b);else if(a==='prem')setPrem(b);
   else if(a==='q-ask'||a==='q-no'){view.ask=b.dataset.id||'';paint()}else if(a==='q-set'){const x=data.accounts.find(y=>y.id===b.dataset.id);b.disabled=true;b.textContent='Saving…';quick('admin_set_active',{account:x.id,active:x.deactivated})}
