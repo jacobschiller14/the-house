@@ -65,7 +65,6 @@
 .rs-sky::before{content:'';position:absolute;inset:0;background:url(img/milky-way.webp) center top/cover no-repeat;opacity:.55}
 .rs-moon{--m:min(92vw,400px);position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 92px);width:var(--m);height:var(--m);margin-left:calc(var(--m)/-2);border-radius:50%;background:linear-gradient(transparent 8%,rgba(5,6,9,.86) 38%,#050609 72%),url(img/moon.webp) center/100.5% no-repeat;box-shadow:0 -14px 60px 2px rgba(190,218,255,.3)}
 .rs-sky::after{content:'';position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 230px);bottom:0;background:linear-gradient(transparent,#050609 130px,rgba(5,6,9,.8))}
-.rs-ship{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 14px);width:42px;height:84px;margin-left:-21px;background:url(img/rocket.webp) center/contain no-repeat}
 .rs-top{position:relative;text-align:center;padding-top:calc(env(safe-area-inset-top) + 178px)}
 .rs-top h2{font-family:var(--title);font-size:18px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;margin:0;text-shadow:0 1px 8px #000}
 .rs-net{display:block;font-size:68px;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin:12px 0 2px;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}

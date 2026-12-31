@@ -136,18 +136,18 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await go(pg,'#stats');await sane(pg,'stats while live');
     await go(pg,'#session');await tap(pg,'[data-act=ask][data-k=discard]');await tap(pg,'[data-act=discard]');
     if(await pg.evaluate(()=>Object.values(S.sessions).some(s=>s.status==='open')))bad('discard did not remove session');
-    // tabs, menus and the back gesture are locked during the launch, and work again once the sheet has opened
-    await go(pg,'#session');await pg.click('.go');await pg.waitForTimeout(300);
+    // tabs, menus and the back gesture are locked while the moon lights up, and work again once the sheet has opened
+    await go(pg,'#session');await pg.evaluate(()=>{GLOW.open=3000;GLOW.end=3500});await pg.click('.go');await pg.waitForTimeout(300);
     for(const sel of ['nav a[href="#stats"]','nav a[href="#history"]','header [data-act=exp-menu]','#hlogo']){const x=await pg.locator(sel).first().boundingBox();if(!x){bad('launch lock test: no '+sel);continue}await pg.mouse.click(x.x+x.width/2,x.y+x.height/2)}
     await pg.evaluate(()=>{location.hash='#graphs'});await pg.waitForTimeout(150);
-    const lk=await pg.evaluate(()=>({h:location.hash,go:!!document.querySelector('.go'),m:!!S.expMenu||!!S.roleMenu}));if(lk.h!=='#session'||!lk.go||lk.m)bad('screen not locked during launch: '+JSON.stringify(lk));
-    await pg.waitForTimeout(3300);if(await pg.locator('.role-opt').count()!==2)bad('sheet did not open after a locked launch');
-    await pg.click('[data-act=role-close]');await pg.waitForTimeout(400);await pg.click('nav a[href="#stats"]');await pg.waitForTimeout(300);if(await pg.evaluate(()=>location.hash)!=='#stats')bad('tabs still locked after the launch');
+    const lk=await pg.evaluate(()=>({h:location.hash,go:!!document.querySelector('.go'),m:!!S.expMenu||!!S.roleMenu}));if(lk.h!=='#session'||!lk.go||lk.m)bad('screen not locked while the moon lights up: '+JSON.stringify(lk));
+    await pg.waitForTimeout(3300);if(await pg.locator('.role-opt').count()!==2)bad('sheet did not open after the lock');
+    await pg.click('[data-act=role-close]');await pg.waitForTimeout(400);await pg.click('nav a[href="#stats"]');await pg.waitForTimeout(300);if(await pg.evaluate(()=>location.hash)!=='#stats')bad('tabs still locked after the sheet opened');
     // double tap start
     await go(pg,'#session');await pg.dblclick('.go');await pg.waitForTimeout(600);
-    if(await pg.locator('.role-opt').count())bad('Hosting or Playing opened before the rocket lifted off');if(await pg.locator('.launch').count()!==1)bad('double tap did not start exactly one launch');
-    await pg.waitForTimeout(3300);const o=await pg.locator('.role-opt').count();if(o!==2)bad('Hosting or Playing did not open after the launch: '+o);
-    await pg.waitForTimeout(2000);if(await pg.locator('.launch').count())bad('launch not cleaned up');
+    if(await pg.locator('.role-opt').count())bad('Hosting or Playing opened too early');if(await pg.locator('.mglow').count()!==1)bad('double tap did not start exactly one glow');
+    await pg.waitForTimeout(3300);const o=await pg.locator('.role-opt').count();if(o!==2)bad('Hosting or Playing did not open after the glow: '+o);
+    await pg.waitForTimeout(2000);if(await pg.locator('.mglow').count())bad('glow not cleaned up');await pg.evaluate(()=>{GLOW.open=420;GLOW.end=1000});
     if(o)await pg.locator('[data-act=role-pick][data-r=host]').dblclick();await pg.waitForTimeout(300);if(await pg.evaluate(()=>S.roleAsk&&(S.roleAsk.g||S.roleAsk.loc)))bad('double tap on Hosting picked a place or game');await setup(pg);
     const nOpen=await pg.evaluate(()=>Object.values(S.sessions).filter(s=>s.status==='open').length);if(nOpen>1)bad('double tap created '+nOpen+' live sessions');
     await pg._ctx.close()});
@@ -201,7 +201,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     for(const [w,h] of [[320,568],[390,844],[430,932],[1280,800]]){await pg.setViewportSize({width:w,height:h});await pg.waitForTimeout(200);
       const o=await pg.evaluate(()=>{const R=s=>document.querySelector(s).getBoundingClientRect(),m=R('.go'),top=R('header').bottom,bot=R('#nav').top;return {x:m.x+m.width/2-innerWidth/2,y:m.y+m.height/2-(top+bot)/2}});
       if(Math.abs(o.x)>2||Math.abs(o.y)>16)bad(`${w}x${h}: the moon is off centre by ${Math.round(o.x)}, ${Math.round(o.y)}`)}
-    const pics=await pg.evaluate(()=>Promise.all(['moon','station','rocket','milky-way'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r('');i.onerror=()=>r(n);i.src=`img/${n}.webp`}))));if(pics.join(''))bad('pictures missing: '+pics.join(' '));
+    const pics=await pg.evaluate(()=>Promise.all(['moon','station','milky-way'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r('');i.onerror=()=>r(n);i.src=`img/${n}.webp`}))));if(pics.join(''))bad('pictures missing: '+pics.join(' '));
     await pg._ctx.close()});
 
   await scen('games',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
@@ -283,7 +283,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await pg.goto(U);await gone();await stop();
     await pg.goto(U).catch(()=>bad('does not open with no internet'));await gone();
     if(!await has(pg,'.go'))bad('no Home with no internet');
-    const f=await pg.evaluate(async()=>{await document.fonts.ready;const pics=await Promise.all(['moon','station','rocket','milky-way'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r('');i.onerror=()=>r(n);i.src=`img/${n}.webp`})));return {chart:!!window.Chart,fonts:document.fonts.check('700 20px Orbitron','LUNA')&&document.fonts.check('400 20px "Space Grotesk"','abc')&&[...document.fonts].filter(x=>x.status==='loaded').length>=2,pics:pics.join('')}});if(!f.chart||!f.fonts||f.pics)bad('missing with no internet: '+JSON.stringify(f));
+    const f=await pg.evaluate(async()=>{await document.fonts.ready;const pics=await Promise.all(['moon','station','milky-way'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r('');i.onerror=()=>r(n);i.src=`img/${n}.webp`})));return {chart:!!window.Chart,fonts:document.fonts.check('700 20px Orbitron','LUNA')&&document.fonts.check('400 20px "Space Grotesk"','abc')&&[...document.fonts].filter(x=>x.status==='loaded').length>=2,pics:pics.join('')}});if(!f.chart||!f.fonts||f.pics)bad('missing with no internet: '+JSON.stringify(f));
     await go(pg,'#graphs');if(!await pg.evaluate(()=>charts.length))bad('no graph with no internet');
     const n=await pg.evaluate(()=>Object.keys(S.sessions).length);await go(pg,'#session');await tap(pg,'.go');await tap(pg,'[data-act=role-pick][data-r=host]');await setup(pg);await pg.waitForTimeout(500);await pg.goto(U);await gone();if(await pg.evaluate(()=>Object.keys(S.sessions).length)!==n+1||!await pg.evaluate(()=>!!openSession()))bad('a session started with no internet was lost');
     swap='test-next';await start();await pg.goto(U);await pg.waitForTimeout(600);if(await pg.evaluate(()=>BUILD)!=='test-next')bad('the new version did not arrive when the internet came back');

@@ -3,7 +3,7 @@
    The admin app, sign-in and syncing are never saved or touched. Raise the number in C only to throw every saved copy away. */
 const C='lunaliti-1',CORE=['./','manifest.webmanifest','eclipse-180.png','eclipse-192.png','lib/chart-4.4.1.umd.js',
   'fonts/orbitron-latin-wght-normal.woff2','fonts/space-grotesk-latin-wght-normal.woff2','fonts/space-grotesk-latin-ext-wght-normal.woff2','fonts/numbers-500.woff2','fonts/numbers-700.woff2',
-  'img/moon.webp','img/milky-way.webp','img/station.webp','img/rocket.webp'];
+  'img/moon.webp','img/milky-way.webp','img/station.webp'];
 const ROOT=new URL('./',self.location.href);
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(u=>new Request(new URL(u,ROOT),{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^lunalit[yi]-/.test(x)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

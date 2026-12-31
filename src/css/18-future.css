@@ -44,16 +44,19 @@ input:focus,select:focus{box-shadow:0 0 0 3px rgba(var(--acc-rgb),.15),0 0 18px 
 input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:0}
 @media (max-width:360px){.kpi small,.fr span{white-space:normal}.dot small{font-size:11px;white-space:nowrap}}
 
-/* Home: the rings and space station round the moon, the lift-off rocket */
+/* Home: the rings and space station round the moon, the light when Start is tapped */
 .orbits{display:contents}
 .rings{position:absolute;left:50%;top:50%;width:250%;height:250%;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
 .rings.far{z-index:0}.rings.near{z-index:3}
 .rings path{fill:none;stroke:var(--accent);stroke-width:1.1;vector-effect:non-scaling-stroke}
 /* the station's size follows the moon: about a quarter of its width */
 .stn{position:absolute;left:37%;top:39.3%;width:26%;height:21.4%;background:url(img/station.webp) center/contain no-repeat;pointer-events:none}
-.launch{position:fixed;left:0;top:0;z-index:40;pointer-events:none}
-body.launching nav .seg,body.launching .hact{opacity:.35}
-nav .seg,.hact{transition:opacity .25s}
+.mglow{position:fixed;z-index:40;pointer-events:none}
+.mglow i,.mglow b{position:absolute;inset:0;border-radius:50%;opacity:0}
+.mglow i{background:radial-gradient(circle at 50% 30%,rgba(235,244,255,.34),rgba(200,222,255,.1) 60%,transparent 74%);box-shadow:0 0 50px 8px rgba(var(--hi-rgb),.5),0 0 130px 34px rgba(var(--acc-rgb),.34);animation:mgLight .95s ease-out both}
+.mglow b{border:1.5px solid rgba(var(--hi-rgb),.75);box-shadow:0 0 22px rgba(var(--acc-rgb),.5),inset 0 0 22px rgba(var(--acc-rgb),.3);animation:mgRing .85s .06s cubic-bezier(.15,.6,.3,1) both}
+@keyframes mgLight{35%{opacity:1}100%{opacity:0}}
+@keyframes mgRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.1)}}
 
 /* live session: a small glowing moon instead of the green dot, and a soft ice glow on the card */
 .lmoon{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 32%,#f4f7fb,#a9b2bd 60%,#7d8691);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.14),0 0 10px 2px rgba(var(--acc-rgb),.55);animation:lmGlow 2.4s ease-in-out infinite}

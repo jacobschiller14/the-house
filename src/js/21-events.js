@@ -79,8 +79,8 @@ document.addEventListener('click',ev=>{
         if(en>Date.now()+6e4){err.textContent='The end time can’t be in the future. Use Start session for a game that’s still going.';return}
         keepDraft();S.roleAsk={st,en,anim:true}}
       else{
-        /* the screen is locked during the launch; still, only open if Home is showing */
-        launchRocket(()=>{if(!$('.go')||S.past||S.gate||S.acct||S.roleAsk)return;S.roleAsk={anim:true};renderRole()});return}
+        /* the screen is locked while the moon lights up; still, only open if Home is showing */
+        moonGlow(()=>{if(!$('.go')||S.past||S.gate||S.acct||S.roleAsk)return;S.roleAsk={anim:true};renderRole()});return}
       renderRole();return}
     case 'role-close':S.roleAsk=null;S.addingGame=null;renderRole();return;
     case 'role-back':if(S.roleAsk){S.roleAsk.role=null;S.roleAsk.err='';S.roleAsk.del=null;S.addingGame=null;renderRole()}return;
@@ -226,7 +226,7 @@ if(ev.key==='Enter'&&ev.target.id==='su-place'){ev.preventDefault();ev.target.bl
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 window.addEventListener('hashchange',()=>{
-  if(launching){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture during a launch: stay on Home */
+  if(starting){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture while the moon lights up: stay on Home */
   /* the back gesture closes the result or share page (ending a session changes the page itself, hence the moment's grace) */
   if(S.share||(S.result&&Date.now()-S.result.at>800)){S.share=null;S.result=null;renderShare();renderResult()}
   S.premMsg='';const ix=v=>premViews().findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
