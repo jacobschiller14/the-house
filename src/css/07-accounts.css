@@ -65,8 +65,8 @@ button.pf-pic{background:none;border:0;padding:0;border-radius:50%}
 .ac-delbtn{display:block;margin:8px auto 0}
 .ac-del h3{font-family:var(--display);font-size:20px;margin:6px 0 8px}
 .ac-del .btn{margin-top:10px}
-.hmenu button{background:none;border:0;color:var(--text);text-align:left;padding:10px 12px;border-radius:9px;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer}
-.hmenu button:hover{background:var(--line2)}
+.hmenu button,.hmenu a{background:none;text-decoration:none;border:0;color:var(--text);text-align:left;padding:10px 12px;border-radius:9px;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.hmenu button:hover,.hmenu a:hover{background:var(--line2)}
 /* links to the privacy, terms and refunds pages */
 .legal{display:flex;justify-content:center;gap:4px;margin-top:14px}
 .legal a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--muted);font-size:13px;text-decoration:none}

@@ -126,11 +126,15 @@ async function act(req: Request, b: J) {
     }
     const price = (await stripe("GET", "prices", { "lookup_keys": ["premium_" + b.plan], active: true, limit: 1 })).data[0];
     if (!price) throw new Bad("no_price", 500);
+    const cost = "$" + (price.unit_amount / 100).toFixed(2);
     const s = await stripe("POST", "checkout/sessions", {
       mode: "subscription", customer, client_reference_id: u.id, line_items: [{ price: price.id, quantity: 1 }],
       // US only: Stripe can limit the shipping country but not the billing one, so the US address is asked for there
       shipping_address_collection: { allowed_countries: ["US"] }, customer_update: { address: "auto", shipping: "auto" }, adaptive_pricing: { enabled: "false" },
-      custom_text: { shipping_address: { message: "Nothing is shipped. Premium is only sold in the United States for now, so you need a US address and a US card. Payments from other cards are refunded." } },
+      // the person must tick this before paying: a clear yes to automatic renewal, with the real price
+      consent_collection: { terms_of_service: "required" },
+      custom_text: { terms_of_service_acceptance: { message: `I agree that my plan **renews automatically at ${cost} every ${b.plan}** until I cancel, and to the [Terms](${back}legal/terms.html) and [Refund policy](${back}legal/refunds.html). I can cancel any time on the Premium page.` },
+        shipping_address: { message: "Nothing is shipped. Premium is only sold in the United States for now, so you need a US address and a US card. Payments from other cards are refunded." } },
       subscription_data: { metadata: { user_id: u.id } }, success_url: back + "?billing=paid#premium", cancel_url: back + "#premium",
     });
     return { url: s.url };
