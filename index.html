@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NZEnJSoyQo4ZqwowWINFLsB06C2zeHi4EPnAZbVTVPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://rwpxwudwmfqnmlhkaoav.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1079,7 +1080,7 @@ const cloud=(()=>{
       wr(PK,{srv:maxT,at:Date.now()});st.last=Date.now();
       if(changed){persistLocal();render()}
       st.state='idle';st.err='';
-    }catch(e){st.state='error';st.err=navigator.onLine===false?'Offline — will sync when you’re back online.':'Sync problem: '+e.message}
+    }catch(e){st.state='error';st.err=navigator.onLine===false?'Offline — will sync when you’re back online.':/storage_full/.test(e.message)?'Your account is full, so new changes are only on this phone. Use Send a suggestion to tell us.':'Sync problem: '+e.message}
     finally{busy=false;cloudUI();if(again){again=false;soon(800)}}
   }
   /* this account's Premium plan, worked out by the database: asked on opening, on coming back to the screen, and every 5 minutes.
@@ -2705,7 +2706,7 @@ window.addEventListener('hashchange',()=>{
   S.premMsg='';const ix=v=>premViews().findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2026-12-31q';
+const BUILD='2026-12-31r';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

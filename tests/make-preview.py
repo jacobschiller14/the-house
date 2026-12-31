@@ -15,6 +15,7 @@ for i,(db,h,loc,g,bi,co,hr) in enumerate(plays):
     d['sessions']['q%d'%i]={'id':'q%d'%i,'status':'closed','startedAt':st,'endedAt':st+hr*H,'location':loc,'game':g,'entries':[],
       'role':'play','buyIn':bi,'cashOut':co,'hostPid':h,'hostName':d['players'][h]['name'] if h else '','createdAt':0}
 src=open(os.path.join(ROOT,'index.html')).read()
+import re;src=re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>\n','',src) # the preview adds a script, which the policy would block
 def R(a,b):
     global src; assert src.count(a)==1,a[:60]; src=src.replace(a,b)
 R("<title>","<title>Preview · ")

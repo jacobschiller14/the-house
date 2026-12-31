@@ -74,7 +74,7 @@ const cloud=(()=>{
       wr(PK,{srv:maxT,at:Date.now()});st.last=Date.now();
       if(changed){persistLocal();render()}
       st.state='idle';st.err='';
-    }catch(e){st.state='error';st.err=navigator.onLine===false?'Offline — will sync when you’re back online.':'Sync problem: '+e.message}
+    }catch(e){st.state='error';st.err=navigator.onLine===false?'Offline — will sync when you’re back online.':/storage_full/.test(e.message)?'Your account is full, so new changes are only on this phone. Use Send a suggestion to tell us.':'Sync problem: '+e.message}
     finally{busy=false;cloudUI();if(again){again=false;soon(800)}}
   }
   /* this account's Premium plan, worked out by the database: asked on opening, on coming back to the screen, and every 5 minutes.

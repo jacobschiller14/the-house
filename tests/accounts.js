@@ -14,7 +14,7 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
   const b=await chromium.launch({executablePath:CHROME});
   let shotN=0;
   async function phone(seed,{w=375,h=667,tour=false}={}){
-    const ctx=await b.newContext({viewport:{width:w,height:h}});
+    const ctx=await b.newContext({viewport:{width:w,height:h},bypassCSP:true});
     await ctx.addInitScript(([sb,d,tr])=>{window.LONESTAR_CLOUD={url:sb,key:'anon'};window.LONESTAR_TOUR=tr;if(!localStorage.getItem('__seeded')){localStorage.clear();if(d)localStorage.setItem('thehouse.v1',JSON.stringify(d));localStorage.setItem('__seeded','1')}},[SB,seed||null,tour]);
     const pg=await ctx.newPage();
     pg.on('pageerror',e=>bad('JS error: '+e.message));

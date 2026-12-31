@@ -34,7 +34,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await ctx.addInitScript(SIGNED_IN);
     const pg=await ctx.newPage();
     pg.on('pageerror',e=>bad('JS error: '+e.message));
-    pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load|ERR_|net::/.test(m.text()))bad('console: '+m.text().slice(0,140))});
+    pg.on('console',m=>{if(m.type()==='error'&&!(cur==='policy'&&/Content Security Policy|Refused/.test(m.text()))&&!/Failed to load|ERR_|net::/.test(m.text()))bad('console: '+m.text().slice(0,140))});
     await pg.route('**/chart.umd*',r=>r.fulfill({path:path.join(NM,'chart.js/dist/chart.umd.js')}));
     await pg.route(/fonts\.(googleapis|gstatic)\.com/,fontRoute);await pg.route(/supabase/,r=>r.abort());
     await pg.goto(APP);await pg.waitForTimeout(300);await pg.waitForFunction(()=>!document.getElementById('splash'));pg._ctx=ctx;return pg}
@@ -127,6 +127,16 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     await tour(pg,'play');
     await go(pg,'#stats');const hc=await pg.locator('.pl-h').count();if(!hc)bad('no host cards on Playing stats');
     const orphan=await pg.evaluate(()=>Object.values(S.players).filter(p=>p.name==='Brand New Host').length);
+    await pg._ctx.close()});
+
+  /* the security policy: the app runs, but added scripts and calls to other addresses don't */
+  await scen('policy',async()=>{const pg=await open(seed('normal'));
+    const v=await pg.evaluate(async()=>{const hit=[];document.addEventListener('securitypolicyviolation',e=>hit.push(e.effectiveDirective));
+      const s=document.createElement('script');s.textContent='window.PWN=1';document.body.appendChild(s);
+      const d=document.createElement('div');d.innerHTML='<img src="data:image/gif;base64,xx" onerror="window.PWN=2">';document.body.appendChild(d);
+      const f=await fetch('https://example.com/?x=1').then(()=>'sent',()=>'blocked');const o=await fetch('manifest.webmanifest').then(r=>r.ok,()=>false);
+      await new Promise(r=>setTimeout(r,300));return {pwn:window.PWN||0,f,o,hit,chart:!!window.Chart}});
+    if(v.pwn||v.f!=='blocked'||!v.hit.includes('connect-src')||!v.hit.some(x=>/^script-src/.test(x)))bad('policy did not block: '+JSON.stringify(v));if(!v.o||!v.chart)bad('policy blocks our own files: '+JSON.stringify(v));
     await pg._ctx.close()});
 
   await scen('discard-and-switch',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
@@ -274,7 +284,7 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
 
   /* no internet: the app still opens, with its graph, fonts and pictures; a session can be played; the next version arrives when it's back */
   await scen('offline',async()=>{const http=require('http'),ROOT=path.join(T,'..'),TY={html:'text/html',js:'text/javascript',webp:'image/webp',png:'image/png',woff2:'font/woff2',webmanifest:'application/json',css:'text/css'};let swap=null,port=0,srv;
-    const start=()=>new Promise(r=>{srv=http.createServer((q,s)=>{let f=q.url.split('?')[0];if(f.endsWith('/'))f+='index.html';fs.readFile(path.join(ROOT,f),(e,b)=>{if(e){s.writeHead(404);s.end();return}if(swap&&f==='/index.html')b=b.toString().replace(/const BUILD='[^']+'/,`const BUILD='${swap}'`);s.writeHead(200,{'content-type':TY[f.split('.').pop()]||'text/plain'});s.end(b)})});srv.listen(port,()=>{port=srv.address().port;r()})});
+    const start=()=>new Promise(r=>{srv=http.createServer((q,s)=>{let f=q.url.split('?')[0];if(f.endsWith('/'))f+='index.html';fs.readFile(path.join(ROOT,f),(e,b)=>{if(e){s.writeHead(404);s.end();return}if(swap&&f==='/index.html'){b=b.toString().replace(/const BUILD='[^']+'/,`const BUILD='${swap}'`);/* like a real build: the policy gets the new script's fingerprint */const js=b.slice(b.lastIndexOf('<script>')+8,b.lastIndexOf('</script>'));b=b.replace(/'sha256-[^']+'/,`'sha256-${require('crypto').createHash('sha256').update(js).digest('base64')}'`)}s.writeHead(200,{'content-type':TY[f.split('.').pop()]||'text/plain'});s.end(b)})});srv.listen(port,()=>{port=srv.address().port;r()})});
     const stop=()=>new Promise(r=>{srv.close(r);srv.closeAllConnections()});await start();const U=`http://localhost:${port}/`;
     const ctx=await b.newContext({viewport:{width:390,height:844}});await ctx.addInitScript(d=>{window.LONESTAR_SW=true;if(!localStorage.getItem('__seeded')){localStorage.clear();localStorage.setItem('thehouse.v1',JSON.stringify(d));localStorage.setItem('__seeded','1')}},seed('normal'));await ctx.addInitScript(SIGNED_IN);
     const pg=await ctx.newPage();pg._ctx=ctx;pg.on('pageerror',e=>bad('JS error: '+e.message));const gone=()=>pg.waitForFunction(()=>!document.getElementById('splash'));
