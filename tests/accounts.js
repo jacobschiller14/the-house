@@ -294,7 +294,7 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
     let sub=null,asked=[],answer=null,running=false;const yr=new Date(now+365*D).toISOString();
     await X.route(/rpc\/my_premium/,r=>r.request().method()==='OPTIONS'?json(r,{}):json(r,{mode:'paid',gift:false,ends:null,plan:sub?'premium':'free',sub}));
     await X.route(/rpc\/delete_my_account/,r=>r.request().method()!=='OPTIONS'&&running?json(r,{code:'P0001',message:'has_subscription'},400):r.continue());
-    await X.route(/functions\/v1\/billing/,r=>{if(r.request().method()==='OPTIONS')return json(r,{});const b=r.request().postDataJSON();asked.push(b);if(b.action==='cancel')running=false;if(answer)return json(r,...answer);return json(r,b.action==='checkout'?{url:'https://checkout.stripe.com/c/pay/x'}:b.action==='portal'?{url:'https://billing.stripe.com/p/x'}:{ok:true})});
+    await X.route(/functions\/v1\/billing/,r=>{if(r.request().method()==='OPTIONS')return json(r,{});const b=r.request().postDataJSON();asked.push(b);if(b.action==='stop')running=false;if(answer)return json(r,...answer);return json(r,b.action==='checkout'?{url:'https://checkout.stripe.com/c/pay/x'}:b.action==='portal'?{url:'https://billing.stripe.com/p/x'}:{ok:true})});
     let went='';await X.route(/https:\/\/(checkout|billing)\.stripe\.com/,r=>{went=r.request().url();return r.fulfill({contentType:'text/html',body:'stripe'})});
     const page=async()=>{await X.goto(APP+'#premium');await inside();await X.evaluate(()=>cloud.syncNow());await X.waitForTimeout(300)},tx=async()=>(await X.innerText('main')).replace(/\s+/g,' ');
     await page();expect(/Only sold in the United States/.test(await tx()),'says Premium is US only');await X.click('[data-act=prem-plan][data-k=month]');await X.click('[data-act=prem-buy]');await X.waitForTimeout(600);expect(went==='https://checkout.stripe.com/c/pay/x'&&asked[0].action==='checkout'&&asked[0].plan==='month','Get Premium opens Stripe with the chosen plan');
@@ -309,17 +309,28 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
     sub={...sub,cancels:true};await page();v=await tx();expect(/You cancelled/.test(v)&&/Ends \w+ \d+/.test(v)&&!/Renews/.test(v),'cancelled: shows when it ends');await shot(X,'cancelled');
     sub={plan:'year',renews:yr,cancels:false,due:true};await page();v=await tx();expect(/didn’t go through/.test(v)&&/Yearly Price \$39\.99/.test(v),'a failed payment is explained');expect(!(await sideways(X)),'fits');
     // deleting the account cancels at Stripe first
-    running=true;asked=[];await X.click('[data-act=exp-menu]');await X.click('[data-act=acct-page]');await X.click('[data-act=ac-del]');expect(/subscription is cancelled right away/.test(await X.textContent('.ac-del')),'delete warns about the subscription');await X.click('[data-act=ac-del-go]');await X.waitForTimeout(1200);
-    expect(asked.some(a=>a.action==='cancel')&&!(await dump()).users['pay@test.com']&&await gateOn(X),'deleting cancels the subscription, then the account');await X.context().close(); }
+    running=true;asked=[];await X.click('[data-act=exp-menu]');await X.click('[data-act=acct-page]');await X.click('[data-act=ac-del]');expect(/Premium plan won’t renew/.test(await X.textContent('.ac-del')),'delete warns about the subscription');await X.click('[data-act=ac-del-go]');await X.waitForTimeout(1200);
+    expect(asked.some(a=>a.action==='stop')&&!(await dump()).users['pay@test.com']&&await gateOn(X),'deleting stops the plan from renewing, then schedules the account');await X.context().close(); }
 
   console.log('8. Delete account');
   await E.click('[data-act=exp-menu]');await E.click('[data-act=acct-page]');await E.waitForTimeout(400);
   await E.click('[data-act=ac-del]');await shot(E,'delete');
   await E.click('[data-act=ac-del-cancel]');expect(await E.isVisible('#pf-name'),'cancel goes back');
-  const eu=await E.evaluate(()=>cloud.uid);await E.click('[data-act=ac-del]');await E.click('[data-act=ac-del-go]');await E.waitForTimeout(800);
-  d=await dump();expect(eu&&!d.users['new@test.com']&&!Object.keys(d.rows).some(k=>k.startsWith(eu.slice(0,6)))&&!d.prof[eu]&&!!d.users['old@test.com'],'account, sessions and profile deleted (other accounts untouched)');
-  expect(await gateOn(E)&&/deleted/.test(await E.textContent('.gate')),'welcome says the account was deleted');
-  expect(await E.evaluate(()=>Object.keys(S.sessions).length)===0,'phone emptied');await shot(E,'deleted');
+  // the test server deletes at once, so the 14 days are played here; the database's own rules are tested in the database
+  const eu=await E.evaluate(()=>cloud.uid),nE=await E.evaluate(()=>Object.keys(S.sessions).length);let gone=null;const cors8={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+  await E.route(/rpc\/(delete_my_account|my_deletion|keep_my_account)/,r=>{const w=r.request().url().split('/').pop(),q=r.request().method()!=='OPTIONS';if(q&&w==='delete_my_account')gone=new Date(Date.now()+14*864e5).toISOString();if(q&&w==='keep_my_account')gone=null;return r.fulfill({status:200,contentType:'application/json',headers:cors8,body:JSON.stringify(q?gone:null)})});
+  const on14=await E.evaluate(()=>goneOn(Date.now()+14*864e5));
+  await E.click('[data-act=ac-del]');await E.click('[data-act=ac-del-go]');await E.waitForTimeout(1000);
+  expect(await gateOn(E)&&(await E.textContent('.gate')).includes('will be deleted on '+on14),'welcome says when the account goes');
+  expect(await E.evaluate(()=>Object.keys(S.sessions).length)===0&&await E.evaluate(()=>!cloud.signedIn),'phone emptied and signed out');await shot(E,'deleted');
+  const back=async()=>{await E.fill('#g-email','new@test.com');await E.fill('#g-pw',PW);await E.click('[data-act=g-signin]');await E.waitForSelector('[data-act=g-recoveracct]')};
+  await back();expect((await E.textContent('.gate')).includes(on14)&&!(await sideways(E)),'signing in offers the account back, with the date');await shot(E,'recover');
+  await E.reload();await E.waitForSelector('[data-act=g-recoveracct]');expect(true,'a reload does not skip the question');
+  await E.click('[data-act=g-stayout]');await E.waitForTimeout(300);expect(!!gone&&await E.isVisible('#g-email'),'signing out leaves it to be deleted');
+  await back();await E.click('[data-act=g-recoveracct]');await E.waitForFunction(()=>!document.querySelector('#gate-root .gate')&&!document.querySelector('#splash'));
+  expect(!gone&&await E.evaluate(()=>cloud.uid)===eu&&nE===await E.evaluate(()=>Object.keys(S.sessions).length),'recovered with every session ('+nE+')');
+  // another phone that was still open finds out at its next check
+  gone=new Date(Date.now()+3*864e5).toISOString();await E.evaluate(()=>cloud.syncNow());await E.waitForSelector('[data-act=g-recoveracct]',{timeout:4000}).catch(()=>{});expect(await E.isVisible('[data-act=g-recoveracct]'),'a phone that was still signed in asks too');
 
   console.log('9. Offline');
   let F=await phone(null);await F.route(/127\.0\.0\.1:8790/,r=>r.abort());

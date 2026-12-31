@@ -8,7 +8,7 @@ Lunaliti is run by Jacob Schiller, an individual in Florida, USA (“we”, “u
 
 - **Account details:** your email address, username, display name and profile picture, if you add one. Your password is stored in scrambled form, so we can’t read it.
 - **What you enter:** sessions, dates, places, games, buy-ins, cash-outs, hosts and the names of players you add.
-- **Suggestions you send:** your message, the date and the app version, linked to your account so we can reply. They’re deleted if you delete your account.
+- **Suggestions you send:** your message, the date and the app version, linked to your account so we can reply. They’re deleted with your account.
 - **Technical records:** our service providers log basic details such as your IP address, browser type and the time of each request. They use these to run and protect the service.
 - **Payment details, once paid plans start:** Stripe will collect your card details. We’ll never see your full card number. We’ll receive your payment status, plan and billing email.
 
@@ -52,13 +52,13 @@ Share pictures are made on your device and never include player names. They go o
 - **See or download your data:** use Download a backup on your Account page.
 - **Correct it:** edit your sessions or your Account page.
 - **Delete a session:** its details are removed from our database when your device syncs.
-- **Delete your account:** use Delete account on the Account page. This removes your account, profile and sessions from our database right away. Copies in provider logs or backups may last a little longer. Another device you used may keep its own copy until you clear the app’s data there.
+- **Delete your account:** use Delete account on the Account page. You’re signed out everywhere, and your account is kept for 14 days in case you change your mind. Sign in during that time to recover it. After 14 days, your account, profile and sessions are removed from our database for good. If you want it gone sooner, email us. Copies in provider logs or backups may last a little longer. Another device you used may keep its own copy until you clear the app’s data there.
 
 Depending on where you live, you may have other rights over your information. Email us and we’ll help. We won’t treat you differently for asking.
 
 ## How long we keep it
 
-We keep your information while your account is open. We may keep payment records longer when tax or accounting rules require it.
+We keep your information while your account is open, and for 14 days after you delete it. We may keep payment records longer when tax or accounting rules require it.
 
 ## Security
 

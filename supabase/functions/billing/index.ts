@@ -1,6 +1,7 @@
 /* Lunaliti billing: the only code that talks to Stripe.
    The app sends {action} with the person's sign-in: "checkout" opens Stripe's payment page, "portal" opens the page to change plan, card or
-   cancel, "sync" re-reads their subscription, "cancel" ends it now (used before deleting an account).
+   cancel, "sync" re-reads their subscription, "stop" turns off renewal (used when someone deletes their account; they keep
+   the time they paid for in case they come back), "cancel" ends it now (used by older versions of the app).
    Stripe sends its updates here too. They are never trusted as sent: the event is looked up at Stripe, then the subscription itself.
    STRIPE_SECRET_KEY is a Supabase secret. With a test key, only admins can open the payment page. */
 const env = (k: string) => Deno.env.get(k) ?? "";
@@ -89,6 +90,16 @@ async function act(req: Request, b: J) {
   const u = await person(req), acc = await db("billing_account", { account: u.id, is_live: LIVE });
   const back = SITES[req.headers.get("Origin") ?? ""] ?? Object.values(SITES)[0];
   if (b.action === "sync") { const s = acc.customer ? await save(u.id, acc.customer) : null; return { ok: true, refused: s?.status === "canceled" && s.metadata?.refused || null }; }
+  if (b.action === "stop") {
+    if (acc.customer) {
+      for (const s of await subsOf(acc.customer)) {
+        if (["active", "trialing"].includes(s.status)) { if (!s.cancel_at_period_end && !s.cancel_at) await stripe("POST", "subscriptions/" + s.id, { cancel_at_period_end: "true" }); }
+        else if (RUNNING.includes(s.status)) await stripe("DELETE", "subscriptions/" + s.id); // not paid for: Stripe would keep trying the card
+      }
+      await save(u.id, acc.customer);
+    }
+    return { ok: true };
+  }
   if (b.action === "cancel") {
     if (acc.customer) {
       for (const s of await subsOf(acc.customer)) if (RUNNING.includes(s.status)) await stripe("DELETE", "subscriptions/" + s.id);

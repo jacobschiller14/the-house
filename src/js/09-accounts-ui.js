@@ -60,6 +60,9 @@ function renderGate(){
     <button class="tlink g-alt" data-act="g-resend" ${g.busy?'disabled':''}>Send a new code</button>`;
   else if(g.step==='newpw')body=`<h2>Choose a new password</h2><p class="g-tag">At least 8 characters. You’ll use it with <b>${esc(g.email)}</b> to sign in.</p>
     <form class="g-form" autocomplete="on"><input type="email" name="email" autocomplete="username" value="${esc(g.email||'')}" hidden>${pwField('g-pw','new-password','New password',g.pwKeep)}${err}${go('g-newpw','Save password','Saving…')}</form>`;
+  else if(g.step==='back')body=`<h2>Welcome back</h2><p class="g-tag">You asked us to delete this account. Everything in it will be gone for good on <b>${goneOn(g.at)}</b>.</p>${err}
+    <button class="gf-go" data-act="g-recoveracct" ${g.busy?'disabled':''}>${g.busy?'Recovering…':'Recover my account'}</button>
+    <button class="btn wide g-new" style="margin-top:12px" data-act="g-stayout" ${g.busy?'disabled':''}>Sign out and let it be deleted</button>`;
   else if(g.step==='import'){const n=localCount();body=`<h2>Sessions on this phone</h2><p class="g-tag">This phone already has <b>${n} session${n===1?'':'s'}</b> that aren’t in your account. What should we do with them?</p>
     <button class="gf-go" data-act="g-keep" ${g.busy?'disabled':''}>${g.busy?'Adding…':`Add them to my account`}</button>
     <button class="btn g-fresh ${g.confirm?'danger':''}" data-act="g-fresh" ${g.busy?'disabled':''}>${g.confirm?'Tap again: remove them from this phone':'Start fresh'}</button>
@@ -73,10 +76,14 @@ function renderGate(){
   const gi=root.querySelector('.g-in');gi.innerHTML=body;if(gt.dataset.k!==key){gt.dataset.k=key;gt.scrollTop=0;gi.classList.remove('in');void gi.offsetWidth;gi.classList.add('in')}
   const f=root.querySelector('#g-code')||(g.step==='newpw'?root.querySelector('#g-pw'):null)||(['signup','forgot'].includes(g.step)&&!g.email?root.querySelector('#g-email'):null);if(f&&!g.busy)setTimeout(()=>f.focus(),80);
 }
+const goneOn=t=>dfmt(t,{month:'long',day:'numeric',year:'numeric'});
+const goneNote=t=>t?`Your account will be deleted on ${goneOn(t)}. Sign in before then if you want it back.`:'Your account will be deleted in 14 days. Sign in before then if you want it back.';
 function goHome(){S.bd=null;S.editing=null;S.past=false;S.roleMenu=false;S.expMenu=false;S.acct=null;
   if((location.hash||'#session')!=='#session'){try{history.replaceState(null,'','#session')}catch(e){location.hash='#session'}}window.scrollTo(0,0)}
 async function gateAfterSignIn(){
   const g=S.gate;
+  /* an account waiting to be deleted: offer it back before anything else. If the question can't be asked now, the next sync asks it */
+  const at=await cloud.deletion().catch(()=>0);if(at){Object.assign(g,{step:'back',at,busy:false,err:''});renderGate();return}
   const n=localCount(), linked=(()=>{try{return localStorage.getItem('lonestar.linked')}catch(e){return null}})();
   if(n&&linked!==cloud.uid){g.step='import';g.busy=false;g.err='';renderGate();return}
   await gateFinish();
@@ -124,6 +131,8 @@ async function gateHandle(act,b){
       if(g.mode==='recovery'){step('newpw');return}await gateAfterSignIn()});return}
   if(act==='g-newpw'){rv();if((g.pwKeep||'').length<8){g.err='Use at least 8 characters for your password.';renderGate();return}
     g.fail=pwMsg;await run(async()=>{await cloud.setPassword(g.pwKeep);g.pwKeep='';g.mode='';await gateAfterSignIn()});return}
+  if(act==='g-recoveracct'){g.fail=e=>'Couldn’t recover it: '+e.message;await run(async()=>{await cloud.keepAccount();S.bkMsg='Welcome back. Your account won’t be deleted.';g.at=0;await gateAfterSignIn()});return}
+  if(act==='g-stayout'){const at=g.at;cloud.signOut();S.gate={step:'welcome',note:goneNote(at)};renderGate();return}
   if(act==='g-keep'){g.busy=true;renderGate();cloud.markAll();await gateFinish();return}
   if(act==='g-fresh'){if(!g.confirm){g.confirm=true;renderGate();return}wipeLocal();await gateFinish();return}
   if(act==='g-profile'){const name=($('#pf-name')?.value||'').trim().replace(/\s+/g,' ');g.p.display_name=name;
@@ -179,9 +188,9 @@ function renderAcct(){
         <p class="g-fine ac-sugnote">Sent with your account email, so we can reply.</p>`}</div></div>`;
     document.body.classList.add('sheet-open');return}
   if(a.step==='account'){const p=a.p, s=cloud.st, q=cloud.queued;
-    const body=a.del?`<div class="ac-del"><h3>Delete your account?</h3><p class="hint">This permanently deletes your account, your profile and every session saved to it, on every device. ${PREM.plan&&PREM.plan.renews&&!PREM.preview?'Your Premium subscription is cancelled right away too. ':''}It can’t be undone. Go back and download a backup first if you might want them.</p>
+    const body=a.del?`<div class="ac-del"><h3>Delete your account?</h3><p class="hint">You’ll be signed out on every device. For 14 days, you can sign in again to get everything back. After that, your account, profile and every session are gone for good.${PREM.plan&&PREM.plan.renews&&!PREM.preview?' Your Premium plan won’t renew. If you come back before it ends, you can use the time left.':''}</p>
         <div class="err">${esc(a.err||'')}</div>
-        <button class="btn danger wide" data-act="ac-del-go" ${a.busy?'disabled':''}>${a.busy?'Deleting…':'Delete my account forever'}</button>
+        <button class="btn danger wide" data-act="ac-del-go" ${a.busy?'disabled':''}>${a.busy?'Deleting…':'Delete my account'}</button>
         <button class="btn ghost wide" data-act="ac-del-cancel">Keep my account</button></div>`
       :`${profileForm(p,'acct')}
         <label class="pf-lab">Username<div class="acct-at"><span>@</span><input id="acct-name" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="optional" aria-label="Username" value="${esc(a.name??cloud.username??'')}"></div></label>

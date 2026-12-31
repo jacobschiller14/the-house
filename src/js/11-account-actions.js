@@ -19,7 +19,7 @@ async function acctSavePw(){
 }
 async function acctDelete(){
   const a=S.acct;a.busy=true;a.err='';renderAcct();
-  try{await cloud.deleteAccount();cloud.signOut();wipeLocal();S.acct=null;renderAcct();S.gate={step:'welcome',err:'',note:'Your account was deleted.'};renderGate();render()}
+  try{await cloud.syncNow();/* so nothing is missing if they come back */const at=await cloud.deleteAccount();cloud.signOut();wipeLocal();S.acct=null;renderAcct();S.gate={step:'welcome',err:'',note:goneNote(at)};renderGate();render()}
   catch(e){a.busy=false;a.err=navigator.onLine===false?'You’re offline. Connect to delete your account.':'Couldn’t delete it: '+e.message;renderAcct()}
 }
 async function acctSaveAll(){

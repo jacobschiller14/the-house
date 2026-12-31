@@ -61,7 +61,7 @@ We may change, pause or stop parts of Lunaliti. If we ever shut it down, we’ll
 
 ## Ending your account
 
-You can delete your account at any time. Cancel any paid plan first. We may suspend or close an account that breaks these terms or puts others at risk. We’ll tell you why when we can.
+You can delete your account at any time. You then have 14 days to sign in and recover it before it’s removed for good. We may suspend or close an account that breaks these terms or puts others at risk. We’ll tell you why when we can.
 
 ## Our responsibility to you
 

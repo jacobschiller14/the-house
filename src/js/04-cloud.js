@@ -47,7 +47,7 @@ const cloud=(()=>{
     busy=true;st.state='syncing';cloudUI();
     try{
       await fresh(); if(!auth)return;
-      if(Date.now()-planAt>3e5)askPlan();
+      if(Date.now()-planAt>3e5){askPlan();deletion().then(t=>{if(t&&auth&&!S.gate){S.gate={step:'back',at:t};renderGate()}}).catch(()=>{})}
       // push
       const keys=Object.keys(outbox), snap=keys.map(k=>outbox[k].t);
       if(keys.length){
@@ -112,9 +112,13 @@ const cloud=(()=>{
   /* payments: the billing function talks to Stripe and answers with a page to open. Errors come back as short codes in e.message */
   async function billing(action,extra){await fresh();return api('/functions/v1/billing',{method:'POST',body:JSON.stringify({action,...extra})})}
   async function planNow(){planAt=0;await fresh();if(auth)await askPlan()}
-  /* a running subscription is cancelled at Stripe first, so nobody is charged for an account that's gone */
+  /* deleting signs out every device and starts 14 days in which signing in again can undo it; then the database removes everything.
+     A paid plan is set not to renew first, so nobody is charged for an account that's going. Returns the date it goes (0 if unknown) */
   async function deleteAccount(){await fresh();const del=()=>api('/rest/v1/rpc/delete_my_account',{method:'POST',body:'{}'});
-    try{await del()}catch(e){if(!/has_subscription/.test(e.message))throw e;await billing('cancel');await del()}}
+    let w;try{w=await del()}catch(e){if(!/has_subscription/.test(e.message))throw e;await billing('stop');w=await del()}return Date.parse(w)||0}
+  /* when this account will be deleted, or 0 */
+  async function deletion(){await fresh();return Date.parse(await api('/rest/v1/rpc/my_deletion',{method:'POST',body:'{}'}))||0}
+  async function keepAccount(){await fresh();await api('/rest/v1/rpc/keep_my_account',{method:'POST',body:'{}'})}
   /* forget everything this phone knows about the account: used on sign-out and account deletion */
   function forget(){outbox={};wr(OK,outbox);try{localStorage.removeItem(PK);localStorage.removeItem(PFK);localStorage.removeItem('lonestar.linked');localStorage.removeItem(PLK)}catch(e){}profile=null;st.last=0;planAt=0;premLoad()}
   async function setUsername(name){
@@ -133,7 +137,7 @@ const cloud=(()=>{
     setInterval(()=>{if(!document.hidden&&auth)sync()},60000);
   }
   if(auth&&!auth.uid){auth.uid=jwtSub(auth.access_token);wr(AK,auth)}
-  return {on,mark,markAll,sync,syncNow,soon,verify,signIn,signUp,resendSignup,recover,setPassword,signOut,setUsername,getProfile,saveProfile,suggest,billing,planNow,deleteAccount,forget,get plan(){const p=rd(PLK,null);return p&&auth&&p.uid===auth.uid?p:null},get profile(){return profile},get uid(){return auth?.uid||''},get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
+  return {on,mark,markAll,sync,syncNow,soon,verify,signIn,signUp,resendSignup,recover,setPassword,signOut,setUsername,getProfile,saveProfile,suggest,billing,planNow,deleteAccount,deletion,keepAccount,forget,get plan(){const p=rd(PLK,null);return p&&auth&&p.uid===auth.uid?p:null},get profile(){return profile},get uid(){return auth?.uid||''},get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
 })();
 function persistLocal(){
   try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,players:S.players,sessions:S.sessions,games:S.games||null}));S.localOK=true}
