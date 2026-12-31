@@ -24,11 +24,11 @@ function profileForm(p,ctx){
         <div class="pf-or">or use a colour</div>
         <div class="pf-cols">${AV_COLORS.map(c=>`<button class="pf-col ${!p.avatar&&(p.color||AV_COLORS[0])===c?'on':''}" style="background:${c}" data-act="pf-color" data-c="${c}" data-ctx="acct" aria-label="Colour ${c}"></button>`).join('')}</div>
         <button class="tlink" data-act="pf-edit">Done</button></div>`:''}</div>
-    <label class="pf-lab">Your name<input id="pf-name" maxlength="40" autocomplete="name" placeholder="Jacob" value="${esc(p.display_name||'')}"></label>`}
+    <label class="pf-lab">Your name<input id="pf-name" maxlength="40" autocomplete="name" placeholder="Alex" value="${esc(p.display_name||'')}"></label>`}
   return `<div class="pf-av"><label class="pf-pic" aria-label="Choose a photo">${avatarHTML({...p,display_name:p.display_name||'?'},92)}<span class="pf-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><input type="file" accept="image/*" id="pf-file" data-ctx="${ctx}" hidden></label>
     <div class="pf-cols">${AV_COLORS.map(c=>`<button class="pf-col ${!p.avatar&&(p.color||AV_COLORS[0])===c?'on':''}" style="background:${c}" data-act="pf-color" data-c="${c}" data-ctx="${ctx}" aria-label="Colour ${c}"></button>`).join('')}</div>
     ${p.avatar?`<button class="tlink" data-act="pf-nophoto" data-ctx="${ctx}">Remove photo</button>`:''}</div>
-    <label class="pf-lab">Your name<input id="pf-name" maxlength="40" autocomplete="name" placeholder="Jacob" value="${esc(p.display_name||'')}"></label>`;
+    <label class="pf-lab">Your name<input id="pf-name" maxlength="40" autocomplete="name" placeholder="Alex" value="${esc(p.display_name||'')}"></label>`;
 }
 function pwField(id,auto,label,val){return `<label class="pf-lab">${label}<span class="pwbox"><input id="${id}" name="password" type="password" autocomplete="${auto}" autocapitalize="none" spellcheck="false" minlength="${auto==='new-password'?8:1}" value="${esc(val||'')}"><button type="button" class="pw-eye" data-act="pw-eye" aria-label="Show password">Show</button></span></label>`}
 const pwMsg=e=>e.code==='weak_password'?'Use at least 8 characters for your password.':e.code==='same_password'?'That’s already your password. Pick a different one.':navigator.onLine===false?'You’re offline. Connect to the internet and try again.':e.message;
@@ -162,7 +162,7 @@ const dataTools=()=>`<button data-act="bk-json">${IC_FILE}<span>Download a backu
 {const f=document.createElement('input');f.type='file';f.id='bk-file';f.accept='.json,application/json';f.hidden=true;document.body.appendChild(f)}
 /* the result of a download or import shows on the Account page too, since it covers the message bar */
 function dataMsg(){const m=$('#ac-datamsg');if(m&&S.acct)m.textContent=S.bkMsg&&S.bkMsg!==S.acct.msg0?S.bkMsg:''}
-/* suggestions are saved to the database for Jacob to read. The text stays here until it has really gone */
+/* suggestions are saved to the database for the admin app to read. The text stays here until it has really gone */
 async function sugSend(){
   const a=S.acct,v=($('#sug-text')?.value||'').trim();S.sug=v;if(a.busy)return;
   if(!v){a.err='Type your suggestion first.';renderAcct();$('#sug-text')?.focus();return}

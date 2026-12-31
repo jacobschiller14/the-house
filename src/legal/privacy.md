@@ -2,7 +2,7 @@
 
 Lunaliti saves the results you enter so you can see them on your devices. We don’t sell your information, show ads or track you on other sites.
 
-Lunaliti is run by Jacob Schiller, an individual in Florida, USA (“we”, “us”). Questions: lunalitiapp@gmail.com.
+Lunaliti is run by an individual in Florida, USA (“we”, “us”). Questions: lunalitiapp@gmail.com.
 
 ## What we collect
 
@@ -35,7 +35,8 @@ You can add other people’s names to your sessions. Use a nickname if they’d 
 
 | Provider | What it does |
 | Supabase | Accounts and database, stored in Ireland (EU) |
-| Cloudflare and GitHub | Host the website |
+| Cloudflare | Hosts the website |
+| GitHub | Hosts the website and stores daily database backups in a private place |
 | Google (Gmail) | Sends the email codes |
 | Stripe | Takes payments, once paid plans start |
 
@@ -52,7 +53,7 @@ Share pictures are made on your device and never include player names. They go o
 - **See or download your data:** use Download a backup on your Account page.
 - **Correct it:** edit your sessions or your Account page.
 - **Delete a session:** its details are removed from our database when your device syncs.
-- **Delete your account:** use Delete account on the Account page. You’re signed out everywhere, and your account is kept for 14 days in case you change your mind. Sign in during that time to recover it. After 14 days, your account, profile and sessions are removed from our database for good. If you want it gone sooner, email us. Copies in provider logs or backups may last a little longer. Another device you used may keep its own copy until you clear the app’s data there.
+- **Delete your account:** use Delete account on the Account page. You’re signed out everywhere, and your account is kept for 14 days in case you change your mind. Sign in during that time to recover it. After 14 days, your account, profile and sessions are removed from our database for good. If you want it gone sooner, email us. Our daily backups are deleted after 30 days, so a copy can stay in them until then. Provider logs may last a little longer. Another device you used may keep its own copy until you clear the app’s data there.
 
 Depending on where you live, you may have other rights over your information. Email us and we’ll help. We won’t treat you differently for asking.
 

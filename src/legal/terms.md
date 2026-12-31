@@ -1,6 +1,6 @@
 # Terms of use
 
-These terms are an agreement between you and Jacob Schiller, who runs Lunaliti (“we”, “us”). By creating an account or using the app, you agree to them. If you don’t agree, please don’t use Lunaliti.
+These terms are an agreement between you and the owner of Lunaliti, an individual in Florida, USA (“we”, “us”). By creating an account or using the app, you agree to them. If you don’t agree, please don’t use Lunaliti.
 
 ## What Lunaliti is
 
