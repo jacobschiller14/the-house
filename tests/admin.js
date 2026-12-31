@@ -20,6 +20,16 @@ const post=(p,b,t)=>fetch(M+p,{method:'POST',headers:{'Content-Type':'applicatio
     await inn('boss@test.com','password1');ok(await p.locator('.row').count()===2,'admin does not see both accounts');await wide('home');
     ok(!await p.locator('#stats .tiles').isVisible()&&(await p.locator('#mode').boundingBox()).y<200,'actions are not first');await p.selectOption('#sort','net');ok((await p.textContent('#list')).includes('+$35'),'net on the list is wrong');await p.selectOption('#sort','active');
     await p.click('#stats>summary');ok(await p.locator('#stats .tiles').isVisible()&&/Blackjack/.test(await p.textContent('#stats')),'stats do not open');await wide('stats');await p.click('#stats>summary');
+    /* suggestions: folded, newest first, plain text, marked new until opened; a failure doesn't stop the page */
+    const idea=s=>post('/rest/v1/rpc/send_suggestion',{message:s,version:'2026-12-31q'},T['joe@test.com']),again=async()=>{await p.click('[data-a=refresh]');await p.waitForTimeout(500)},id=()=>p.textContent('#ideas');
+    if(w===390){ok(/None yet/.test(await id()),'empty suggestions wrong');await idea('Please add roulette');}
+    await idea('<img src=x onerror=window.PWN=1> dark mode\nand '+'long'.repeat(60));await again();
+    ok((w===390?/2 new/:/new/).test(await p.textContent('#ideas summary'))&&!await p.locator('.idea').first().isVisible(),'new suggestions not announced');await p.click('#ideas>summary');
+    ok(/^<img src=x/.test(await p.locator('.idea p').first().textContent())&&/Please add roulette/.test(await id())&&/App 2026-12-31q/.test(await id()),'suggestions wrong');await wide('ideas');
+    await again();ok(!/new/i.test(await p.textContent('#ideas summary')),'read suggestions still new');
+    await p.locator('.by').first().click();await p.waitForSelector('#prem .sw');ok(/joe@test/.test(await p.textContent('main')),'a suggestion does not open its account');await p.goBack();await p.waitForSelector('#ideas');
+    await p.route('**/admin_suggestions',r=>r.abort());await again();ok(/Couldn’t load/.test(await id())&&await p.locator('.row').count()===2,'failed suggestions break the page');await p.unroute('**/admin_suggestions');await again();await p.click('#ideas>summary');
+    ok((await post('/rest/v1/rpc/admin_suggestions',{},T['joe@test.com'])).code==='42501','non-admin can read suggestions');
     await p.fill('#q','joe@');ok(await p.locator('.row').count()===1,'search does not filter');
     await p.click('.open');await p.waitForSelector('#act');if(!await p.evaluate(()=>document.querySelector('#act').open))await p.click('#act>summary');await p.click('#act details summary');const x=await p.textContent('main');ok(x.includes('+$35')&&x.includes('Sam <b>x</b>')&&x.includes('Al')&&x.includes('-$60'),'account details wrong');await wide('account');
     ok(await p.evaluate(()=>!window.PWN&&!document.querySelector('main img[src=x]')),'a name was run as HTML');

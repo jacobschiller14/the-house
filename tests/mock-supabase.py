@@ -2,7 +2,7 @@
 import json,time,uuid,sys
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlparse,parse_qs
-USERS={}; TOK={}; ROWS={}; CODES={}; META={}; PROF={}; PW={}; PEND={}; RCODE={}; SENT=[]; BAN=set(); GIFT=set(); MODE={'mode':'free','paid_since':None}; CONF={}
+USERS={}; TOK={}; ROWS={}; CODES={}; META={}; PROF={}; PW={}; PEND={}; RCODE={}; SENT=[]; BAN=set(); IDEAS=[]; GIFT=set(); MODE={'mode':'free','paid_since':None}; CONF={}
 ISO=lambda t:time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(t))
 def plan_of(i):  # same rule as private.plan_of in the database
     g=i in GIFT;paid=MODE['mode']=='paid';none=MODE['mode']=='notrial';ends=max(MODE['paid_since'] or 0,CONF.get(i,0))+7*86400
@@ -72,13 +72,19 @@ class H(BaseHTTPRequestHandler):
             for t,i in list(TOK.items()):
                 if i==uid:del TOK[t]
             return self._h(204)
+        if u.path=='/rest/v1/rpc/send_suggestion':
+            uid=self.user()
+            if not uid:return self._h(401,{'message':'JWT'})
+            IDEAS.append({'id':len(IDEAS)+1,'account':uid,'message':b['message'],'version':b.get('version'),'created_at':ISO(time.time())});return self._h(204)
         if u.path=='/rest/v1/rpc/my_premium':
             uid=self.user()
             return self._h(200,plan_of(uid)) if uid else self._h(401,{'message':'JWT'})
-        if u.path in('/rest/v1/rpc/admin_accounts','/rest/v1/rpc/admin_account','/rest/v1/rpc/admin_set_active','/rest/v1/rpc/admin_set_premium','/rest/v1/rpc/admin_set_premium_mode'):
+        if u.path in('/rest/v1/rpc/admin_accounts','/rest/v1/rpc/admin_account','/rest/v1/rpc/admin_set_active','/rest/v1/rpc/admin_set_premium','/rest/v1/rpc/admin_set_premium_mode','/rest/v1/rpc/admin_suggestions'):
             uid=self.user();mail={**{i:e for e,i in USERS.items()},**{PID(e):e for e in PEND}}
             if not uid:return self._h(401,{'message':'JWT'})
             if mail.get(uid)!='boss@test.com':return self._h(403,{'code':'42501','message':'Not an admin'})
+            if u.path.endswith('admin_suggestions'):
+                return self._h(200,[{**s,'email':mail.get(s['account']),'name':PROF.get(s['account'],{}).get('display_name')} for s in reversed(IDEAS)])
             if u.path.endswith('admin_set_premium'):
                 (GIFT.add if b['premium'] else GIFT.discard)(b['account']);return self._h(204)
             if u.path.endswith('admin_set_premium_mode'):
@@ -127,7 +133,7 @@ class H(BaseHTTPRequestHandler):
             return self._h(200,[PROF[uid]] if uid in PROF else [])
         if u.path=='/_reset':
             for d in (USERS,TOK,ROWS,CODES,META,PROF,PW,PEND,RCODE):d.clear()
-            SENT.clear();BAN.clear();GIFT.clear();CONF.clear();MODE.update(mode='free',paid_since=None)
+            SENT.clear();BAN.clear();IDEAS.clear();GIFT.clear();CONF.clear();MODE.update(mode='free',paid_since=None)
             return self._h(200,{})
         if u.path=='/_age':  # tests: move the free weeks and sign-ups back this many days
             d=float(parse_qs(u.query)['days'][0])*86400;MODE['paid_since']=MODE['paid_since'] and MODE['paid_since']-d

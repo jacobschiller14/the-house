@@ -1,4 +1,4 @@
-/* Lunaliti Admin. Everything shown comes from two database functions (admin_accounts, admin_account). It can change three things:
+/* Lunaliti Admin. Everything shown comes from three database functions (admin_accounts, admin_account, admin_suggestions). It can change three things:
    admin_set_active (deactivate a sign-up that never entered its code, or undo that), admin_set_premium (give or remove Premium)
    and admin_set_premium_mode (the main Premium switch). All of them refuse anyone who is not in the admins table,
    so this page being public gives nothing away. */
@@ -34,8 +34,9 @@ function gate(msg,email){
 const fail=(m,em)=>{if($('#err')){$('#err').textContent=m;$('#go').disabled=false}else gate(m,em)};
 async function signOut(msg){if(auth)api('/auth/v1/logout?scope=local').catch(()=>{});keep(null);history.replaceState(null,'','#');gate(msg)}
 /* ---- load ---- */
+let ideas=null; // suggestions sent from the app; null when they couldn't be loaded, which mustn't stop the rest of the page
 async function load(){
-  try{data=await rpc('admin_accounts');data.at=Date.now();route()}
+  try{const s=rpc('admin_suggestions').catch(()=>null);data=await rpc('admin_accounts');data.at=Date.now();ideas=await s;route()}
   catch(e){
     if(e.code==='42501'||e.status===403)return signOut('This account is not an admin.');
     if(e.out||e.status===401){keep(null);return gate('You were signed out. Sign in again.')}
@@ -79,13 +80,20 @@ function stats(){
   return `<details class="card fold" id="stats" ${view.stats?'open':''}><summary><span><b>Stats</b><small>${plural(ok.length,'account')} · ${act} active this week</small></span></summary><div class="tiles">
     ${tile('Accounts',ok.length)}${tile('New this week',ok.filter(a=>wk(a.created_at)).length)}${tile('Active this week',act)}
     ${tile('Sessions',sum('hosted')+sum('played'),`${sum('hosted')} hosting · ${sum('played')} playing`)}${tile('Live now',sum('live'))}${best?tile('Top game',esc(best[0]),plural(best[1],'session')):''}</div>${weeks()}</details>`}
+/* ---- suggestions: what people wrote is always shown as plain text ---- */
+const SEEN='lunaliti.ideas',seenId=()=>{try{return +localStorage.getItem(SEEN)||0}catch(e){return 0}};
+function ideasCard(){
+  const L=ideas||[],last=seenId(),fresh=L.filter(s=>s.id>last).length;
+  return `<details class="card fold" id="ideas" ${view.ideas?'open':''}><summary><span><b>Suggestions${fresh?`<em class="badge">${fresh} new</em>`:''}</b><small>${!ideas?'Couldn’t load. Tap Refresh.':L.length?`${plural(L.length,'suggestion')} · Latest ${ago(L[0].created_at)}`:'None yet'}</small></span></summary>
+    ${L.map(s=>`<article class="idea"><p>${esc(s.message)}</p><small>${s.id>last?'<span class="badge">New</span> ':''}<button class="by" data-a="open" data-id="${esc(s.account)}">${esc(s.name||s.email)}</button> · ${day(s.created_at)}${s.version?' · App '+esc(s.version):''}</small></article>`).join('')||`<p class="empty">${ideas?'Suggestions people send from the app show up here.':'Suggestions couldn’t be loaded.'}</p>`}</details>`}
 function overview(){
   const opts=(o,v)=>Object.entries(o).map(([k,[l]])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
   root.innerHTML=`<main class="wrap">${top()}<p class="err" id="note" role="alert" hidden></p>
-    <section class="card" id="mode"></section><section class="card" id="todo"></section>
+    <section class="card" id="mode"></section><section class="card" id="todo"></section>${ideasCard()}
     <section class="card"><h2>Give Premium</h2><p class="muted" id="hint"></p><div class="tools"><input id="q" type="search" placeholder="Search name or email" aria-label="Search accounts" value="${esc(view.q)}"><select id="show" aria-label="Show accounts">${opts(SHOW,view.show)}</select><select id="sort" aria-label="Sort accounts">${opts(SORT,view.sort)}</select></div><div id="list"></div></section>
     ${stats()}<p class="muted">Updated ${new Date(data.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</p></main>`;
   modeCard();paint();$('#q').addEventListener('input',e=>{view.q=e.target.value;$('#list').innerHTML=list()});for(const k of ['sort','show'])$('#'+k).addEventListener('change',e=>{view[k]=e.target.value;view.ask='';paint()});
+  $('#ideas').addEventListener('toggle',e=>{view.ideas=e.target.open;if(e.target.open&&ideas&&ideas.length)try{localStorage.setItem(SEEN,ideas[0].id)}catch(x){}});
   $('#stats').addEventListener('toggle',e=>{if(e.target.id==='stats')view.stats=e.target.open})}
 /* change something from the home page, then fetch the truth and redraw in place */
 async function quick(fn,body){
