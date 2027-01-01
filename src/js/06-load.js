@@ -38,5 +38,5 @@ function softRender(){
   if(a&&$('#app').contains(a)&&/INPUT|SELECT/.test(a.tagName)){deferRender=true;refreshNumbers();return}
   render();
 }
-document.addEventListener('focusout',()=>setTimeout(()=>{if(deferRender){const a=document.activeElement;if(!(a&&/INPUT|SELECT/.test(a.tagName))){deferRender=false;render()}}},0));
+document.addEventListener('focusout',()=>setTimeout(()=>{if(deferRender){const a=document.activeElement;if(!(a&&/INPUT|SELECT/.test(a.tagName))){deferRender=false;render()}}},350));
 

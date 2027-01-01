@@ -1,5 +1,5 @@
 @media (max-width:680px){
-  .prow{grid-template-columns:1fr 1fr;align-items:start}
+  .prow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
   .pname{grid-column:1/-1}
   
   .timer{font-size:48px}
@@ -13,3 +13,5 @@
   .kpi b{font-size:22px}
   .card{padding:18px;border-radius:18px}
 }
+/* the three rebuy buttons share the width, so a row never runs past its card on a narrow phone */
+@media (max-width:400px){.quick .btn.sm:not(:only-child){flex:1 1 auto;padding:5px 2px;min-width:0}}

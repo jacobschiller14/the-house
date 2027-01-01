@@ -1,5 +1,5 @@
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2027-01-01g';
+const BUILD='2027-01-01h';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

@@ -443,6 +443,22 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
       await pg._ctx.close()}
     {const pg=await open(seed('weird'));await go(pg,'#history');const n=await pg.locator('.edg-ln').count();for(let i=0;i<n;i++){await tap(pg,'.edg-ln >> nth='+i);await sane(pg,'odd night '+i);if(!await has(pg,'#ed-bet')){if(!await has(pg,'[data-act=edge-kind]'))bad('odd night '+i+': nothing to pick');await tap(pg,'[data-act=edge-kind][data-k=other]')}for(const [k,v] of [['bet','100000'],['rounds','100'],['seats','7'],['hours','9'],['pct','3']])await pg.fill('#ed-'+k,v);await tap(pg,'[data-act=edge-save]');await sane(pg,'odd night result '+i);await pg.keyboard.press('Escape')}await pg._ctx.close()}});
 
+  await scen('close-first-tap',async()=>{const ent=[{pid:'a',name:'Al',buyIn:100,cashOut:null},{pid:'b',name:'Bo',buyIn:100,cashOut:null}],base={status:'open',game:'Blackjack',location:'Dorm',startedAt:Date.now()-36e5,lastBuyIn:100};
+    /* real finger taps: the button has to work on the first one, straight after the last cash-out is typed */
+    for(const [w,h] of [[390,844],[320,568]])for(const play of [false,true]){const at=w+(play?' playing: ':' hosting: '),pg=await open({players:{},games:null,sessions:{L:{id:'L',...base,...(play?{role:'play',buyIn:100,cashOut:null,entries:[]}:{entries:ent})}}},{w,h,touch:true});
+      const finger=async q=>{const l=pg.locator(q).first();await l.evaluate(e=>e.scrollIntoView({block:'center'}));await pg.waitForTimeout(80);const r=await l.boundingBox();await pg.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);await pg.waitForTimeout(250)};
+      await finger('[data-act=end-start]');if(!await pg.locator('[data-act=end]').isDisabled())bad(at+'can close with a cash-out missing');
+      const q=play?'[data-pf=cashOut]':'[data-f=cashOut]',n=await pg.locator(q).count();for(let i=0;i<n;i++){await finger(q+' >> nth='+i);await pg.keyboard.type(i?'0':'150',{delay:40});const warn=await has(pg,'.endpanel .warn');if(warn!==(i<n-1))bad(at+'the missing list is out of date after cash-out '+(i+1))}
+      if(!/50/.test(await pg.innerText('.endpanel .hint')))bad(at+'the final net is out of date');await sane(pg,at+'closing panel');
+      await finger('[data-act=end]');await pg.waitForTimeout(300);if(await pg.evaluate(()=>S.sessions.L.status)!=='closed')bad(at+'Close session needs a second tap');await pg._ctx.close()}
+    /* taking a player out of a night asks first */
+    {const pg=await open({players:{},games:null,sessions:{L:{id:'L',...base,entries:ent}}}),n=()=>pg.evaluate(()=>S.sessions.L.entries.length);await tap(pg,'.prow .x >> nth=0');if(await n()!==2)bad('one tap on × removes a player');if(!await has(pg,'.rmq'))bad('no Remove? after the first tap');await sane(pg,'remove a player');
+      await tap(pg,'[data-act=rebuy] >> nth=4');if(await has(pg,'.rmq')||await n()!==2)bad('doing something else should cancel it');await tap(pg,'.prow .x >> nth=0');await tap(pg,'.rmq');if(await n()!==1||await pg.evaluate(()=>S.sessions.L.entries[0].name)!=='Bo')bad('the wrong player was removed');await pg._ctx.close()}});
+
+  await scen('link-preview',async()=>{const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),m=html.match(/property="og:image" content="https:\/\/lunaliti\.com\/([^"]+)"/);
+    if(!m)return bad('no picture for shared links');const f=path.join(__dirname,'..',m[1]);if(!fs.existsSync(f))bad('the link picture is missing');else if(fs.statSync(f).size>3e5)bad('the link picture is too big for some apps');
+    for(const t of ['og:title','og:description','og:url'])if(!html.includes('property="'+t+'"'))bad('missing '+t)});
+
   await scen('persistence',async()=>{const pg=await open(seed('normal'));await tap(pg,'#hlogo');await tap(pg,'[data-act=role-set][data-r=play]');
     await go(pg,'#session');await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=sky-move]');
     await pg.reload();await pg.waitForTimeout(500);const r=await pg.evaluate(()=>[S.role,S.skyMove,document.querySelector('#logo-l').textContent]);

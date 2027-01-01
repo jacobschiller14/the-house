@@ -213,12 +213,12 @@ document.addEventListener('input',ev=>{
   if(el.dataset.pf){
     const s=curSession(el); if(!s)return;
     if(el.dataset.pf==='cashOut')s.cashOut=el.value.trim()===''?null:amt(el.value); else s.buyIn=amt(el.value);
-    save('sessions',s);refreshNumbers();if(S.ending)softRender();return}
+    save('sessions',s);refreshNumbers();return}
   if(el.dataset.f){
     const s=curSession(el); if(!s)return; const e=s.entries[+el.dataset.i];
     if(el.dataset.f==='cashOut')e.cashOut=el.value.trim()===''?null:amt(el.value);
     else e.buyIn=amt(el.value);
-    save('sessions',s);refreshNumbers();if(S.ending)softRender();
+    save('sessions',s);refreshNumbers();
   }
   if(el.dataset.meta==='location'){const s=curSession(el);if(s){s.location=el.value;save('sessions',s)}}
 });

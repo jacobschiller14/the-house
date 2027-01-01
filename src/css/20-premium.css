@@ -34,8 +34,8 @@
 .hmenu .pm-lk,.ac-data .pm-lk{margin-left:auto;color:var(--muted)}
 .gr-seg button.lk{color:#7f8996}
 /* five tabs: a little less room each */
-nav .five a{letter-spacing:.07em;font-size:9.5px}
-@media (max-width:359px){nav .five a{letter-spacing:0;font-size:9px}}
+nav .five a{letter-spacing:.03em;font-size:10.5px}
+@media (max-width:359px){nav .five a{letter-spacing:0;font-size:9.5px}}
 /* only in the preview */
 .pm-bar{display:flex;align-items:center;gap:6px;margin:0 0 12px;padding:5px 5px 5px 14px;border-radius:14px;border:1px dashed rgba(var(--acc-rgb),.35);font-size:13px;color:var(--muted)}
 .pm-bar span{margin-right:auto}

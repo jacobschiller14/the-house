@@ -20,7 +20,7 @@ function viewSession(){
 function editor(s,mode){
   const live=mode==='live', E=s.entries||[], play=isPlay(s);
   const rows=E.map((e,i)=>`<div class="prow">
-      <div class="pname">${av(pn(e))}<span class="n">${esc(pn(e))}</span><span class="pnet" id="net-${i}"></span><button class="x" title="Remove" aria-label="Remove ${esc(pn(e))}" data-act="rm" data-i="${i}">×</button></div>
+      <div class="pname">${av(pn(e))}<span class="n">${esc(pn(e))}</span><span class="pnet" id="net-${i}"></span>${S.confirm==='rm'+i?`<button class="btn sm danger rmq" data-act="rm" data-i="${i}" aria-label="Tap again to remove ${esc(pn(e))}">Remove?</button>`:`<button class="x" title="Remove" aria-label="Remove ${esc(pn(e))}" data-act="ask" data-k="rm${i}">×</button>`}</div>
       <div class="pf"><span class="lab">Buy-in</span><div class="in"><input inputmode="decimal" aria-label="Buy-in for ${esc(pn(e))}" data-f="buyIn" data-i="${i}" value="${esc(e.buyIn)}"></div>
         <div class="quick">${[20,50,100].map(a=>`<button class="btn sm" data-act="rebuy" data-i="${i}" data-amt="${a}">+${a}</button>`).join('')}</div></div>
       <div class="pf"><span class="lab">Cash-out</span><div class="in"><input inputmode="decimal" aria-label="Cash-out for ${esc(pn(e))}" data-f="cashOut" data-i="${i}" placeholder="still playing" value="${e.cashOut===null||e.cashOut===undefined?'':esc(e.cashOut)}"></div>
@@ -86,25 +86,26 @@ function playCards(s){
     </div></section>`;
 }
 function endPanel(s){
-  if(isPlay(s)){const miss=s.cashOut===null||s.cashOut===undefined||s.cashOut==='';
-    return `<section class="card endpanel"><h3>Close out the night</h3>
-    <div class="grid"><label>End time<input type="datetime-local" id="f-end" value="${toLocalInput(Date.now())}"></label></div>
-    ${miss?`<p class="warn">Enter your cash-out. Use “Busted ($0)” if you lost it all.</p>`:''}
-    <p class="hint">Your final net: <b class="mono ${cls(houseNet(s))}">${money(houseNet(s))}</b></p>
-    <div class="row" style="margin-top:14px"><button class="btn primary" data-act="end" ${miss?'disabled':''} style="flex:1">Close session</button>
-    <button class="btn ghost" data-act="end-cancel">Keep playing</button></div></section>`}
-  const missing=(s.entries||[]).filter(e=>pNet(e)===null).map(pn);
   return `<section class="card endpanel"><h3>Close out the night</h3>
     <div class="grid"><label>End time<input type="datetime-local" id="f-end" value="${toLocalInput(Date.now())}"></label></div>
-    ${missing.length?`<p class="warn">Enter a cash-out for: ${missing.map(esc).join(', ')}. Use “Busted ($0)” for anyone who lost it all.</p>`:''}
-    ${!(s.entries||[]).length?`<p class="warn">Add at least one player first.</p>`:''}
-    <p class="hint">Final house net: <b class="mono ${cls(houseNet(s))}">${money(houseNet(s))}</b></p>
-    <div class="row" style="margin-top:14px"><button class="btn primary" data-act="end" ${missing.length||!(s.entries||[]).length?'disabled':''} style="flex:1">Close session</button>
-    <button class="btn ghost" data-act="end-cancel">Keep playing</button></div></section>`;
+    <div id="end-dyn">${endDyn(s)}</div></section>`;
+}
+/* the part that depends on the cash-outs. refreshNumbers keeps it up to date while they're typed, so Close session works on the first tap */
+function endDyn(s){
+  const btns=off=>`<div class="row" style="margin-top:14px"><button class="btn primary" data-act="end" ${off?'disabled':''} style="flex:1">Close session</button>
+    <button class="btn ghost" data-act="end-cancel">Keep playing</button></div>`;
+  if(isPlay(s)){const miss=s.cashOut===null||s.cashOut===undefined||s.cashOut==='';
+    return `${miss?`<p class="warn">Enter your cash-out. Use “Busted ($0)” if you lost it all.</p>`:''}
+    <p class="hint">Your final net: <b class="mono ${cls(houseNet(s))}">${money(houseNet(s))}</b></p>${btns(miss)}`}
+  const missing=(s.entries||[]).filter(e=>pNet(e)===null).map(pn),none=!(s.entries||[]).length;
+  return `${missing.length?`<p class="warn">Enter a cash-out for: ${missing.map(esc).join(', ')}. Use “Busted ($0)” for anyone who lost it all.</p>`:''}
+    ${none?`<p class="warn">Add at least one player first.</p>`:''}
+    <p class="hint">Final house net: <b class="mono ${cls(houseNet(s))}">${money(houseNet(s))}</b></p>${btns(missing.length||none)}`;
 }
 function refreshNumbers(){
   const root=$('[data-sid]'); if(!root)return;
   const s=S.sessions[root.dataset.sid]; if(!s)return;
+  const ed=$('#end-dyn');if(ed){const h=endDyn(s);if(ed._h!==h){if(ed._h!==undefined)ed.innerHTML=h;ed._h=h}}
   if(isPlay(s)){
     const done=!(s.cashOut===null||s.cashOut===undefined||s.cashOut===''), n=myNet(s);
     const set=(id,v,c)=>{const el=$(id);if(el){el.textContent=v;el.className=c||''}};

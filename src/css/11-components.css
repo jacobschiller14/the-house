@@ -64,3 +64,5 @@ input[type=datetime-local]{color-scheme:light dark}
 .banner.bad{color:var(--neg);background:var(--negbg);border-color:transparent}
 .hint{color:var(--muted);font-size:13px;margin:14px 0 0;line-height:1.5}
 .chips{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent)}
+/* small buttons that are easier to hit than they look: the tap area reaches past the edge */
+.hdots,.prow .x,.quick .btn{position:relative} .hdots::after,.prow .x::after,.quick .btn::after{content:'';position:absolute} .hdots::after{inset:-7px -5px} .prow .x::after{inset:-12px -11px} .quick .btn::after{inset:-7px -2px} .rmq{flex:none;min-height:32px}
