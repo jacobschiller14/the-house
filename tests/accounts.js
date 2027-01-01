@@ -13,8 +13,8 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
   await fetch(SB+'/_reset');
   const b=await chromium.launch({executablePath:CHROME});
   let shotN=0;
-  async function phone(seed,{w=375,h=667,tour=false}={}){
-    const ctx=await b.newContext({viewport:{width:w,height:h},bypassCSP:true});
+  async function phone(seed,{w=375,h=667,tour=false,ua}={}){
+    const ctx=await b.newContext({viewport:{width:w,height:h},bypassCSP:true,...(ua?{userAgent:ua}:{})});
     await ctx.addInitScript(([sb,d,tr])=>{window.LONESTAR_CLOUD={url:sb,key:'anon'};window.LONESTAR_TOUR=tr;if(!localStorage.getItem('__seeded')){localStorage.clear();if(d)localStorage.setItem('thehouse.v1',JSON.stringify(d));localStorage.setItem('__seeded','1')}},[SB,seed||null,tour]);
     const pg=await ctx.newPage();
     pg.on('pageerror',e=>bad('JS error: '+e.message));
@@ -38,6 +38,14 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
     if(w===390){await T0.click('[data-act=g-tour-next]');expect(await T0.isVisible('[data-act=g-signup]'),'the last page leads to Create account');await T0.click('[data-act=g-back]')}else await T0.click('[data-act=g-tour-skip]');
     expect(await T0.isVisible('[data-act=g-signin]'),'then the sign-in page');await T0.reload();await T0.waitForTimeout(1500);expect(await T0.isVisible('[data-act=g-signin]'),'tour shows only once');await T0.context().close()}
 
+  console.log('0a. Add to Home Screen after signing up and signing in on a phone');
+  {const P=await phone(null,{w:390,h:844,tour:true,ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'});const a2=()=>P.locator('[data-act=g-a2h-no]').count(),settle=()=>P.waitForTimeout(2200);
+    expect(await a2()===0,'signed out: the tour comes first');await P.click('[data-act=g-tour-skip]');await signUp(P,'phone@test.com');await P.fill('#pf-name','Pat');await P.click('[data-act=g-profile]');await settle();
+    expect(await a2()===1,'shown after signing up');await shot(P,'add-home');await P.click('[data-act=g-a2h-no]');expect(await P.isVisible('.go')&&!(await gateOn(P)),'Not now opens the app');
+    await P.reload();await settle();expect(await a2()===1,'shown on the next opening');await P.click('[data-act=g-a2h-no]');
+    await P.click('[data-act=exp-menu]');await P.click('[data-act=acct-page]');await P.click('[data-act=ac-out]');await P.waitForTimeout(300);await P.click('[data-act=ac-out]');await P.waitForTimeout(400);
+    await P.evaluate(()=>localStorage.removeItem('lonestar.tour2'));await signIn(P,'phone@test.com');await settle();expect(await P.isVisible('[data-act=g-tour-skip]'),'the tour, if due, comes first');await P.click('[data-act=g-tour-skip]');expect(await a2()===1,'then Add to Home Screen');
+    await P.click('[data-act=g-a2h-no]');expect(!(await gateOn(P)),'then Home');await P.context().close();await fetch(SB+'/_reset')}
   console.log('0b. Loading screen after signing in, and the tour');
   {const P=await phone(null,{w:390,h:844,tour:true});const splash=()=>P.locator('#splash').count(),tour=()=>P.locator('[data-act=g-tour-next]').count();
     await P.reload();expect(await splash()===0,'signed out: no loading screen before the tour');await P.click('[data-act=g-tour-skip]');

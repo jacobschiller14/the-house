@@ -45,6 +45,7 @@ function renderGate(){
   const err=`<div class="err" id="g-err" role="alert">${esc(g.err||'')}</div>`;
   const go=(act,label,busy)=>`<button type="submit" class="gf-go" data-act="${act}" ${g.busy?'disabled':''}>${g.busy?busy:label}</button>`;
   if(g.step==='moved')body=movedHTML();
+  else if(g.step==='a2h')body=a2hHTML(g);
   else if(g.step==='tour')body=tourHTML(g.i||0,g.after);
   else if(g.step==='welcome')body=`${logo}<h1>Lunaliti</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','current-password','Password',g.pwKeep)}${err}${go('g-signin','Sign in','Signing in…')}</form>
@@ -73,7 +74,7 @@ function renderGate(){
     <button class="gf-go" data-act="g-profile" ${g.busy?'disabled':''}>${g.busy?'Saving…':'Start using Lunaliti'}</button>`;
   /* the sky behind it stays put; only the page inside is redrawn */
   if(!root.querySelector('.gate'))root.innerHTML='<div class="gate" role="dialog" aria-modal="true" aria-label="Sign in to Lunaliti"><div class="g-sky" aria-hidden="true"><i class="g-moon2"></i></div><div class="g-in"></div></div>';
-  const gt=root.querySelector('.gate'),key=g.step+(g.i||0);gt.classList.toggle('tour',g.step==='tour');
+  const gt=root.querySelector('.gate');gt.setAttribute('aria-label',g.step==='a2h'?'Add to Home Screen':'Sign in to Lunaliti');const key=g.step+(g.i||0);gt.classList.toggle('tour',g.step==='tour');
   const gi=root.querySelector('.g-in');gi.innerHTML=body;if(gt.dataset.k!==key){gt.dataset.k=key;gt.scrollTop=0;gi.classList.remove('in');void gi.offsetWidth;gi.classList.add('in')}
   const f=root.querySelector('#g-code')||(g.step==='newpw'?root.querySelector('#g-pw'):null)||(['signup','forgot'].includes(g.step)&&!g.email?root.querySelector('#g-email'):null);if(f&&!g.busy)setTimeout(()=>f.focus(),80);
 }
@@ -105,9 +106,11 @@ async function gateHandle(act,b){
   const okEmail=()=>{if(/^\S+@\S+\.\S+$/.test(g.email||''))return true;g.err='Enter a valid email.';renderGate();return false};
   const step=(st,extra)=>{Object.assign(g,{step:st,err:'',busy:false,confirm:false,note:'',pwKeep:''},extra||{});renderGate()};
   const run=async(fn)=>{g.busy=true;g.err='';renderGate();try{await fn()}catch(e){g.busy=false;g.err=off()||(e.code==='user_banned'||/user is banned/i.test(e.message)?'This account has been deactivated. Check your email for typos, or create an account.':g.fail(e));renderGate()}};
-  if(act==='g-tour-next'){const i=(g.i||0)+1;if(i<TOUR.length){g.i=i;renderGate();return}tourDone();if(g.after){S.gate=null;renderGate();render();return}step('signup',{i:0});return}
+  if(act==='g-tour-next'){const i=(g.i||0)+1;if(i<TOUR.length){g.i=i;renderGate();return}tourDone();if(g.after){S.gate=a2hGate();renderGate();render();return}step('signup',{i:0});return}
+  if(act==='g-a2h-no'){a2hClose();return}
+  if(act==='g-a2h-add'){a2hAdd();return}
   if(act==='g-later'){S.movedLater=true;S.gate=null;renderGate();render();return}
-  if(act==='g-tour-skip'){tourDone();if(g.after){S.gate=null;renderGate();render();return}step('welcome',{i:0});return}
+  if(act==='g-tour-skip'){tourDone();if(g.after){S.gate=a2hGate();renderGate();render();return}step('welcome',{i:0});return}
   if(act==='g-to-signup'){rv();step('signup',{pwKeep:g.pwKeep});return}
   if(act==='g-forgot'){rv();step('forgot');return}
   if(act==='g-back'){rv();step(g.step==='code'?(g.mode==='recovery'?'forgot':'signup'):'welcome');return}
@@ -181,7 +184,7 @@ const HELP=[
   ['What is the Edge calculator?','<p>It compares what you made hosting with what the house edge would expect from the bets that night. It’s part of Premium.</p><p>Find it in History, under each night you hosted. Add the average bet, rounds per hour, players and hours. <b>Normal luck</b> means your result was within the usual swing. About 1 night in 20 is a <b>Rare night</b>.</p><p>It’s an estimate of a finished night, not a prediction. Side bets aren’t included, and bets that change a lot make the swings bigger.</p>'],
   ['How do I run a session?','<ol><li>On Home, tap Start session.</li><li>Choose Hosting or Playing, then the location and the game.</li><li>If you’re hosting, add your players and their buy-ins.</li><li>Put in cash-outs, then tap End session. Every player needs one before you can close it.</li></ol><p>Forgot to track a night? Tap Log a past night on Home.</p>'],
   ['How do I fix a mistake?','<p>Open History and tap the session. You can change its details, players, buy-ins and cash-outs there. Your graph and stats update by themselves.</p>'],
-  ['Put Lunaliti on your Home Screen','<p><b>iPhone:</b> open Lunaliti in Safari, tap Share, then Add to Home Screen.</p><p><b>Android:</b> open it in Chrome, tap the menu, then Add to Home screen.</p><p>You may need to sign in once more the first time you open it from there.</p>'],
+  ['Put Lunaliti on your Home Screen','<p><b>iPhone:</b> open Lunaliti in Safari, tap Share (tap the three dots first if you don’t see it), then Add to Home Screen.</p><p><b>Android:</b> open it in Chrome, tap the menu, then Add to Home screen.</p><p>You may need to sign in once more the first time you open it from there.</p>'],
   ['Will I lose my data?','<p>Your sessions are saved to your account. Sign in on another phone or computer and they’ll be there.</p><p>With no internet, changes stay on your device and sync when you’re back online. Your Account page shows whether everything has synced.</p><p>You can also save your own copy: open your Account page and tap Download a backup. Import a backup puts it back.</p>'],
   ['I forgot my password, or no code came','<p>On the sign-in page, tap Forgot password and we’ll email you a code. If it doesn’t come within a few minutes, check your spam folder.</p>'],
   ['I deleted my account by mistake','<p>Sign in within 14 days and tap Recover my account. After 14 days it’s gone for good.</p>']];

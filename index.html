@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-t3b+94hDFxjcJ1NlwlGZsGalvLDlumUSRfDRx4vRRVY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://lunaliti.com https://rwpxwudwmfqnmlhkaoav.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-JbAQyEsuk7PEMQkXLhvNG42ZyYuuycfyzGvjt5Unnxs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://lunaliti.com https://rwpxwudwmfqnmlhkaoav.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -849,6 +849,19 @@ main.anim .hm{animation:rsUp .42s calc(var(--i)*60ms) cubic-bezier(.2,.8,.2,1) b
 .rs.anim .rs-foot{animation:rsUp .5s .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes rsUp{from{opacity:0;transform:translateY(24px)}}
 @media (prefers-reduced-motion:reduce){.gate .g-in.in,.t-line,.t-graph circle,.sp-t i,main.anim>*,main.anim .hm,.rs.anim,.rs.anim *,.sh.anim{animation:none!important}}
+
+/* Add to Home Screen */
+.a2-ic{display:block;margin:0 auto 18px;border-radius:18px;box-shadow:0 0 0 1px rgba(var(--acc-rgb),.25),0 8px 30px rgba(0,0,0,.5)}
+.a2-ic~h2,.a2-ic~.g-tag,.a2-fine{text-align:center;text-wrap:balance}
+.a2-steps{list-style:none;margin:0;padding:2px 16px;background:rgba(14,18,25,.85);border:1px solid rgba(var(--acc-rgb),.16);border-radius:20px}
+.a2-steps li{display:flex;align-items:center;gap:14px;padding:13px 0}
+.a2-steps li+li{border-top:1px solid rgba(var(--acc-rgb),.1)}
+.a2-steps svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.a2-steps .a2-dots{fill:var(--accent);stroke:none}
+.a2-steps b{display:block;font-size:16px}
+.a2-steps small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.a2-fine{font-size:13.5px}
+@media (max-height:620px){.a2-ic{width:48px;height:48px;margin-bottom:10px;border-radius:12px}.a2-ic~.g-tag{margin-bottom:14px}.a2-steps li{padding:8px 0}.a2-fine{margin-top:10px}}
 /* Premium: the page, the plan, and what's locked without it */
 .pm{display:flex;flex-direction:column;max-width:440px;margin:0 auto}
 .pm .mart{--m:clamp(132px,22.5vh,190px);margin:12px auto 30px}
@@ -1106,7 +1119,7 @@ const cloud=(()=>{
     busy=true;st.state='syncing';cloudUI();
     try{
       await fresh(); if(!auth)return;
-      if(Date.now()-planAt>3e5){askPlan();deletion().then(t=>{if(t&&auth&&!S.gate){S.gate={step:'back',at:t};renderGate()}}).catch(()=>{})}
+      if(Date.now()-planAt>3e5){askPlan();deletion().then(t=>{if(t&&auth&&(!S.gate||S.gate.step==='a2h')){S.gate={step:'back',at:t};renderGate()}}).catch(()=>{})}
       // push
       const keys=Object.keys(outbox), snap=keys.map(k=>outbox[k].t);
       if(keys.length){
@@ -1251,6 +1264,7 @@ async function init(){
   if(!db){clearTimeout(t);loadLocal();S.mode='local';
     if(cloud.on()&&cloud.signedIn){try{if(!localStorage.getItem('lonestar.linked'))localStorage.setItem('lonestar.linked',cloud.uid)}catch(e){}
       if(!cloud.profile)cloud.getProfile().then(p=>{if(!p&&cloud.signedIn){S.needProfile=true;S.gate={step:'profile'};render()}else cloudUI()}).catch(()=>{});
+      if(!S.gate)S.gate=a2hOpen();
       cloud.soon(200)}
     render();return}
   try{const u=await claude.use('user');if(u&&typeof u.can==='function'){const c=await u.can('data.write');if(c===false)S.canWrite=false;if(c!==null)S.writeChecked=true}}catch(e){}
@@ -1408,6 +1422,7 @@ function renderGate(){
   const err=`<div class="err" id="g-err" role="alert">${esc(g.err||'')}</div>`;
   const go=(act,label,busy)=>`<button type="submit" class="gf-go" data-act="${act}" ${g.busy?'disabled':''}>${g.busy?busy:label}</button>`;
   if(g.step==='moved')body=movedHTML();
+  else if(g.step==='a2h')body=a2hHTML(g);
   else if(g.step==='tour')body=tourHTML(g.i||0,g.after);
   else if(g.step==='welcome')body=`${logo}<h1>Lunaliti</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','current-password','Password',g.pwKeep)}${err}${go('g-signin','Sign in','Signing in…')}</form>
@@ -1436,7 +1451,7 @@ function renderGate(){
     <button class="gf-go" data-act="g-profile" ${g.busy?'disabled':''}>${g.busy?'Saving…':'Start using Lunaliti'}</button>`;
   /* the sky behind it stays put; only the page inside is redrawn */
   if(!root.querySelector('.gate'))root.innerHTML='<div class="gate" role="dialog" aria-modal="true" aria-label="Sign in to Lunaliti"><div class="g-sky" aria-hidden="true"><i class="g-moon2"></i></div><div class="g-in"></div></div>';
-  const gt=root.querySelector('.gate'),key=g.step+(g.i||0);gt.classList.toggle('tour',g.step==='tour');
+  const gt=root.querySelector('.gate');gt.setAttribute('aria-label',g.step==='a2h'?'Add to Home Screen':'Sign in to Lunaliti');const key=g.step+(g.i||0);gt.classList.toggle('tour',g.step==='tour');
   const gi=root.querySelector('.g-in');gi.innerHTML=body;if(gt.dataset.k!==key){gt.dataset.k=key;gt.scrollTop=0;gi.classList.remove('in');void gi.offsetWidth;gi.classList.add('in')}
   const f=root.querySelector('#g-code')||(g.step==='newpw'?root.querySelector('#g-pw'):null)||(['signup','forgot'].includes(g.step)&&!g.email?root.querySelector('#g-email'):null);if(f&&!g.busy)setTimeout(()=>f.focus(),80);
 }
@@ -1468,9 +1483,11 @@ async function gateHandle(act,b){
   const okEmail=()=>{if(/^\S+@\S+\.\S+$/.test(g.email||''))return true;g.err='Enter a valid email.';renderGate();return false};
   const step=(st,extra)=>{Object.assign(g,{step:st,err:'',busy:false,confirm:false,note:'',pwKeep:''},extra||{});renderGate()};
   const run=async(fn)=>{g.busy=true;g.err='';renderGate();try{await fn()}catch(e){g.busy=false;g.err=off()||(e.code==='user_banned'||/user is banned/i.test(e.message)?'This account has been deactivated. Check your email for typos, or create an account.':g.fail(e));renderGate()}};
-  if(act==='g-tour-next'){const i=(g.i||0)+1;if(i<TOUR.length){g.i=i;renderGate();return}tourDone();if(g.after){S.gate=null;renderGate();render();return}step('signup',{i:0});return}
+  if(act==='g-tour-next'){const i=(g.i||0)+1;if(i<TOUR.length){g.i=i;renderGate();return}tourDone();if(g.after){S.gate=a2hGate();renderGate();render();return}step('signup',{i:0});return}
+  if(act==='g-a2h-no'){a2hClose();return}
+  if(act==='g-a2h-add'){a2hAdd();return}
   if(act==='g-later'){S.movedLater=true;S.gate=null;renderGate();render();return}
-  if(act==='g-tour-skip'){tourDone();if(g.after){S.gate=null;renderGate();render();return}step('welcome',{i:0});return}
+  if(act==='g-tour-skip'){tourDone();if(g.after){S.gate=a2hGate();renderGate();render();return}step('welcome',{i:0});return}
   if(act==='g-to-signup'){rv();step('signup',{pwKeep:g.pwKeep});return}
   if(act==='g-forgot'){rv();step('forgot');return}
   if(act==='g-back'){rv();step(g.step==='code'?(g.mode==='recovery'?'forgot':'signup'):'welcome');return}
@@ -1544,7 +1561,7 @@ const HELP=[
   ['What is the Edge calculator?','<p>It compares what you made hosting with what the house edge would expect from the bets that night. It’s part of Premium.</p><p>Find it in History, under each night you hosted. Add the average bet, rounds per hour, players and hours. <b>Normal luck</b> means your result was within the usual swing. About 1 night in 20 is a <b>Rare night</b>.</p><p>It’s an estimate of a finished night, not a prediction. Side bets aren’t included, and bets that change a lot make the swings bigger.</p>'],
   ['How do I run a session?','<ol><li>On Home, tap Start session.</li><li>Choose Hosting or Playing, then the location and the game.</li><li>If you’re hosting, add your players and their buy-ins.</li><li>Put in cash-outs, then tap End session. Every player needs one before you can close it.</li></ol><p>Forgot to track a night? Tap Log a past night on Home.</p>'],
   ['How do I fix a mistake?','<p>Open History and tap the session. You can change its details, players, buy-ins and cash-outs there. Your graph and stats update by themselves.</p>'],
-  ['Put Lunaliti on your Home Screen','<p><b>iPhone:</b> open Lunaliti in Safari, tap Share, then Add to Home Screen.</p><p><b>Android:</b> open it in Chrome, tap the menu, then Add to Home screen.</p><p>You may need to sign in once more the first time you open it from there.</p>'],
+  ['Put Lunaliti on your Home Screen','<p><b>iPhone:</b> open Lunaliti in Safari, tap Share (tap the three dots first if you don’t see it), then Add to Home Screen.</p><p><b>Android:</b> open it in Chrome, tap the menu, then Add to Home screen.</p><p>You may need to sign in once more the first time you open it from there.</p>'],
   ['Will I lose my data?','<p>Your sessions are saved to your account. Sign in on another phone or computer and they’ll be there.</p><p>With no internet, changes stay on your device and sync when you’re back online. Your Account page shows whether everything has synced.</p><p>You can also save your own copy: open your Account page and tap Download a backup. Import a backup puts it back.</p>'],
   ['I forgot my password, or no code came','<p>On the sign-in page, tap Forgot password and we’ll email you a code. If it doesn’t come within a few minutes, check your spam folder.</p>'],
   ['I deleted my account by mistake','<p>Sign in within 14 days and tap Recover my account. After 14 days it’s gone for good.</p>']];
@@ -2625,7 +2642,7 @@ function fadeSplash(el){if(RM.matches){el.remove();return}el.classList.add('out'
 function endSplash(){
   const el=$('#splash');if(!el)return;
   /* signed out: straight to the tour or sign-in, the loading screen comes after that */
-  if(needGate()||RM.matches||/[?&]v=/.test(location.search)){el.remove();return}
+  if((needGate()&&S.gate?.step!=='a2h')||RM.matches||/[?&]v=/.test(location.search)){el.remove();return}
   const ready=(async()=>{for(let i=0;i<100&&S.mode==='loading';i++)await wait(50)})();
   if(S.mode!=='loading')placeSplash(el);
   Promise.all([wait(900),ready,Promise.race([document.fonts?document.fonts.ready:0,wait(1500)])]).then(()=>{placeSplash(el);fadeSplash(el)});
@@ -2645,7 +2662,7 @@ const tourDone=()=>{S.gate.toured=true;try{localStorage.setItem(TOUR_KEY,'1')}ca
 /* signed in (or signed up) and everything loaded: loading screen, then the tour if it's due, then Home */
 function enterApp(){
   const g=S.gate||{};S.needProfile=false;
-  S.gate=!g.toured&&!tourOff()&&(!tourSeen()||g.isNew)?{step:'tour',after:true}:null;
+  S.gate=!g.toured&&!tourOff()&&(!tourSeen()||g.isNew)?{step:'tour',after:true}:a2hGate();
   goHome();renderGate();render();loginSplash()}
 const TOUR=[
   ['Every night at the table, tracked','Host the game or just play in it. Lunaliti keeps score.','Next',()=>moonArt(true)],
@@ -2659,6 +2676,38 @@ function tourHTML(i,after){const [h,p,b,art]=TOUR[i];
 document.addEventListener('touchstart',e=>{x0=G()&&e.touches.length===1?e.touches[0].clientX:null;y0=x0===null?0:e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{if(x0===null||!G())return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
   const i=(S.gate.i||0)+(dx<0?1:-1);if(i<0||i>2)return;S.gate.i=i;renderGate()},{passive:true})}
+/* ---------- Add to Home Screen: shown to signed-in people every time Lunaliti is opened in a phone's browser, and after every sign-in there.
+   Never in the Home Screen app, on computers, at the old addresses, or when the app reloads itself ---------- */
+const UA=navigator.userAgent, IS_ANDROID=/Android/.test(UA);
+/* browsers inside other apps (Instagram and so on) can't add to the Home Screen. On iPhone they also leave "Safari/" out of their name */
+const IN_APP=/Instagram|FBAN|FBAV|FB_IAB|Snapchat|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Twitter|Pinterest|Line\//i.test(UA)||(IS_ANDROID&&/; wv\)/.test(UA))||(IS_IOS&&!/Safari\//.test(UA));
+const isHomeApp=()=>navigator.standalone===true||['standalone','fullscreen','minimal-ui'].some(m=>matchMedia(`(display-mode: ${m})`).matches);
+/* Chrome on Android can open its own Add window for us */
+let addPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{if(!IS_ANDROID)return;e.preventDefault();addPrompt=e;if(S.gate?.step==='a2h')renderGate()});
+window.addEventListener('appinstalled',()=>{addPrompt=null;if(S.gate?.step==='a2h'){S.gate.added=true;renderGate()}});
+const a2hGate=()=>(IS_IOS||IS_ANDROID)&&!isHomeApp()&&!atOldAddress()?{step:'a2h'}:null;
+/* on opening. The app reloading itself for an update, or coming back from the payment page, isn't opening it */
+function a2hOpen(){let skip=false;try{skip=!!sessionStorage.getItem('lonestar.a2hskip');sessionStorage.removeItem('lonestar.a2hskip')}catch(e){}
+  return skip||/[?&]billing=/.test(location.search)?null:a2hGate()}
+function a2hClose(){S.a2hDone=true;S.gate=null;renderGate();render()}
+async function a2hAdd(){const p=addPrompt;if(!p)return;addPrompt=null;try{await p.prompt();await p.userChoice}catch(e){}if(S.gate?.step==='a2h')renderGate()}
+const A2_SHARE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>',
+  A2_PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
+  A2_TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  A2_OUT='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
+  a2dots=up=>`<svg viewBox="0 0 24 24" aria-hidden="true" class="a2-dots">${[6,12,18].map(v=>up?`<circle cx="12" cy="${v}" r="1.4"/>`:`<circle cx="${v}" cy="12" r="1.4"/>`).join('')}</svg>`;
+function a2hHTML(g){
+  const row=([ic,t,s])=>`<li>${ic}<span><b>${t}</b>${s?`<small>${s}</small>`:''}</span></li>`;
+  const steps=IN_APP?[[a2dots(IS_ANDROID),'Tap the three dots','In a corner of this screen'],[A2_OUT,`Tap Open in ${IS_IOS?'Safari':'Chrome'}`,'It may say “Open in external browser”'],[A2_PLUS,'Sign in there','We’ll show you how to add it']]
+    :IS_IOS?[[A2_SHARE,'Tap Share','Don’t see it? Tap the three dots first'],[A2_PLUS,'Tap Add to Home Screen','Scroll down the list to find it'],[A2_TICK,'Tap Add','Lunaliti is now on your Home Screen']]
+    :[[a2dots(true),'Tap the browser’s menu','Usually three dots in a corner'],[A2_PLUS,'Tap Add to Home screen','It may say “Install” or “Add page to”'],[A2_TICK,'Confirm','Lunaliti is now on your Home Screen']];
+  const head=(h,p)=>`<img class="a2-ic" src="icon-chip-180.png" alt="" width="76" height="76"><h2>${h}</h2><p class="g-tag">${p}</p>`;
+  if(g.added)return head('Lunaliti is on your Home Screen','Open it from there next time.')+'<button class="gf-go" data-act="g-a2h-no">Continue here</button>';
+  return head(IN_APP?`Open Lunaliti in ${IS_IOS?'Safari':'Chrome'}`:'Add Lunaliti to your Home Screen',IN_APP?'Then you can add it to your Home Screen and open it like an app.':'It opens full screen, like an app.')
+    +(addPrompt&&!IN_APP?'<button class="gf-go" data-act="g-a2h-add">Add to Home Screen</button>':`<ol class="a2-steps">${steps.map(row).join('')}</ol>`)
+    +(IN_APP?'':`<p class="g-fine a2-fine">Already added it? Open Lunaliti from its icon.${IS_IOS?' You’ll sign in once more the first time.':''}</p>`)
+    +'<button class="tlink g-alt" data-act="g-a2h-no">Not now</button>'}
 /* ---------- the move to lunaliti.com: the same app also runs at the old addresses. There it sends people to the new one, but only when
    nothing can be lost: everything on the phone has been uploaded, no game is running, and the new address really opens for them ---------- */
 const NEW_HOME='https://lunaliti.com/';
@@ -2923,7 +2972,7 @@ window.addEventListener('hashchange',()=>{
   S.premMsg='';const ix=v=>premViews().findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2027-01-01h';
+const BUILD='2027-01-01i';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
@@ -2935,7 +2984,7 @@ async function checkUpdate(){
     loadUpdate(m[1]);
   }catch(e){}
 }
-function loadUpdate(v){Object.keys(pending).forEach(k=>{clearTimeout(timers[k]);flush(k)});location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}
+function loadUpdate(v){if(S.a2hDone)try{sessionStorage.setItem('lonestar.a2hskip','1')}catch(e){}Object.keys(pending).forEach(k=>{clearTimeout(timers[k]);flush(k)});location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 /* keeps a copy of the app on the phone so it opens with no internet (sw.js). Not in Claude's preview, and off in tests unless they ask */
 if(!window.claude&&'serviceWorker' in navigator&&(location.protocol==='https:'||window.LONESTAR_SW))

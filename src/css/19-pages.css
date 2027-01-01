@@ -121,3 +121,16 @@ main.anim .hm{animation:rsUp .42s calc(var(--i)*60ms) cubic-bezier(.2,.8,.2,1) b
 .rs.anim .rs-foot{animation:rsUp .5s .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes rsUp{from{opacity:0;transform:translateY(24px)}}
 @media (prefers-reduced-motion:reduce){.gate .g-in.in,.t-line,.t-graph circle,.sp-t i,main.anim>*,main.anim .hm,.rs.anim,.rs.anim *,.sh.anim{animation:none!important}}
+
+/* Add to Home Screen */
+.a2-ic{display:block;margin:0 auto 18px;border-radius:18px;box-shadow:0 0 0 1px rgba(var(--acc-rgb),.25),0 8px 30px rgba(0,0,0,.5)}
+.a2-ic~h2,.a2-ic~.g-tag,.a2-fine{text-align:center;text-wrap:balance}
+.a2-steps{list-style:none;margin:0;padding:2px 16px;background:rgba(14,18,25,.85);border:1px solid rgba(var(--acc-rgb),.16);border-radius:20px}
+.a2-steps li{display:flex;align-items:center;gap:14px;padding:13px 0}
+.a2-steps li+li{border-top:1px solid rgba(var(--acc-rgb),.1)}
+.a2-steps svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.a2-steps .a2-dots{fill:var(--accent);stroke:none}
+.a2-steps b{display:block;font-size:16px}
+.a2-steps small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.a2-fine{font-size:13.5px}
+@media (max-height:620px){.a2-ic{width:48px;height:48px;margin-bottom:10px;border-radius:12px}.a2-ic~.g-tag{margin-bottom:14px}.a2-steps li{padding:8px 0}.a2-fine{margin-top:10px}}

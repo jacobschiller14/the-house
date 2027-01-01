@@ -44,6 +44,7 @@ Order matters. JS files run top to bottom as one script, so a file can use anyth
 | 19-premium | the Premium page, locked Stats, the plan screen, and `PREM`, this person's plan. It follows the switches in the admin app (`my_premium`, kept on the phone for offline); `?premium=free`, `trial`, `week`, `gift` or `member` previews a state |
 | 20-players-history | the History page |
 | 21-events | every tap, change and key handler (the big `switch(act)`) |
+| 21-add-home | The Add to Home Screen page, shown on every opening in a phone's browser |
 | 22-auto-update | `BUILD` version and the update check |
 
 CSS files are named for the screen they style.

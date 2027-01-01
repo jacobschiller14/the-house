@@ -28,8 +28,8 @@ function seed(kind){
 const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.getItem('__nosign')){localStorage.setItem('lonestar.auth',JSON.stringify({access_token:'x.eyJzdWIiOiJ0ZXN0In0.x',refresh_token:'r',exp:9e15,email:'test@example.com',username:'',uid:'test'}));localStorage.setItem('lonestar.profile',JSON.stringify({display_name:'Test Player',color:'#f0a35f'}));localStorage.setItem('lonestar.linked','test')}};
 (async()=>{
   const b=await chromium.launch({executablePath:CHROME});
-  async function open(data,{w=390,h=844,touch=false,role}={}){
-    const ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch,acceptDownloads:true});
+  async function open(data,{w=390,h=844,touch=false,role,ua,home}={}){
+    const ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch,acceptDownloads:true,...(ua?{userAgent:ua}:{})});if(home)await ctx.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}));
     if(data!==undefined)await ctx.addInitScript(([d,r])=>{if(!localStorage.getItem('__seeded')){localStorage.clear();if(d)localStorage.setItem('thehouse.v1',JSON.stringify(d));if(r)localStorage.setItem('lonestar.role',r);localStorage.setItem('__seeded','1')}},[data,role||null]);
     await ctx.addInitScript(SIGNED_IN);
     const pg=await ctx.newPage();
@@ -458,6 +458,21 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
   await scen('link-preview',async()=>{const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),m=html.match(/property="og:image" content="https:\/\/lunaliti\.com\/([^"]+)"/);
     if(!m)return bad('no picture for shared links');const f=path.join(__dirname,'..',m[1]);if(!fs.existsSync(f))bad('the link picture is missing');else if(fs.statSync(f).size>3e5)bad('the link picture is too big for some apps');
     for(const t of ['og:title','og:description','og:url'])if(!html.includes('property="'+t+'"'))bad('missing '+t)});
+
+  await scen('add-home',async()=>{const M='Mozilla/5.0 ',IOS=M+'(iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ',AND=M+'(Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) ';
+    const U={safari:IOS+'Version/26.0 Mobile/15E148 Safari/604.1',crios:IOS+'CriOS/140.0 Mobile/15E148 Safari/604.1',instaios:IOS+'Mobile/15E148 Instagram 400.0.0',chrome:AND+'Chrome/140.0.0.0 Mobile Safari/537.36',instaand:AND+'Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36 Instagram 400.0.0 Android'};
+    const up=pg=>has(pg,'[data-act=g-a2h-no]'),words={safari:/Tap Share/,crios:/Tap Share/,instaios:/Open in Safari/,chrome:/browser’s menu/,instaand:/Open in Chrome/};
+    for(const k in U)for(const [w,h] of [[390,844],[320,568],[844,390]]){const at=k+' '+w+'x'+h+': ',pg=await open(seed('normal'),{w,h,touch:true,ua:U[k]});await pg.waitForTimeout(1600);
+      if(!await up(pg)){bad(at+'not shown');await pg._ctx.close();continue}if(!words[k].test(await pg.innerText('.gate')))bad(at+'wrong steps');
+      if(await pg.evaluate(()=>{const g=document.querySelector('.gate');return g.scrollWidth>g.clientWidth+1}))bad(at+'slides sideways');if(w!==844)await pg.screenshot({path:'tests/out/a2h-'+k+w+'.png'});
+      if(w===390){await pg.click('[data-act=g-a2h-no]');if(await up(pg)||!await pg.isVisible('.go'))bad(at+'Not now should open the app');
+        await pg.reload();await pg.waitForTimeout(1600);if(!await up(pg))bad(at+'should come back on the next opening');
+        await pg.click('[data-act=g-a2h-no]');await pg.evaluate(()=>loadUpdate('x'));await pg.waitForTimeout(1800);if(await up(pg))bad(at+'shown again when the app updates itself')}
+      await pg._ctx.close()}
+    for(const [n,o] of [['Home Screen app',{ua:U.safari,home:true,touch:true}],['computer',{w:1280,h:800}]]){const pg=await open(seed('normal'),o);await pg.waitForTimeout(1400);if(await up(pg))bad('shown in the '+n);await pg._ctx.close()}
+    /* Android Chrome offers its own Add window: one button instead of steps */
+    {const pg=await open(seed('normal'),{touch:true,ua:U.chrome});await pg.waitForTimeout(1400);await pg.evaluate(()=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=async()=>{window._asked=1};e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e)});
+      await pg.click('[data-act=g-a2h-add]');if(!await pg.evaluate(()=>window._asked))bad('the Add button does nothing');await pg.evaluate(()=>dispatchEvent(new Event('appinstalled')));if(!/is on your Home Screen/.test(await pg.innerText('.gate')))bad('no confirmation after adding');await pg.click('[data-act=g-a2h-no]');if(!await pg.isVisible('.go'))bad('stuck after adding');await pg._ctx.close()}});
 
   await scen('persistence',async()=>{const pg=await open(seed('normal'));await tap(pg,'#hlogo');await tap(pg,'[data-act=role-set][data-r=play]');
     await go(pg,'#session');await tap(pg,'[data-act=exp-menu]');await tap(pg,'[data-act=sky-move]');

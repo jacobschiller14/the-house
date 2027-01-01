@@ -47,7 +47,7 @@ const cloud=(()=>{
     busy=true;st.state='syncing';cloudUI();
     try{
       await fresh(); if(!auth)return;
-      if(Date.now()-planAt>3e5){askPlan();deletion().then(t=>{if(t&&auth&&!S.gate){S.gate={step:'back',at:t};renderGate()}}).catch(()=>{})}
+      if(Date.now()-planAt>3e5){askPlan();deletion().then(t=>{if(t&&auth&&(!S.gate||S.gate.step==='a2h')){S.gate={step:'back',at:t};renderGate()}}).catch(()=>{})}
       // push
       const keys=Object.keys(outbox), snap=keys.map(k=>outbox[k].t);
       if(keys.length){

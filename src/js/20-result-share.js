@@ -96,7 +96,7 @@ function fadeSplash(el){if(RM.matches){el.remove();return}el.classList.add('out'
 function endSplash(){
   const el=$('#splash');if(!el)return;
   /* signed out: straight to the tour or sign-in, the loading screen comes after that */
-  if(needGate()||RM.matches||/[?&]v=/.test(location.search)){el.remove();return}
+  if((needGate()&&S.gate?.step!=='a2h')||RM.matches||/[?&]v=/.test(location.search)){el.remove();return}
   const ready=(async()=>{for(let i=0;i<100&&S.mode==='loading';i++)await wait(50)})();
   if(S.mode!=='loading')placeSplash(el);
   Promise.all([wait(900),ready,Promise.race([document.fonts?document.fonts.ready:0,wait(1500)])]).then(()=>{placeSplash(el);fadeSplash(el)});
@@ -116,7 +116,7 @@ const tourDone=()=>{S.gate.toured=true;try{localStorage.setItem(TOUR_KEY,'1')}ca
 /* signed in (or signed up) and everything loaded: loading screen, then the tour if it's due, then Home */
 function enterApp(){
   const g=S.gate||{};S.needProfile=false;
-  S.gate=!g.toured&&!tourOff()&&(!tourSeen()||g.isNew)?{step:'tour',after:true}:null;
+  S.gate=!g.toured&&!tourOff()&&(!tourSeen()||g.isNew)?{step:'tour',after:true}:a2hGate();
   goHome();renderGate();render();loginSplash()}
 const TOUR=[
   ['Every night at the table, tracked','Host the game or just play in it. Lunaliti keeps score.','Next',()=>moonArt(true)],
