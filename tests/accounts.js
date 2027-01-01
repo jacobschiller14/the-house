@@ -337,6 +337,25 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
   await F.context().setOffline(true);await F.fill('#g-email','a@b.co');await F.fill('#g-pw','whatever1');await F.click('[data-act=g-signin]');await F.waitForTimeout(500);
   expect(/offline/i.test(await err(F)),'offline message');await F.context().setOffline(false);
 
+  console.log('9b. Moving from the old addresses to lunaliti.com');
+  {await fetch(SB+'/_reset');let up=true;const NEW=/^https:\/\/lunaliti\.com\//;
+    const old=async(seed,o)=>{const P=await phone(seed,o);await P.route(NEW,r=>up?r.fulfill({status:200,contentType:'text/html',body:'<title>new home</title>'}):r.abort());await P.context().addInitScript(()=>{window.LONESTAR_OLD=true});return P};
+    const again=async P=>{await P.reload();await P.waitForTimeout(1800)},onNew=P=>NEW.test(P.url()),asked=P=>P.locator('a.g-go').count();
+    let N=await phone(null);await N.waitForTimeout(600);expect(!onNew(N),'the new address itself never redirects');await N.context().close();
+    N=await old(null);up=false;await again(N);expect(!onNew(N)&&await N.isVisible('#g-email'),'new address not reachable: stays and can sign in');
+    up=true;await again(N);expect(onNew(N),'signed out with nothing on the phone: goes straight there');await N.context().close();
+    N=await old(DATA);await again(N);expect(!onNew(N)&&await N.isVisible('#g-email'),'sessions on the phone but no account: not sent away');
+    await signUp(N,'mover@test.com');await N.click('[data-act=g-keep]');await N.waitForSelector('#pf-name');await N.fill('#pf-name','Mo');await N.click('[data-act=g-profile]');await N.waitForTimeout(2500);await N.evaluate(()=>cloud.syncNow());await N.waitForTimeout(900);/* it's checked at every sync, at least once a minute */
+    const rows=await dump();expect(JSON.stringify(rows).includes('"s1"')&&JSON.stringify(rows).includes('"s2"'),'its sessions are uploaded first');expect(await asked(N)===1&&!onNew(N),'then it shows the move page');
+    expect(await N.getAttribute('a.g-go','href')==='https://lunaliti.com/','the button opens lunaliti.com');expect(!(await sideways(N)),'move page fits');await shot(N,'moved');
+    await N.click('[data-act=g-later]');expect(!(await gateOn(N)),'Not now opens the app');await N.evaluate(()=>cloud.syncNow());await N.waitForTimeout(500);expect(await asked(N)===0,'Not now lasts until the next opening');
+    await N.evaluate(()=>{const s={id:'live1',status:'open',game:'Blackjack',location:'Dorm',startedAt:Date.now(),entries:[]};S.sessions.live1=s;save('sessions',s,0)});await N.waitForTimeout(2500);await again(N);expect(await asked(N)===0,'a game is running: not interrupted');
+    await N.evaluate(()=>{const s=S.sessions.live1;s.status='closed';s.endedAt=Date.now();save('sessions',s,0)});await N.waitForTimeout(3000);expect(await asked(N)===1,'asked once the game has ended and synced');
+    await N.click('[data-act=g-later]');await N.route(/8790\/rest/,r=>r.abort());await N.evaluate(()=>{const s=S.sessions.s1;s.location='Attic';save('sessions',s,0)});await N.waitForTimeout(1000);await again(N);expect(await N.evaluate(()=>cloud.queued)>0&&await asked(N)===0&&!onNew(N),'changes not uploaded: stays');
+    await N.unroute(/8790\/rest/);await N.evaluate(()=>cloud.syncNow());await N.waitForTimeout(900);expect(await asked(N)===1,'asked once they have been uploaded');
+    for(const [w,h] of [[320,568],[844,390]]){await N.setViewportSize({width:w,height:h});expect(!(await sideways(N)),`move page fits ${w}x${h}`)}
+    await N.click('a.g-go');await N.waitForTimeout(500);expect(onNew(N),'the button goes to the new address');await N.context().close()}
+
   console.log('10. Small and wide screens');
   for(const [w,h] of [[320,568],[430,932],[844,390]]){const P=await phone(null,{w,h});expect(!(await sideways(P)),`welcome fits ${w}x${h}`);
     const fit=await P.evaluate(()=>{const g=document.querySelector('.gf-go').getBoundingClientRect();return g.right<=innerWidth});expect(fit,`button inside screen ${w}x${h}`);await shot(P,`welcome-${w}`)}

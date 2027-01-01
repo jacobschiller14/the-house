@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6Bt2p43YIE28LSeZ3yicIB72y0GC4Sc8SEazMnCFIJE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://rwpxwudwmfqnmlhkaoav.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ny3FTh2LfBM6omzcJgmeCvw748MRcEgXeQ2vHTedU60='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://lunaliti.com https://rwpxwudwmfqnmlhkaoav.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -243,6 +243,8 @@ button.pf-pic{background:none;border:0;padding:0;border-radius:50%}
 .ac-help p{margin:0 0 10px} .ac-help details p:last-child{margin-bottom:0} .ac-help b{color:var(--text);font-weight:600}
 .ac-help ol{margin:0 0 10px;padding-left:20px} .ac-help li{margin-bottom:4px}
 .ac-help .ac-stuck{margin:20px 0 4px;text-align:center;font-size:14px;color:var(--muted)} .ac-stuck a{color:var(--accent)}
+/* the page at the old addresses that sends people to lunaliti.com */
+.g-go{display:block;box-sizing:border-box;text-align:center;text-decoration:none} .g-homes{margin:22px 0 6px;font-size:14px}
 .hmenu small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}
 .avbtn{position:relative;background:none;border:0;padding:0;margin:0;cursor:pointer;border-radius:50%;display:inline-flex;flex:none}
 .avbtn:hover .av,.avbtn:focus-visible .av{background:var(--line2);color:var(--text)}
@@ -1014,7 +1016,7 @@ const LS_KEY='thehouse.v1';
 /* ---------- cloud: accounts (email code) + sync to Supabase. Local-first: the phone copy is always written first. ---------- */
 const CLOUD_CFG=window.LONESTAR_CLOUD||{url:'https://rwpxwudwmfqnmlhkaoav.supabase.co',key:'sb_publishable_MwQyLkReoxJxlne1-KPCVg_-WbrS_yU'};
 function gateSync(){const r=$('#gate-root'),showing=!!(r&&r.innerHTML);if(needGate()!==showing)renderGate()}
-function cloudUI(){if(S.expMenu)renderHeader();const ln=$('.ac-sync span');if(ln){ln.textContent=syncLine();ln.className=cloud.st.state==='error'?'neg':''}if(typeof needGate==='function'&&S.mode==='local'){if(cloud.on()&&!cloud.signedIn&&!S.gate)S.gate={step:'welcome',note:'You were signed out. Sign in again to keep syncing.'};gateSync()}}
+function cloudUI(){if(S.expMenu)renderHeader();const ln=$('.ac-sync span');if(ln){ln.textContent=syncLine();ln.className=cloud.st.state==='error'?'neg':''}if(typeof needGate==='function'&&S.mode==='local'){if(cloud.on()&&!cloud.signedIn&&!S.gate)S.gate={step:'welcome',note:'You were signed out. Sign in again to keep syncing.'};gateSync();moveHome()}}
 const cloud=(()=>{
   const AK='lonestar.auth',OK='lonestar.outbox',PK='lonestar.pulled';
   const on=()=>!!(CLOUD_CFG.url&&CLOUD_CFG.key)&&!window.claude&&!window.PREVIEW_SEED;
@@ -1361,7 +1363,8 @@ function renderGate(){
   const em=(auto)=>`<label class="pf-lab">Email<input id="g-email" name="email" type="email" inputmode="email" autocomplete="${auto||'username'}" autocapitalize="none" spellcheck="false" placeholder="you@email.com" value="${esc(g.email||'')}"></label>`;
   const err=`<div class="err" id="g-err" role="alert">${esc(g.err||'')}</div>`;
   const go=(act,label,busy)=>`<button type="submit" class="gf-go" data-act="${act}" ${g.busy?'disabled':''}>${g.busy?busy:label}</button>`;
-  if(g.step==='tour')body=tourHTML(g.i||0,g.after);
+  if(g.step==='moved')body=movedHTML();
+  else if(g.step==='tour')body=tourHTML(g.i||0,g.after);
   else if(g.step==='welcome')body=`${logo}<h1>Lunaliti</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','current-password','Password',g.pwKeep)}${err}${go('g-signin','Sign in','Signing in…')}</form>
     <button class="tlink g-alt" data-act="g-forgot">Forgot password?</button>
@@ -1422,6 +1425,7 @@ async function gateHandle(act,b){
   const step=(st,extra)=>{Object.assign(g,{step:st,err:'',busy:false,confirm:false,note:'',pwKeep:''},extra||{});renderGate()};
   const run=async(fn)=>{g.busy=true;g.err='';renderGate();try{await fn()}catch(e){g.busy=false;g.err=off()||(e.code==='user_banned'||/user is banned/i.test(e.message)?'This account has been deactivated. Check your email for typos, or create an account.':g.fail(e));renderGate()}};
   if(act==='g-tour-next'){const i=(g.i||0)+1;if(i<TOUR.length){g.i=i;renderGate();return}tourDone();if(g.after){S.gate=null;renderGate();render();return}step('signup',{i:0});return}
+  if(act==='g-later'){S.movedLater=true;S.gate=null;renderGate();render();return}
   if(act==='g-tour-skip'){tourDone();if(g.after){S.gate=null;renderGate();render();return}step('welcome',{i:0});return}
   if(act==='g-to-signup'){rv();step('signup',{pwKeep:g.pwKeep});return}
   if(act==='g-forgot'){rv();step('forgot');return}
@@ -2510,6 +2514,31 @@ function tourHTML(i,after){const [h,p,b,art]=TOUR[i];
 document.addEventListener('touchstart',e=>{x0=G()&&e.touches.length===1?e.touches[0].clientX:null;y0=x0===null?0:e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{if(x0===null||!G())return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
   const i=(S.gate.i||0)+(dx<0?1:-1);if(i<0||i>2)return;S.gate.i=i;renderGate()},{passive:true})}
+/* ---------- the move to lunaliti.com: the same app also runs at the old addresses. There it sends people to the new one, but only when
+   nothing can be lost: everything on the phone has been uploaded, no game is running, and the new address really opens for them ---------- */
+const NEW_HOME='https://lunaliti.com/';
+function atOldAddress(){return !!window.LONESTAR_OLD||/\.(github\.io|workers\.dev)$|^www\.lunaliti\.com$/.test(location.hostname)}
+let moveFrom=Date.now(),moving=false;
+const canMove=()=>{
+  if(!cloud.on()||S.mode!=='local'||S.movedLater||cloud.queued)return '';
+  if(!cloud.signedIn)return !Object.keys(S.sessions).length&&(!S.gate||['welcome','tour'].includes(S.gate.step))&&!$('#g-email')?.value&&!$('#g-pw')?.value?'go':'';
+  const a=document.activeElement,typing=!!a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName);
+  return !S.gate&&!S.needProfile&&!S.acct&&!S.sug&&!typing&&!openSession()&&!Object.keys(pending).length&&cloud.st.state==='idle'&&cloud.st.last>=moveFrom?'ask':'';
+};
+async function moveHome(){
+  if(moving||!atOldAddress()||!canMove())return;
+  moving=true;
+  try{await fetch(NEW_HOME+'manifest.webmanifest?_='+Date.now(),{mode:'no-cors',cache:'no-store'});
+    const w=canMove();
+    if(w==='go')location.replace(NEW_HOME+location.hash);
+    else if(w==='ask'){S.gate={step:'moved'};renderGate()}}
+  catch(e){}
+  moving=false;
+}
+const movedHTML=()=>`<h2>We’ve moved to lunaliti.com</h2><p class="g-tag">All your sessions are saved to your account. Sign in there with the same email and password.</p>
+    <a class="gf-go g-go" href="${NEW_HOME}">Open lunaliti.com</a>
+    <p class="g-tag g-homes"><b>Using the Home Screen icon?</b> Open lunaliti.com in Safari or Chrome, add it to your Home Screen, then delete this old icon.</p>
+    <button class="tlink g-alt" data-act="g-later">Not now</button>`;
 /* ---------- events ---------- */
 function keepDraft(){const d={...(S.draft||{})};const st=$('#f-start'),en=$('#f-end');if(st)d.start=st.value;if(en)d.end=en.value;S.draft=d}
 function setGame(ctx,g){
@@ -2745,7 +2774,7 @@ window.addEventListener('hashchange',()=>{
   S.premMsg='';const ix=v=>premViews().findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2027-01-01c';
+const BUILD='2027-01-01d';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
@@ -2762,7 +2791,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* keeps a copy of the app on the phone so it opens with no internet (sw.js). Not in Claude's preview, and off in tests unless they ask */
 if(!window.claude&&'serviceWorker' in navigator&&(location.protocol==='https:'||window.LONESTAR_SW))
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-S.anim=true;init();endSplash();checkUpdate();
+S.anim=true;init();endSplash();checkUpdate();moveHome();
 </script>
 </body>
 </html>

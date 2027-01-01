@@ -1,6 +1,6 @@
 # Lunaliti
 
-Track what you win and lose at table games, whether you're hosting (the house) or playing. Live site: https://jacobschiller14.github.io/the-house/
+Track what you win and lose at table games, whether you're hosting (the house) or playing. Live site: https://lunaliti.com/
 
 ## How the code is laid out
 

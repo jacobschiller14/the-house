@@ -93,3 +93,5 @@ button.pf-pic{background:none;border:0;padding:0;border-radius:50%}
 .ac-help p{margin:0 0 10px} .ac-help details p:last-child{margin-bottom:0} .ac-help b{color:var(--text);font-weight:600}
 .ac-help ol{margin:0 0 10px;padding-left:20px} .ac-help li{margin-bottom:4px}
 .ac-help .ac-stuck{margin:20px 0 4px;text-align:center;font-size:14px;color:var(--muted)} .ac-stuck a{color:var(--accent)}
+/* the page at the old addresses that sends people to lunaliti.com */
+.g-go{display:block;box-sizing:border-box;text-align:center;text-decoration:none} .g-homes{margin:22px 0 6px;font-size:14px}

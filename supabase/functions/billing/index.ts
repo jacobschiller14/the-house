@@ -9,6 +9,7 @@ const KEY = env("STRIPE_SECRET_KEY").trim(), URL_ = env("SUPABASE_URL"), SERVICE
 const LIVE = /^(sk|rk)_live_/.test(KEY);
 /* where the app lives, and the page Stripe sends people back to */
 const SITES: Record<string, string> = {
+  "https://lunaliti.com": "https://lunaliti.com/",
   "https://lunaliti.tracklnl.workers.dev": "https://lunaliti.tracklnl.workers.dev/",
   "https://jacobschiller14.github.io": "https://jacobschiller14.github.io/the-house/",
 };

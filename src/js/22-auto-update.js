@@ -1,5 +1,5 @@
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2027-01-01c';
+const BUILD='2027-01-01d';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{
@@ -16,4 +16,4 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* keeps a copy of the app on the phone so it opens with no internet (sw.js). Not in Claude's preview, and off in tests unless they ask */
 if(!window.claude&&'serviceWorker' in navigator&&(location.protocol==='https:'||window.LONESTAR_SW))
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-S.anim=true;init();endSplash();checkUpdate();
+S.anim=true;init();endSplash();checkUpdate();moveHome();

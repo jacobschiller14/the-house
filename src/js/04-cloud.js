@@ -1,7 +1,7 @@
 /* ---------- cloud: accounts (email code) + sync to Supabase. Local-first: the phone copy is always written first. ---------- */
 const CLOUD_CFG=window.LONESTAR_CLOUD||{url:'https://rwpxwudwmfqnmlhkaoav.supabase.co',key:'sb_publishable_MwQyLkReoxJxlne1-KPCVg_-WbrS_yU'};
 function gateSync(){const r=$('#gate-root'),showing=!!(r&&r.innerHTML);if(needGate()!==showing)renderGate()}
-function cloudUI(){if(S.expMenu)renderHeader();const ln=$('.ac-sync span');if(ln){ln.textContent=syncLine();ln.className=cloud.st.state==='error'?'neg':''}if(typeof needGate==='function'&&S.mode==='local'){if(cloud.on()&&!cloud.signedIn&&!S.gate)S.gate={step:'welcome',note:'You were signed out. Sign in again to keep syncing.'};gateSync()}}
+function cloudUI(){if(S.expMenu)renderHeader();const ln=$('.ac-sync span');if(ln){ln.textContent=syncLine();ln.className=cloud.st.state==='error'?'neg':''}if(typeof needGate==='function'&&S.mode==='local'){if(cloud.on()&&!cloud.signedIn&&!S.gate)S.gate={step:'welcome',note:'You were signed out. Sign in again to keep syncing.'};gateSync();moveHome()}}
 const cloud=(()=>{
   const AK='lonestar.auth',OK='lonestar.outbox',PK='lonestar.pulled';
   const on=()=>!!(CLOUD_CFG.url&&CLOUD_CFG.key)&&!window.claude&&!window.PREVIEW_SEED;
