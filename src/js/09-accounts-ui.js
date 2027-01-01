@@ -39,7 +39,6 @@ function renderGate(){
   const g=S.gate||(S.gate={step:cloud.signedIn?'profile':tourFirst()?'tour':'welcome'});
   if(g.step==='profile'&&!g.p)g.p={display_name:cloud.profile?.display_name||cloud.username||'',color:AV_COLORS[0]};
   document.body.classList.add('gated');
-  const logo=`<svg class="g-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 7"/><mask id="g-moon"><rect width="100" height="100" fill="#fff"/><circle cx="57" cy="45" r="13" fill="#000"/></mask><circle cx="50" cy="50" r="15.5" fill="var(--accent)" mask="url(#g-moon)"/></svg>`;
   let body='';
   const em=(auto)=>`<label class="pf-lab">Email<input id="g-email" name="email" type="email" inputmode="email" autocomplete="${auto||'username'}" autocapitalize="none" spellcheck="false" placeholder="you@email.com" value="${esc(g.email||'')}"></label>`;
   const err=`<div class="err" id="g-err" role="alert">${esc(g.err||'')}</div>`;
@@ -47,7 +46,7 @@ function renderGate(){
   if(g.step==='moved')body=movedHTML();
   else if(g.step==='a2h')body=a2hHTML(g);
   else if(g.step==='tour')body=tourHTML(g.i||0,g.after);
-  else if(g.step==='welcome')body=`${logo}<h1>Lunaliti</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
+  else if(g.step==='welcome')body=`<h1>Lunaliti</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','current-password','Password',g.pwKeep)}${err}${go('g-signin','Sign in','Signing in…')}</form>
     <button class="tlink g-alt" data-act="g-forgot">Forgot password?</button>
     <div class="g-or"><span>New to Lunaliti?</span></div>

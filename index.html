@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-JbAQyEsuk7PEMQkXLhvNG42ZyYuuycfyzGvjt5Unnxs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://lunaliti.com https://rwpxwudwmfqnmlhkaoav.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/jytXAyW8L2iZStyBR8CqaNovtt40szY/b6E1teqGtY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://lunaliti.com https://rwpxwudwmfqnmlhkaoav.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -174,7 +174,6 @@ body.gated{overflow:hidden}
 body.gated>#app,body.gated>header,body.gated>nav{visibility:hidden}
 .gate{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 70% at 50% 0%,#1f2023 0%,var(--bg) 60%);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;padding:max(48px,env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom))}
 .g-in{width:100%;max-width:380px;display:flex;flex-direction:column;margin:auto 0}
-.g-logo{width:76px;height:76px;align-self:center;margin-bottom:14px;filter:drop-shadow(0 0 18px rgba(var(--acc-rgb),.45))}
 .gate h1{font-family:var(--display);font-size:34px;font-weight:700;text-align:center;margin:0 0 4px;letter-spacing:-.01em}
 .gate h2{font-family:var(--display);font-size:26px;font-weight:700;margin:0 0 6px}
 .g-tag{color:var(--muted);font-size:15px;line-height:1.45;margin:0 0 24px}
@@ -749,7 +748,7 @@ input::placeholder{font-family:'Space Grotesk',system-ui,sans-serif;letter-spaci
 .g-sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:#050609}
 .g-sky::before{content:'';position:absolute;inset:0;background:url(img/milky-way.webp) center/cover no-repeat;opacity:.85}
 .g-sky::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 24%,rgba(5,6,9,.74) 58%)}
-.g-moon2{position:absolute;left:50%;width:560px;height:560px;top:calc(clamp(26px,50lvh - 288px,190px) - 560px);border-radius:50%;transform:translateX(-50%) rotate(155deg);background:url(img/moon.webp) center/100.5% no-repeat;box-shadow:0 0 34px 5px rgba(225,240,255,.45),0 0 90px 16px rgba(170,205,255,.28)}
+.g-moon2{position:absolute;left:50%;width:560px;height:560px;top:calc(clamp(26px,50svh - 288px,190px) - 560px);border-radius:50%;transform:translateX(-50%) rotate(155deg);background:url(img/moon.webp) center/100.5% no-repeat;box-shadow:0 0 34px 5px rgba(225,240,255,.45),0 0 90px 16px rgba(170,205,255,.28)}
 .gate .g-in{position:relative;z-index:1}
 .gate input:not([type=file]),.gate .g-new{background:rgba(16,20,27,.78)}
 .gate .g-in.in{animation:gIn .34s cubic-bezier(.2,.8,.2,1) both}
@@ -1416,7 +1415,6 @@ function renderGate(){
   const g=S.gate||(S.gate={step:cloud.signedIn?'profile':tourFirst()?'tour':'welcome'});
   if(g.step==='profile'&&!g.p)g.p={display_name:cloud.profile?.display_name||cloud.username||'',color:AV_COLORS[0]};
   document.body.classList.add('gated');
-  const logo=`<svg class="g-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="7"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 7"/><mask id="g-moon"><rect width="100" height="100" fill="#fff"/><circle cx="57" cy="45" r="13" fill="#000"/></mask><circle cx="50" cy="50" r="15.5" fill="var(--accent)" mask="url(#g-moon)"/></svg>`;
   let body='';
   const em=(auto)=>`<label class="pf-lab">Email<input id="g-email" name="email" type="email" inputmode="email" autocomplete="${auto||'username'}" autocapitalize="none" spellcheck="false" placeholder="you@email.com" value="${esc(g.email||'')}"></label>`;
   const err=`<div class="err" id="g-err" role="alert">${esc(g.err||'')}</div>`;
@@ -1424,7 +1422,7 @@ function renderGate(){
   if(g.step==='moved')body=movedHTML();
   else if(g.step==='a2h')body=a2hHTML(g);
   else if(g.step==='tour')body=tourHTML(g.i||0,g.after);
-  else if(g.step==='welcome')body=`${logo}<h1>Lunaliti</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
+  else if(g.step==='welcome')body=`<h1>Lunaliti</h1><p class="g-tag">Every night at the table, tracked.</p>${g.note?`<div class="banner" style="margin:0 0 14px">${esc(g.note)}</div>`:''}
     <form class="g-form" autocomplete="on">${em()}${pwField('g-pw','current-password','Password',g.pwKeep)}${err}${go('g-signin','Sign in','Signing in…')}</form>
     <button class="tlink g-alt" data-act="g-forgot">Forgot password?</button>
     <div class="g-or"><span>New to Lunaliti?</span></div>
@@ -2972,7 +2970,7 @@ window.addEventListener('hashchange',()=>{
   S.premMsg='';const ix=v=>premViews().findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2027-01-01i';
+const BUILD='2027-01-02a';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

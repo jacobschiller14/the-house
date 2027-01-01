@@ -12,7 +12,6 @@ body.gated{overflow:hidden}
 body.gated>#app,body.gated>header,body.gated>nav{visibility:hidden}
 .gate{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 70% at 50% 0%,#1f2023 0%,var(--bg) 60%);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;padding:max(48px,env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom))}
 .g-in{width:100%;max-width:380px;display:flex;flex-direction:column;margin:auto 0}
-.g-logo{width:76px;height:76px;align-self:center;margin-bottom:14px;filter:drop-shadow(0 0 18px rgba(var(--acc-rgb),.45))}
 .gate h1{font-family:var(--display);font-size:34px;font-weight:700;text-align:center;margin:0 0 4px;letter-spacing:-.01em}
 .gate h2{font-family:var(--display);font-size:26px;font-weight:700;margin:0 0 6px}
 .g-tag{color:var(--muted);font-size:15px;line-height:1.45;margin:0 0 24px}

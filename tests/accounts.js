@@ -38,6 +38,8 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
     if(w===390){await T0.click('[data-act=g-tour-next]');expect(await T0.isVisible('[data-act=g-signup]'),'the last page leads to Create account');await T0.click('[data-act=g-back]')}else await T0.click('[data-act=g-tour-skip]');
     expect(await T0.isVisible('[data-act=g-signin]'),'then the sign-in page');await T0.reload();await T0.waitForTimeout(1500);expect(await T0.isVisible('[data-act=g-signin]'),'tour shows only once');await T0.context().close()}
 
+  /* Safari's own bars leave about 641px on an iPhone: the moon has to stay above the title there too, so its place follows the visible height (svh) */
+  for(const [w,h] of [[390,641],[390,844],[375,553],[320,568],[844,390]]){const P=await phone(null,{w,h});const o=await P.evaluate(()=>{const m=document.querySelector('.g-moon2').getBoundingClientRect();return document.querySelector('.g-in h1').getBoundingClientRect().top-((m.top+m.bottom)/2+280)});expect(o>=16,`${w}x${h}: the moon stays clear of the title (${Math.round(o)}px)`);await P.context().close()}
   console.log('0a. Add to Home Screen after signing up and signing in on a phone');
   {const P=await phone(null,{w:390,h:844,tour:true,ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'});const a2=()=>P.locator('[data-act=g-a2h-no]').count(),settle=()=>P.waitForTimeout(2200);
     expect(await a2()===0,'signed out: the tour comes first');await P.click('[data-act=g-tour-skip]');await signUp(P,'phone@test.com');await P.fill('#pf-name','Pat');await P.click('[data-act=g-profile]');await settle();
