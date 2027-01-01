@@ -5,7 +5,8 @@
    Checked with simulations on 2027-01-01: blackjack 1.315 and 0.483 (6 decks, basic strategy); Ultimate Texas Hold'em, in Antes, 24.6 and
    4.35 (edge came out at 2.25%, the published figure is 2.185%). Side bets are left out ---------- */
 const EDGE={bj:{n:'Blackjack',rounds:60,pct:1,V:1.32,C:.48,hint:'First bet per hand'},uth:{n:'Ultimate Texas Hold’em',rounds:30,pct:2.185,V:24.6,C:4.35,hint:'The Ante only'},other:{n:'Something else',hint:'Per round'}};
-const EDGE_MAX={bet:1e6,rounds:600,seats:50,hours:100,pct:100},EDGE_65=1.4,EDGE_LV=[['Strong',.5],['Average',1],['Casual',2]];
+/* the three levels are for blackjack that pays 3:2 */
+const EDGE_MAX={bet:1e6,rounds:600,seats:50,hours:100,pct:100},EDGE_LV=[['Strong',.5],['Average',1],['Casual',2]];
 const edgeOk=e=>!!e&&typeof e==='object'&&['bj','uth','other'].includes(e.kind)&&Object.keys(EDGE_MAX).every(k=>typeof e[k]==='number'&&e[k]>0&&e[k]<=EDGE_MAX[k]);
 function edgeOf(s){
   const e=s.edge;if(isPlay(s)||!edgeOk(e)||!(s.entries||[]).length||s.entries.some(x=>pNet(x)===null))return null;
@@ -42,8 +43,7 @@ function edgeFit(){document.querySelectorAll('.edg-two b').forEach(fitOne)}
 
 /* ---------- the bet details sheet ---------- */
 const edS=n=>String(Math.round(n*1000)/1000);
-function edgeStart(f,kind,from){const k=EDGE[kind];f.kind=kind;f.bet=from?edS(from.bet):'';f.rounds=from?edS(from.rounds):k.rounds?String(k.rounds):'';f.pct=from?edS(from.pct):k.pct?String(k.pct):'';
-  f.six=kind==='bj'&&EDGE_LV.some(([,v])=>edS(v+EDGE_65)===f.pct)}
+function edgeStart(f,kind,from){const k=EDGE[kind];f.kind=kind;f.bet=from?edS(from.bet):'';f.rounds=from?edS(from.rounds):k.rounds?String(k.rounds):'';f.pct=from?edS(from.pct):k.pct?String(k.pct):''}
 function openEdge(id){
   const s=S.sessions[id];if(!s||isPlay(s)||premLocked())return;
   const own=edgeOk(s.edge)?s.edge:null,last=own||edgeLast(s),f={seats:own?edS(own.seats):String((s.entries||[]).length||''),hours:own?edS(own.hours):edS(Math.max(0,Math.round((s.endedAt-s.startedAt)/36e3)/100)||'')};
@@ -60,13 +60,12 @@ function renderEdge(){
   if(a.view){root.innerHTML=sheet(dfmt(s.startedAt,{weekday:'short',month:'short',day:'numeric'}),`<div class="gf-body acct-body edg-view">${edgeCard(s)}</div>`);pageLock();edgeFit();return}
   const f=a.f,k=EDGE[f.kind];
   const inp=(id,l,h,pre='')=>`<label class="edg-in"><span>${l}</span><div class="edg-box">${pre?`<i>${pre}</i>`:''}<input id="ed-${id}" inputmode="decimal" autocomplete="off" maxlength="9" value="${esc(f[id])}"></div><small>${h}</small></label>`;
-  const base=edS(num(f.pct)-(f.six?EDGE_65:0));
+  const base=edS(num(f.pct));
   root.innerHTML=sheet('Bet details',`<div class="gf-body acct-body edg-form">
       ${a.ask?`<h3 id="ed-l1">What kind of game is “${esc(s.game||'Session')}”?</h3><div class="pills" role="radiogroup" aria-labelledby="ed-l1">${Object.keys(EDGE).map(x=>`<button class="pill ${x===f.kind?'on':''}" role="radio" aria-checked="${x===f.kind}" data-act="edge-kind" data-k="${x}">${EDGE[x].n}</button>`).join('')}</div><small class="edg-hint">Only asked once per game.</small>`:`<div class="edg-kind"><span>${k.n}</span><button data-act="edge-change">Change</button></div>`}
       ${k?`<div class="edg-grid">${inp('bet','Average bet',k.hint,'$')}${inp('rounds','Rounds per hour','A rough guess')}${inp('seats','Average players','In a typical round')}${inp('hours','Hours dealt','Take out any breaks')}</div>
-      ${f.kind==='bj'?`<h3>How well do they play?</h3><div class="edg-seg" role="radiogroup" aria-label="How well do they play?">${EDGE_LV.map(([n,v])=>`<button class="${edS(v)===base?'on':''}" role="radio" aria-checked="${edS(v)===base}" data-act="edge-lv" data-v="${v}"><b>${n}</b><small>${edS(v+(f.six?EDGE_65:0))}% edge</small></button>`).join('')}</div>`:''}
-      <div class="edg-pct"><label for="ed-pct">House edge<small>${f.kind==='uth'?'Of the Ante, if they play perfectly. Most players give up more':f.kind==='bj'?'Change it if you know yours':'Percent of each bet the house keeps'}</small></label><div class="edg-box"><input id="ed-pct" inputmode="decimal" autocomplete="off" maxlength="6" value="${esc(f.pct)}"><i>%</i></div></div>
-      ${f.kind==='bj'?`<button class="sh-tog edg-tog" data-act="edge-six" role="switch" aria-checked="${!!f.six}">Blackjack pays 6:5<span class="tgl ${f.six?'on':''}"></span></button>`:''}`:''}
+      ${f.kind==='bj'?`<h3>How well do they play?</h3><div class="edg-seg" role="radiogroup" aria-label="How well do they play?">${EDGE_LV.map(([n,v])=>`<button class="${edS(v)===base?'on':''}" role="radio" aria-checked="${edS(v)===base}" data-act="edge-lv" data-v="${v}"><b>${n}</b><small>${v}% edge</small></button>`).join('')}</div>`:''}
+      <div class="edg-pct"><label for="ed-pct">House edge<small>${f.kind==='uth'?'Of the Ante, if they play perfectly. Most players give up more':f.kind==='bj'?'For 3:2 blackjack. Change it if you know yours':'Percent of each bet the house keeps'}</small></label><div class="edg-box"><input id="ed-pct" inputmode="decimal" autocomplete="off" maxlength="6" value="${esc(f.pct)}"><i>%</i></div></div>`:''}
     </div>`,`<div class="su-foot"><div class="err" id="ed-err" role="alert">${esc(a.err||'')}</div>${a.edit?'<button class="edg-txt edg-del" data-act="edge-del">Remove details</button>':''}<button class="gf-go" data-act="edge-save" ${k?'':'disabled'}>${a.edit?'Save':'See result'}</button></div>`);
   root.querySelector('.edg-form').scrollTop=top;pageLock()}
 /* a comma typed as the decimal point (2,5) still means 2.5 */
@@ -81,8 +80,7 @@ function edgeTap(act,b){
   if(!s)return;const f=a.f;
   if(act==='edge-kind'){if(b.dataset.k!==f.kind){const bet=f.bet;edgeStart(f,b.dataset.k);if(bet)f.bet=bet}a.err=''}
   else if(act==='edge-change')a.ask=true;
-  else if(act==='edge-lv'){f.pct=edS(+b.dataset.v+(f.six?EDGE_65:0));a.err=''}
-  else if(act==='edge-six'){const p=edNum('pct',f.pct)||1;f.six=!f.six;f.pct=edS(Math.max(.1,p+(f.six?EDGE_65:-EDGE_65)))}
+  else if(act==='edge-lv'){f.pct=edS(+b.dataset.v);a.err=''}
   else if(act==='edge-del'){delete s.edge;save('sessions',s,0);edgeClose();render();return}
   else if(act==='edge-save'){
     const e={kind:f.kind},N={bet:'average bet',rounds:'rounds per hour',seats:'average players',hours:'hours dealt',pct:'house edge'};let bad='';
@@ -91,7 +89,7 @@ function edgeTap(act,b){
     s.edge={bet:e.bet,rounds:e.rounds,seats:e.seats,hours:e.hours,pct:e.pct,kind:e.kind};save('sessions',s,0);edgeDone(s);return}
   renderEdge()}
 function edgeInput(el){const a=S.edge;if(!a)return;a.f[el.id.slice(3)]=el.value;a.err='';const e=$('#ed-err');if(e)e.textContent='';
-  if(el.id==='ed-pct'){const p=edS(edNum('pct',el.value)-(a.f.six?EDGE_65:0));document.querySelectorAll('[data-act=edge-lv]').forEach(x=>{const on=edS(+x.dataset.v)===p;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})}}
+  if(el.id==='ed-pct'){const p=edS(edNum('pct',el.value));document.querySelectorAll('[data-act=edge-lv]').forEach(x=>{const on=edS(+x.dataset.v)===p;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})}}
 /* the details belong to one game: picking another game for the night puts them aside, and picking the first one again brings them back */
 const edgeAside={};
 function edgeGame(s,was){const k=x=>s.id+'|'+(x||'').toLowerCase();if(k(was)===k(s.game))return;
