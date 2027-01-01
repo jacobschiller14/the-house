@@ -76,7 +76,7 @@ function playerList(prow,idle,unused){
 function viewStats(){
   if(premLocked())return lockedStats();
   const list=inRange(closedSessions()), st=computeStats(list);
-  if(!st.n)return noMissions('stats');
+  if(!st.n)return noSessions('stats');
   const k=(label,val,sub,c='',hero='')=>`<div class="kpi ${hero}"><small>${label}</small><b class="${c}">${val}</b>${sub?`<span>${sub}</span>`:''}${hero?constellation(list):''}</div>`;
   const perHour=st.hours?st.total/st.hours:0, avg=st.total/st.n;
   const players={};

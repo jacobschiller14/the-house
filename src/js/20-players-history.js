@@ -1,7 +1,7 @@
 function viewHistory(){
   if(S.editing&&S.sessions[S.editing]&&S.sessions[S.editing].status==='closed')return editor(S.sessions[S.editing],'edit');
   S.editing=null;
-  if(!closedSessions().length)return noMissions('history');
+  if(!closedSessions().length)return noSessions('history');
   const chips=gfChips(S.hf,true);
   const shown=gfList(S.hf), nShown=shown.length, tShown=shown.reduce((a,x)=>a+houseNet(x),0);
   return `<div class="hbar2"><span>${nShown} session${nShown===1?'':'s'}${chips.length&&nShown?` · <b class="${cls(tShown)}">${money(tShown)}</b>`:''}</span>

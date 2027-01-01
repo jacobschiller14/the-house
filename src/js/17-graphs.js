@@ -3,7 +3,7 @@ function viewGraphs(){
   if(S.bd)return viewBreakdown();
   const f=S.gf, pts=series(), p=S.players[f.player], quick=GQUICK.some(x=>x[0]===f.range);
   const total=pts.reduce((a,x)=>a+x.v,0), all=gfChips(f), chips=quick?all.filter(c=>c[0]!=='range'):all;
-  if(!pts.length&&!all.length)return noMissions('graphs');
+  if(!pts.length&&!all.length)return noSessions('graphs');
   const title=f.player==='all'?(S.role==='play'?'Playing net':'Hosting net'):(f.persp==='house'?`Your net vs ${esc(p?.name)}`:`${esc(p?.name)}’s net`);
   return `<div class="gf-top gr-top"><div style="min-width:0"><div class="gr-eye" id="g-eye">${title}</div>
       <b class="mono ${cls(total)}" id="g-total">${money(total)}</b></div>

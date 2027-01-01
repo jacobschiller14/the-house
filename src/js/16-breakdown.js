@@ -44,7 +44,7 @@ function viewBreakdown(){
   const title={week:'By week',month:'By month',loc:'By location'}[kind];
   const chips=gfChips(S.gf);
   const head=`<div class="bd-top"><button class="bd-back" data-act="bd-back" aria-label="Back to Graphs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2>${title}</h2><span class="bd-side">${S.role==='play'?'Playing':'Hosting'}${chips.length?' · filtered':''}</span></div>`;
-  if(!pts.length)return head+`${closedSessions().some(s=>isPlay(s)===(S.role==='play'))?`<section class="card"><div class="empty">No sessions to show yet.</div></section>`:noMissions('graphs')}`;
+  if(!pts.length)return head+`${closedSessions().some(s=>isPlay(s)===(S.role==='play'))?`<section class="card"><div class="empty">No sessions to show yet.</div></section>`:noSessions('graphs')}`;
   const g=bdGroups(kind,pts);
   if(kind==='loc'){
     const medal=['gold','silver','bronze'];

@@ -54,9 +54,9 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     if(await pg.locator('[data-act=bd-open]').count())for(const k of ['week','month','loc']){await pg.evaluate(()=>scrollTo(0,9999));await click(pg,`[data-act=bd-open][data-k=${k}]`,`By ${k}`);await check(pg,`${R}-by-${k}`);
       if(k!=='loc'){await click(pg,'[data-act=bd-metric]','Change');await shot(pg,`${R}-by-${k}-sheet`);await click(pg,'[data-act=bd-m][data-m=n]','Sessions');await check(pg,`${R}-by-${k}-sessions`)}
       await click(pg,'[data-act=bd-back]','Back')}
-    // before the first session there is nothing to filter: the astronaut shows instead, on every page
+    // before the first session there is nothing to filter: the empty message shows instead, on every page
     if(await pg.evaluate(()=>!closedSessions().some(s=>isPlay(s)===(S.role==='play')))){
-      for(const h of ['graphs','stats','history']){await go(pg,'#'+h);if(await pg.locator('.nomis').count()!==1)bad(`no empty message on ${h} (${R})`)}
+      for(const h of ['graphs','stats','history']){await go(pg,'#'+h);if(await pg.locator('.nosess').count()!==1)bad(`no empty message on ${h} (${R})`)}
     }else{
     await click(pg,'[data-act=gf-open]','Filter');await check(pg,`${R}-filter`,false);
     await pg.locator('.gf-body').evaluate(e=>e.scrollTop=9999);await shot(pg,`${R}-filter-bottom`);
