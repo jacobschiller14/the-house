@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-AG5KtPEgYPEhvnTny59r4UtNgvjdPZMl+ConpAejyHg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://lunaliti.com https://rwpxwudwmfqnmlhkaoav.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-iLscVWcuGWcgaPR/r+ixsJUZDL+EHmmgWuhpwLWckII='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://lunaliti.com https://rwpxwudwmfqnmlhkaoav.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2585,7 +2585,9 @@ async function drawShare(s,h){
   fit(big,700,h.hide?132:250,900);g.fillStyle=col;g.shadowColor=n>0?'rgba(74,222,128,.45)':n<0?'rgba(240,82,82,.45)':'rgba(207,230,255,.35)';g.shadowBlur=70;g.fillText(big,h.hide?84:76,h.hide?510:575);
   g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=18;g.fillStyle='#f2f5f9';
   const k=(s.entries||[]).length,lines=[s.game||'Session',/^\d+h$/.test(lasted(s))?lasted(s).replace(/^1h$/,'1 hour').replace(/h$/,' hours'):lasted(s),...(play?[]:[`${k} player${k===1?'':'s'}`])];
-  lines.forEach((t,i)=>{fit(t,600,54,900);g.fillText(t,84,H-84-(lines.length-1-i)*80)});g.shadowBlur=0;
+  lines.forEach((t,i)=>{fit(t,600,54,900);g.fillText(t,84,H-84-(lines.length-1-i)*80)});
+  /* where to get the app, level with the last line: that one is always short (players or hours), so they never meet */
+  g.font=`600 44px ${F}`;g.fillStyle='#cfe6ff';g.textAlign='right';g.fillText('lunaliti.com',W-84,H-84);g.textAlign='left';g.shadowBlur=0;
   cv.toBlob(b=>{if(h.tk===tk)h.blob=b},'image/png')}
 async function shareGo(save){
   const h=S.share,s=h&&S.sessions[h.id],err=t=>{const e=$('#sh-err');if(e)e.textContent=t};if(!s)return;err('');
@@ -2904,7 +2906,7 @@ window.addEventListener('hashchange',()=>{
   S.premMsg='';const ix=v=>premViews().findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2027-01-01f';
+const BUILD='2027-01-01g';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

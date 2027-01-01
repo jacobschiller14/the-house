@@ -73,7 +73,9 @@ async function drawShare(s,h){
   fit(big,700,h.hide?132:250,900);g.fillStyle=col;g.shadowColor=n>0?'rgba(74,222,128,.45)':n<0?'rgba(240,82,82,.45)':'rgba(207,230,255,.35)';g.shadowBlur=70;g.fillText(big,h.hide?84:76,h.hide?510:575);
   g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=18;g.fillStyle='#f2f5f9';
   const k=(s.entries||[]).length,lines=[s.game||'Session',/^\d+h$/.test(lasted(s))?lasted(s).replace(/^1h$/,'1 hour').replace(/h$/,' hours'):lasted(s),...(play?[]:[`${k} player${k===1?'':'s'}`])];
-  lines.forEach((t,i)=>{fit(t,600,54,900);g.fillText(t,84,H-84-(lines.length-1-i)*80)});g.shadowBlur=0;
+  lines.forEach((t,i)=>{fit(t,600,54,900);g.fillText(t,84,H-84-(lines.length-1-i)*80)});
+  /* where to get the app, level with the last line: that one is always short (players or hours), so they never meet */
+  g.font=`600 44px ${F}`;g.fillStyle='#cfe6ff';g.textAlign='right';g.fillText('lunaliti.com',W-84,H-84);g.textAlign='left';g.shadowBlur=0;
   cv.toBlob(b=>{if(h.tk===tk)h.blob=b},'image/png')}
 async function shareGo(save){
   const h=S.share,s=h&&S.sessions[h.id],err=t=>{const e=$('#sh-err');if(e)e.textContent=t};if(!s)return;err('');
