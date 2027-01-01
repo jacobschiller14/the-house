@@ -11,7 +11,7 @@ function addGameRow(ctx){
     <div id="ng-err" class="err"></div>`;
 }
 const VIEWS=[['session','Session'],['graphs','Graphs'],['stats','Stats'],['history','History']];
-const S={players:{},sessions:{},mode:'loading',canWrite:true,view:'session',
+const S={players:{},sessions:{},payouts:{},mode:'loading',canWrite:true,view:'session',
   range:'all',filter:'all',persp:'house',skyMove:(()=>{try{return localStorage.getItem('lonestar.sky')!=='0'}catch(e){return true}})(),gf:GF0(),hf:GF0(),hq:'',fd:null,ft:'gf',g2:(()=>{try{return localStorage.getItem('lonestar.g2')||'session'}catch(e){return 'session'}})(),editing:null,ending:false,confirm:null,msg:null,note:null};
 let db=null, charts=[], deferRender=false;
 try{S.role=localStorage.getItem('lonestar.role')==='play'?'play':'host'}catch(e){S.role='host'}

@@ -1,5 +1,5 @@
 /* backup */
-function backupObj(){return {app:'the-house',v:1,exportedAt:new Date().toISOString(),players:Object.values(S.players),sessions:Object.values(S.sessions),games:gamesList()}}
+function backupObj(){return {app:'the-house',v:1,exportedAt:new Date().toISOString(),players:Object.values(S.players),sessions:Object.values(S.sessions),games:gamesList(),payouts:Object.values(S.payouts||{})}}
 function csvText(){
   const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=[['date','start','end','hours','game','location','status','role','host','player','buy_in','cash_out','player_net','your_net']];
@@ -20,5 +20,7 @@ function importBackup(text){
   d.players.forEach(p=>{if(p&&p.id&&p.name){S.players[p.id]=p;save('players',p,0);np++}});
   d.sessions.forEach(s=>{if(s&&s.id&&s.startedAt){S.sessions[s.id]=s;save('sessions',s,0);ns++}});
   if(Array.isArray(d.games)&&d.games.length){const L=gamesList().slice();d.games.forEach(g=>{if(typeof g==='string'&&!L.some(x=>x.toLowerCase()===g.toLowerCase()))L.push(g)});S.games={id:'games',list:L};save('config',S.games,0)}
+  /* not in backups made before 2027 */
+  if(Array.isArray(d.payouts))d.payouts.forEach(p=>{if(p&&typeof p.id==='string'&&/^g_/.test(p.id)&&p.id===payKey(p.game)){S.payouts[p.id]=p;save('payouts',p,0)}});
   return `Imported ${ns} session${ns===1?'':'s'} and ${np} player${np===1?'':'s'}.`;
 }

@@ -7,7 +7,7 @@ Lunaliti is run by an individual in Florida, USA (“we”, “us”). Questions
 ## What we collect
 
 - **Account details:** your email address, username, display name and profile picture, if you add one. Your password is stored in scrambled form, so we can’t read it.
-- **What you enter:** sessions, dates, places, games, buy-ins, cash-outs, hosts, bet details and the names of players you add.
+- **What you enter:** sessions, dates, places, games, buy-ins, cash-outs, hosts, bet details, what your games pay and the names of players you add.
 - **Suggestions you send:** your message, the date and the app version, linked to your account so we can reply. They’re deleted with your account.
 - **Technical records:** our service providers log basic details such as your IP address, browser type and the time of each request. They use these to run and protect the service.
 - **Payment details, once paid plans start:** Stripe will collect your card details. We’ll never see your full card number. We’ll receive your payment status, plan and billing email.

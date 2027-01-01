@@ -272,6 +272,14 @@ const DATA={players:{p1:{id:'p1',name:'Mike'}},sessions:{s1:{id:'s1',game:'Black
     await X.unroute(/rest\/v1\/docs/);await X.evaluate(()=>cloud.syncNow());expect(/^Synced/.test(await line(X)),'and the next sync goes through');
     await shot(X,'import-synced');await X.context().close();await Y.context().close(); }
 
+  console.log('7f2. Payouts on one phone, seen and deleted on another');
+  { const X=await phone(null);await signUp(X,'payouts@test.com');await X.fill('#pf-name','Pay');await X.click('[data-act=g-profile]');await X.waitForTimeout(900);const Y=await phone(null);await signIn(Y,'payouts@test.com');
+    const sync=async p=>{await p.evaluate(()=>cloud.syncNow());await p.waitForTimeout(150)},G="Ultimate Texas Hold'em",get=p=>p.evaluate(g=>{const r=payRec(g);return r&&JSON.stringify([r.max,r.uth?.trips])},G);
+    await X.evaluate(g=>payPut({id:payKey(g),game:g,kind:'uth',max:500,uth:{blind:[500,50,10,3,1.5,1],trips:[50,40,30,8,6,4,3],pairs:PAIRS.map(()=>null)},bets:[]}),G);await sync(X);await sync(Y);expect(await get(Y)==='[500,[50,40,30,8,6,4,3]]','the other phone gets them ('+await get(Y)+')');
+    await X.context().setOffline(true);await X.evaluate(g=>{const r=payRec(g);r.max=300;payPut(r)},G);await X.waitForTimeout(200);await X.context().setOffline(false);await sync(X);await sync(Y);expect((await get(Y)||'').startsWith('[300'),'a change made offline arrives');
+    await Y.evaluate(g=>remove('payouts',payKey(g)),G);await sync(Y);await sync(X);expect(await get(X)===null,'deleting reaches the other phone');
+    await X.evaluate(g=>payPut({id:payKey(g),game:g,kind:'bj'}),G);await X.evaluate(()=>{cloud.signOut();wipeLocal()});expect(await X.evaluate(()=>Object.keys(S.payouts).length)===0,'signing out clears them from the phone');await X.context().close();await Y.context().close() }
+
   console.log('7g. Premium follows the admin switches');
   { const post=(p,b,t)=>fetch(SB+p,{method:'POST',headers:{'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:JSON.stringify(b)}).then(r=>r.text()).then(x=>x?JSON.parse(x):null);
     await post('/auth/v1/signup',{email:'boss@test.com',password:PW});const T=(await post('/auth/v1/verify',{type:'signup',email:'boss@test.com',token:'12345678'})).access_token;

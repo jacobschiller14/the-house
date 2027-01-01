@@ -19,7 +19,7 @@ function flush(key){
 }
 function remove(col,id){
   const key=col+'/'+id; clearTimeout(timers[key]); delete pending[key];
-  if(col==='sessions')delete S.sessions[id]; else delete S.players[id];
+  if(col==='sessions')delete S.sessions[id]; else if(col==='payouts')delete S.payouts[id]; else delete S.players[id];
   if(db)(chains[key]||Promise.resolve()).then(()=>db.collection(col).doc(id).delete()).catch(fail);
   else{persistLocal();cloud.mark(col,id,true)}
 }

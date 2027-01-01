@@ -17,6 +17,8 @@ document.addEventListener('click',ev=>{
   if(/^g-/.test(act)){gateHandle(act,b);return}
   if(/^prem-/.test(act)){premTap(act,b);return}
   if(/^edge-/.test(act)){edgeTap(act,b);return}
+  if(/^pay-/.test(act)){if(act==='pay-open')renderHeader();payTap(act,b);return}
+  if(/^gk-/.test(act)){kindTap(act,b);return}
   if(premStop(act,b)){premTap('prem-open');return}
   switch(act){
     case 'exp-menu':S.expMenu=!S.expMenu;break;
@@ -99,7 +101,7 @@ document.addEventListener('click',ev=>{
         if(ra.g!==g){ra.g=g;ra.del=null}
         else if(ra.del!==g){const used=Object.values(S.sessions).filter(x=>(x.game||'')===g).length;
           ra.err=L.length<=1?'You need at least one game.':used?`“${g}” has ${used} saved session${used===1?'':'s'}, so it can’t be deleted.`:'';ra.del=ra.err?null:g}
-        else{S.games={id:'games',list:L.filter(x=>x!==g)};save('config',S.games,0);ra.g=null;ra.del=null}
+        else{S.games={id:'games',list:L.filter(x=>x!==g)};save('config',S.games,0);if(payRec(g))remove('payouts',payKey(g));ra.g=null;ra.del=null}
         renderRole();return}
       /* start: both have to be picked */
       const typed=(ra.loc||'').replace(/\s+/g,' ').trim(),loc=knownPlaces().find(x=>x.toLowerCase()===typed.toLowerCase())||typed;
@@ -205,6 +207,7 @@ document.addEventListener('input',ev=>{
     if(a.saved){a.saved=false;const bt=document.querySelector('[data-act=ac-save]');if(bt){bt.disabled=false;bt.classList.remove('saved');bt.textContent='Save changes'}}return}
   const el=ev.target;
   if(/^ed-/.test(el.id)){edgeInput(el);return}
+  if(/^po-/.test(el.id)){payInput(el);return}
   if(el.id==='add-name'||el.id==='add-amt'){const e=$('#add-err');if(e)e.textContent='';if(el.id==='add-name'){S.dropIx=0;openDrop()}return}
   if(el.id==='h-q'){S.hq=el.value;const l=$('#hist-list');if(l)l.innerHTML=histList();return}
   if(el.id==='su-place'&&S.roleAsk){const v=el.value.trim().toLowerCase();S.roleAsk.loc=el.value;const e=$('#su-err');if(e)e.textContent='';
@@ -225,7 +228,7 @@ document.addEventListener('input',ev=>{
 document.addEventListener('keydown',ev=>{
   if(ev.target.id==='add-name'&&dropKey(ev))return;
   if(ev.target.id==='rn-name'){if(ev.key==='Enter'){ev.preventDefault();$('[data-act=p-rename]')?.click()}else if(ev.key==='Escape'){$('[data-act=p-cancel]')?.click()}return}
-if(ev.key==='Enter'&&/^ed-/.test(ev.target.id)){ev.preventDefault();ev.target.blur();return}
+if(ev.key==='Enter'&&/^(ed|po)-/.test(ev.target.id)){ev.preventDefault();ev.target.blur();return}
 if(ev.key==='Enter'&&ev.target.id==='su-place'){ev.preventDefault();ev.target.blur();return}
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
@@ -233,6 +236,6 @@ window.addEventListener('hashchange',()=>{
   if(starting){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture while the moon lights up: stay on Home */
   /* the back gesture closes the result or share page (ending a session changes the page itself, hence the moment's grace) */
   if(S.share||(S.result&&Date.now()-S.result.at>800)){S.share=null;S.result=null;renderShare();renderResult()}
-  if(S.edge)edgeClose();
+  if(S.gk)closeKind();if(S.pay){S.pay=null;renderPay()}if(S.edge)edgeClose();
   S.premMsg='';const ix=v=>premViews().findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});

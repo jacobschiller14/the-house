@@ -27,7 +27,7 @@ const cloud=(()=>{
     try{const a=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:auth.refresh_token})});setAuth(a);return true}
     catch(e){if(e.status===400||e.status===401){setAuth(null);st.state='out';st.err='Signed out — please sign in again.';cloudUI()}throw e}
   }
-  const docOf=(col,id)=>col==='sessions'?S.sessions[id]:col==='players'?S.players[id]:(id==='games'?S.games:null);
+  const docOf=(col,id)=>col==='sessions'?S.sessions[id]:col==='players'?S.players[id]:col==='payouts'?(S.payouts||{})[id]:(id==='games'?S.games:null);
   function mark(col,id,deleted){
     if(!on())return;
     const o=docOf(col,id); if(o&&!deleted)o._u=Date.now();
@@ -37,6 +37,7 @@ const cloud=(()=>{
   function markAll(){
     Object.keys(S.players).forEach(id=>outbox['players/'+id]={col:'players',id,deleted:false,t:Date.now()});
     Object.keys(S.sessions).forEach(id=>outbox['sessions/'+id]={col:'sessions',id,deleted:false,t:Date.now()});
+    Object.keys(S.payouts||{}).forEach(id=>outbox['payouts/'+id]={col:'payouts',id,deleted:false,t:Date.now()});
     if(S.games)outbox['config/games']={col:'config',id:'games',deleted:false,t:Date.now()};
     wr(OK,outbox);
   }
@@ -66,9 +67,9 @@ const cloud=(()=>{
         if(outbox[r.col+'/'+r.id])return; // local edit waiting to go up wins
         const cur=docOf(r.col,r.id), curT=(cur&&cur._u)||0;
         if(t<=curT)return;
-        if(r.deleted){if(cur){if(r.col==='sessions')delete S.sessions[r.id];else if(r.col==='players')delete S.players[r.id];changed=true}return}
+        if(r.deleted){if(cur){if(r.col==='sessions')delete S.sessions[r.id];else if(r.col==='players')delete S.players[r.id];else if(r.col==='payouts')delete S.payouts[r.id];changed=true}return}
         const d={...r.data,_u:t};
-        if(r.col==='sessions')S.sessions[r.id]=d;else if(r.col==='players')S.players[r.id]=d;else if(r.id==='games')S.games=d;
+        if(r.col==='sessions')S.sessions[r.id]=d;else if(r.col==='players')S.players[r.id]=d;else if(r.col==='payouts')(S.payouts=S.payouts||{})[r.id]=d;else if(r.id==='games')S.games=d;
         changed=true;
       });
       wr(PK,{srv:maxT,at:Date.now()});st.last=Date.now();
@@ -140,12 +141,12 @@ const cloud=(()=>{
   return {on,mark,markAll,sync,syncNow,soon,verify,signIn,signUp,resendSignup,recover,setPassword,signOut,setUsername,getProfile,saveProfile,suggest,billing,planNow,deleteAccount,deletion,keepAccount,forget,get plan(){const p=rd(PLK,null);return p&&auth&&p.uid===auth.uid?p:null},get profile(){return profile},get uid(){return auth?.uid||''},get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
 })();
 function persistLocal(){
-  try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,players:S.players,sessions:S.sessions,games:S.games||null}));S.localOK=true}
+  try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,players:S.players,sessions:S.sessions,games:S.games||null,payouts:S.payouts||{}}));S.localOK=true}
   catch(e){S.localOK=false}
 }
 function loadLocal(){
   try{const d=JSON.parse(localStorage.getItem(LS_KEY)||'null');
-    if(d){S.players=d.players||{};S.sessions=d.sessions||{};S.games=d.games||null}
+    if(d){S.players=d.players||{};S.sessions=d.sessions||{};S.games=d.games||null;S.payouts=d.payouts||{}}
     localStorage.setItem(LS_KEY+'.probe','1');localStorage.removeItem(LS_KEY+'.probe');S.localOK=true}
   catch(e){S.localOK=false}
 }

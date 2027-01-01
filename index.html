@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rEva97uLeHDMx/FJqjIUBF2KSOmmeW/vE69q91wAoQM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://lunaliti.com https://rwpxwudwmfqnmlhkaoav.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lYUR4dbDuZAnpTpaY/y1KZzeKoJH9fokVQ7pLvHflEY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://lunaliti.com https://rwpxwudwmfqnmlhkaoav.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -933,6 +933,29 @@ nav .five a{letter-spacing:.03em;font-size:10.5px}
 .edg-view .edg{margin:0 0 10px;background:none;border:0;padding:0}
 .edg-ln{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:-6px 0 0;padding:0 0 4px 54px;background:none;border:0;color:var(--muted);font:inherit;font-size:13.5px;text-align:left;cursor:pointer} .edg-ln b{margin-left:auto;font-weight:600;color:var(--accent)} .edg-ln b.up{color:var(--pos)} .edg-ln b.dn{color:#ff7b7b} .edg-ln svg{width:15px;height:15px;flex:none} .edg-ln .chev{transform:rotate(-90deg);margin-left:auto} .edg-ln b+.chev,.edg-ln .pm-lk+.chev{margin-left:0} .edg-ln .pm-lk{margin-left:auto}
 .edg-ln+.hist{border-top:1px solid rgba(var(--acc-rgb),.1)}
+/* Payouts: the Edge calculator page in the menu, and the "Save correct game" popup */
+#pay-root .gf-scrim{z-index:150} #pay-root .gf-sheet{z-index:151;max-height:92vh!important} .po .gf-head b{text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.po-bk{font-size:32px} .po h3{margin:24px 0 4px!important} .po .po-sum+h3{margin-top:22px!important} .po p{margin:4px 0 10px;font-size:13.5px;line-height:1.45;color:var(--muted)} .po p b{color:var(--text);font-weight:600} .po p.neg,.po p .neg{color:#ff7b7b}
+.po input{margin:0!important} .po-in{margin-top:0!important}
+.po-sum{padding:12px 16px 6px;border:1px solid rgba(var(--acc-rgb),.2);border-radius:20px;background:rgba(16,20,27,.8)} .po-two{margin-top:0;margin-bottom:10px} .po-two small{font-size:13px;color:var(--muted)}
+.po-ln{display:flex;gap:10px;padding:8px 0;border-top:1px solid rgba(var(--acc-rgb),.1);font-size:14px;color:var(--text)} .po-ln span:first-child{flex:1;min-width:0;overflow-wrap:anywhere} .po-ln span+span{color:var(--muted)} .po-ln b{min-width:60px;text-align:right;font-weight:600} .po-ln b.neg,.po-two b.neg,.po-g b.neg,.po-be b.neg{color:#ff7b7b}
+.po-h4{margin:18px 0 6px;font-size:14.5px;font-weight:600}
+.po-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.po-pt{display:flex;align-items:center;gap:10px;min-height:56px;border-top:1px solid rgba(var(--acc-rgb),.08)} .po-pt>span{flex:1;min-width:0;font-size:14.5px} .po-pt small{display:block;font-size:12px;color:var(--muted)} .po-pt .edg-box{width:106px;flex:none;margin:0} .po-pt .edg-box i{font-size:12.5px;white-space:nowrap}
+.po-np{flex:none;width:56px;min-height:44px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;line-height:1.25;cursor:pointer} .po-np[aria-pressed=true]{color:var(--accent);font-weight:700}
+.po-cp{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0} .po-cp button{min-height:44px;padding:0 13px;border:1px solid rgba(var(--acc-rgb),.2);border-radius:13px;background:rgba(14,15,17,.7);color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.po-lk,.po-x{min-height:44px;padding:0;border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer} .po-x{color:var(--muted);flex:none} .po-rs{margin:6px auto 0}
+.po-bet{margin:10px 0 8px;padding:14px;border:1px solid rgba(var(--acc-rgb),.16);border-radius:16px;background:rgba(16,20,27,.6)} .po-bh{display:flex;gap:12px;align-items:flex-end} .po-bh .edg-in{flex:1;min-width:0}
+.po-row{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px} .po-row .edg-box{padding:0 9px} .po-row input{font-size:16px} .po-rx{position:absolute;right:-8px;top:-12px;width:40px;height:34px;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer} .po-be{margin:12px 0 0!important}
+.po-bet .edg-in>span,.po-3 .edg-in>span{font-size:13.5px} .po-bet input::placeholder{color:var(--faint)}
+.po-g{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 0;border:0;border-bottom:1px solid rgba(var(--acc-rgb),.1);background:none;color:var(--text);font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer} .po-g span{flex:1;min-width:0;overflow-wrap:anywhere} .po-g small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px} .po-g b{color:var(--accent);font-size:15px;font-weight:600} .po-g svg{width:16px;height:16px;flex:none;color:var(--muted);transform:rotate(-90deg)}
+.po-avg{grid-column:1/-1;font-size:12.5px;line-height:1.45;color:var(--muted);margin-top:-4px} .edg-pct #ed-note{display:block;font-size:12.5px;color:var(--muted);margin-top:5px;font-weight:400} .edg-pct #ed-note .po-lk{display:block;min-height:36px;font-size:13.5px} .edg-pct>div:first-child{min-width:0}
+#gk-root .gk-bg{position:fixed;inset:0;z-index:160;background:rgba(4,5,6,.72)}
+.gk{position:fixed;z-index:161;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 24px);overflow-y:auto;padding:20px;border:1px solid rgba(var(--acc-rgb),.24);border-radius:22px;background:linear-gradient(180deg,#1c1e21,#101113);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.gk h3{margin:0 40px 14px 0;font-size:18px;font-weight:600;line-height:1.3;letter-spacing:0;text-transform:none;font-family:inherit;overflow-wrap:anywhere} .gk-x{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;color:var(--text);font-size:26px;line-height:1;cursor:pointer}
+.gk-o{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin-bottom:8px;padding:0 14px;border:1.5px solid rgba(var(--acc-rgb),.2);border-radius:14px;background:rgba(14,15,17,.7);color:var(--text);font:inherit;font-size:15.5px;font-weight:500;text-align:left;cursor:pointer} .gk-o i{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--muted)} .gk-o.on{border-color:var(--accent);background:rgba(var(--acc2-rgb),.18)} .gk-o.on i{border:5.5px solid var(--accent)} .gk .gf-go{margin-top:8px}
+@media (max-width:359px){.po-pt{gap:7px} .po-pt .edg-box{width:94px;padding:0 9px} .po-np{width:48px} .po-3{gap:7px} .po-3 .edg-box{padding:0 9px}}
+.po h3+.edg-seg{margin-top:8px}
 </style>
 </head>
 <body>
@@ -960,7 +983,7 @@ function addGameRow(ctx){
     <div id="ng-err" class="err"></div>`;
 }
 const VIEWS=[['session','Session'],['graphs','Graphs'],['stats','Stats'],['history','History']];
-const S={players:{},sessions:{},mode:'loading',canWrite:true,view:'session',
+const S={players:{},sessions:{},payouts:{},mode:'loading',canWrite:true,view:'session',
   range:'all',filter:'all',persp:'house',skyMove:(()=>{try{return localStorage.getItem('lonestar.sky')!=='0'}catch(e){return true}})(),gf:GF0(),hf:GF0(),hq:'',fd:null,ft:'gf',g2:(()=>{try{return localStorage.getItem('lonestar.g2')||'session'}catch(e){return 'session'}})(),editing:null,ending:false,confirm:null,msg:null,note:null};
 let db=null, charts=[], deferRender=false;
 try{S.role=localStorage.getItem('lonestar.role')==='play'?'play':'host'}catch(e){S.role='host'}
@@ -1062,7 +1085,7 @@ function flush(key){
 }
 function remove(col,id){
   const key=col+'/'+id; clearTimeout(timers[key]); delete pending[key];
-  if(col==='sessions')delete S.sessions[id]; else delete S.players[id];
+  if(col==='sessions')delete S.sessions[id]; else if(col==='payouts')delete S.payouts[id]; else delete S.players[id];
   if(db)(chains[key]||Promise.resolve()).then(()=>db.collection(col).doc(id).delete()).catch(fail);
   else{persistLocal();cloud.mark(col,id,true)}
 }
@@ -1098,7 +1121,7 @@ const cloud=(()=>{
     try{const a=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:auth.refresh_token})});setAuth(a);return true}
     catch(e){if(e.status===400||e.status===401){setAuth(null);st.state='out';st.err='Signed out — please sign in again.';cloudUI()}throw e}
   }
-  const docOf=(col,id)=>col==='sessions'?S.sessions[id]:col==='players'?S.players[id]:(id==='games'?S.games:null);
+  const docOf=(col,id)=>col==='sessions'?S.sessions[id]:col==='players'?S.players[id]:col==='payouts'?(S.payouts||{})[id]:(id==='games'?S.games:null);
   function mark(col,id,deleted){
     if(!on())return;
     const o=docOf(col,id); if(o&&!deleted)o._u=Date.now();
@@ -1108,6 +1131,7 @@ const cloud=(()=>{
   function markAll(){
     Object.keys(S.players).forEach(id=>outbox['players/'+id]={col:'players',id,deleted:false,t:Date.now()});
     Object.keys(S.sessions).forEach(id=>outbox['sessions/'+id]={col:'sessions',id,deleted:false,t:Date.now()});
+    Object.keys(S.payouts||{}).forEach(id=>outbox['payouts/'+id]={col:'payouts',id,deleted:false,t:Date.now()});
     if(S.games)outbox['config/games']={col:'config',id:'games',deleted:false,t:Date.now()};
     wr(OK,outbox);
   }
@@ -1137,9 +1161,9 @@ const cloud=(()=>{
         if(outbox[r.col+'/'+r.id])return; // local edit waiting to go up wins
         const cur=docOf(r.col,r.id), curT=(cur&&cur._u)||0;
         if(t<=curT)return;
-        if(r.deleted){if(cur){if(r.col==='sessions')delete S.sessions[r.id];else if(r.col==='players')delete S.players[r.id];changed=true}return}
+        if(r.deleted){if(cur){if(r.col==='sessions')delete S.sessions[r.id];else if(r.col==='players')delete S.players[r.id];else if(r.col==='payouts')delete S.payouts[r.id];changed=true}return}
         const d={...r.data,_u:t};
-        if(r.col==='sessions')S.sessions[r.id]=d;else if(r.col==='players')S.players[r.id]=d;else if(r.id==='games')S.games=d;
+        if(r.col==='sessions')S.sessions[r.id]=d;else if(r.col==='players')S.players[r.id]=d;else if(r.col==='payouts')(S.payouts=S.payouts||{})[r.id]=d;else if(r.id==='games')S.games=d;
         changed=true;
       });
       wr(PK,{srv:maxT,at:Date.now()});st.last=Date.now();
@@ -1211,17 +1235,17 @@ const cloud=(()=>{
   return {on,mark,markAll,sync,syncNow,soon,verify,signIn,signUp,resendSignup,recover,setPassword,signOut,setUsername,getProfile,saveProfile,suggest,billing,planNow,deleteAccount,deletion,keepAccount,forget,get plan(){const p=rd(PLK,null);return p&&auth&&p.uid===auth.uid?p:null},get profile(){return profile},get uid(){return auth?.uid||''},get username(){return auth?.username||''},get email(){return auth?.email||''},get signedIn(){return !!auth},st,get queued(){return Object.keys(outbox).length}};
 })();
 function persistLocal(){
-  try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,players:S.players,sessions:S.sessions,games:S.games||null}));S.localOK=true}
+  try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,players:S.players,sessions:S.sessions,games:S.games||null,payouts:S.payouts||{}}));S.localOK=true}
   catch(e){S.localOK=false}
 }
 function loadLocal(){
   try{const d=JSON.parse(localStorage.getItem(LS_KEY)||'null');
-    if(d){S.players=d.players||{};S.sessions=d.sessions||{};S.games=d.games||null}
+    if(d){S.players=d.players||{};S.sessions=d.sessions||{};S.games=d.games||null;S.payouts=d.payouts||{}}
     localStorage.setItem(LS_KEY+'.probe','1');localStorage.removeItem(LS_KEY+'.probe');S.localOK=true}
   catch(e){S.localOK=false}
 }
 /* backup */
-function backupObj(){return {app:'the-house',v:1,exportedAt:new Date().toISOString(),players:Object.values(S.players),sessions:Object.values(S.sessions),games:gamesList()}}
+function backupObj(){return {app:'the-house',v:1,exportedAt:new Date().toISOString(),players:Object.values(S.players),sessions:Object.values(S.sessions),games:gamesList(),payouts:Object.values(S.payouts||{})}}
 function csvText(){
   const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=[['date','start','end','hours','game','location','status','role','host','player','buy_in','cash_out','player_net','your_net']];
@@ -1242,6 +1266,8 @@ function importBackup(text){
   d.players.forEach(p=>{if(p&&p.id&&p.name){S.players[p.id]=p;save('players',p,0);np++}});
   d.sessions.forEach(s=>{if(s&&s.id&&s.startedAt){S.sessions[s.id]=s;save('sessions',s,0);ns++}});
   if(Array.isArray(d.games)&&d.games.length){const L=gamesList().slice();d.games.forEach(g=>{if(typeof g==='string'&&!L.some(x=>x.toLowerCase()===g.toLowerCase()))L.push(g)});S.games={id:'games',list:L};save('config',S.games,0)}
+  /* not in backups made before 2027 */
+  if(Array.isArray(d.payouts))d.payouts.forEach(p=>{if(p&&typeof p.id==='string'&&/^g_/.test(p.id)&&p.id===payKey(p.game)){S.payouts[p.id]=p;save('payouts',p,0)}});
   return `Imported ${ns} session${ns===1?'':'s'} and ${np} player${np===1?'':'s'}.`;
 }
 function fail(e){
@@ -1270,6 +1296,7 @@ async function init(){
   const got={players:false,sessions:false};
   const onErr=e=>{clearTimeout(t);S.mode='ready';S.msg='Data connection lost ('+(e&&e.code||'error')+'). Reload to reconnect.';render()};
   db.doc('config/games').onSnapshot(d=>{if(!pending['config/games']){S.games=d.exists?clone(d.data()):null;softRender()}},()=>{});
+  db.collection('payouts').onSnapshot(q=>{const n={};q.docs.forEach(d=>{n[d.id]=pending['payouts/'+d.id]?S.payouts[d.id]:clone(d.data())});S.payouts=n;softRender()},()=>{});
   ['players','sessions'].forEach(col=>{
     db.collection(col).onSnapshot(snap=>{
       applySnap(col,snap);
@@ -1382,7 +1409,7 @@ function avatarHTML(p,size){p=p||{};const c=p.color||AV_COLORS[0];
   return p.avatar?`<span class="uav" style="width:${size}px;height:${size}px;background-image:url('${p.avatar}')"></span>`
     :`<span class="uav" style="width:${size}px;height:${size}px;background:${c}22;color:${c};box-shadow:inset 0 0 0 1.5px ${c}88;font-size:${Math.round(size*.36)}px">${esc(initials(p.display_name||cloud.username||cloud.email))}</span>`}
 const localCount=()=>Object.keys(S.sessions).length;
-function wipeLocal(){S.sessions={};S.players={};S.games=null;cloud.forget();persistLocal()}
+function wipeLocal(){S.sessions={};S.players={};S.payouts={};S.games=null;cloud.forget();persistLocal()}
 function needGate(){return cloud.on()&&S.mode==='local'&&(!cloud.signedIn||!!S.needProfile||!!S.gate)}
 async function photoToData(file){
   const url=URL.createObjectURL(file);
@@ -1556,7 +1583,8 @@ async function sugSend(){
 const HELP=[
   ['Hosting or playing?','<p><b>Hosting</b> means you’re the house: people play against your bank. <b>Playing</b> means you’re at someone else’s table.</p><p>You pick one each time you start a session. Tap the logo at the top left to switch Graphs, Stats and History between the two.</p>'],
   ['How is net worked out?','<p><b>Hosting:</b> what players buy in for, minus what they cash out. If a player buys in for $200 and cashes out $150, you’re up $50.</p><p><b>Playing:</b> what you cash out, minus what you bought in for.</p><p>Green is up and red is down. While you’re hosting, a player counts once their cash-out is in.</p>'],
-  ['What is the Edge calculator?','<p>It compares what you made hosting with what the house edge would expect from the bets that night. It’s part of Premium.</p><p>Find it in History, under each night you hosted. Add the average bet, rounds per hour, players and hours. <b>Normal luck</b> means your result was within the usual swing. About 1 night in 20 is a <b>Rare night</b>.</p><p>It’s an estimate of a finished night, not a prediction. Side bets aren’t included, and bets that change a lot make the swings bigger.</p>'],
+  ['What is the Edge calculator?','<p>It compares what you made hosting with what the house edge would expect from the bets that night. It’s part of Premium.</p><p>Find it in History, under each night you hosted. Add the average bet, rounds per hour, players and hours. <b>Normal luck</b> means your result was within the usual swing. About 1 night in 20 is a <b>Rare night</b>.</p><p>It’s an estimate of a finished night, not a prediction. Bets that change a lot make the swings bigger.</p>'],
+  ['How do I set what my games pay?','<p>Tap the ⋯ menu, then Edge calculator, and pick a game. Enter what each hand pays, any side bets, and the most one player can win on one hand. It’s part of Premium.</p><p>Lunaliti works out your house edge and fills it in for new nights in History. Side bets and your limit are included, so the edge changes with the bets you enter. Nights you already saved keep their numbers.</p>'],
   ['How do I run a session?','<ol><li>On Home, tap Start session.</li><li>Choose Hosting or Playing, then the location and the game.</li><li>If you’re hosting, add your players and their buy-ins.</li><li>Put in cash-outs, then tap End session. Every player needs one before you can close it.</li></ol><p>Forgot to track a night? Tap Log a past night on Home.</p>'],
   ['How do I fix a mistake?','<p>Open History and tap the session. You can change its details, players, buy-ins and cash-outs there. Your graph and stats update by themselves.</p>'],
   ['Put Lunaliti on your Home Screen','<p><b>iPhone:</b> open Lunaliti in Safari, tap Share (tap the three dots first if you don’t see it), then Add to Home Screen.</p><p><b>Android:</b> open it in Chrome, tap the menu, then Add to Home screen.</p><p>You may need to sign in once more the first time you open it from there.</p>'],
@@ -1687,7 +1715,7 @@ async function acctSaveAll(){
 function renderHeader(){
   const el=$('#hact');if(!el)return;
   el.innerHTML=`<button class="hbtn hdots" data-act="exp-menu" aria-label="Menu" aria-expanded="${S.expMenu?'true':'false'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`+
-    (S.expMenu?`<div class="hmenu" role="menu">${acctMenu()}${cloud.on()&&cloud.signedIn?`<button role="menuitem" data-act="help">${IC_HELP}<span>Help</span></button><button role="menuitem" data-act="sug-open">${IC_SUG}<span>Send a suggestion</span></button><a role="menuitem" href="legal/privacy.html" target="_blank" rel="noopener">${IC_PRIV}<span>Privacy policy</span></a>`:dataTools()}<div class="hsep"></div><button role="menuitemcheckbox" aria-checked="${S.skyMove}" data-act="sky-move" class="htog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Moving background</span><span class="tgl ${S.skyMove?'on':''}" aria-hidden="true"></span></button></div>`:'');
+    (S.expMenu?`<div class="hmenu" role="menu">${acctMenu()}${cloud.on()&&cloud.signedIn?`${IC_PAY()}<button role="menuitem" data-act="help">${IC_HELP}<span>Help</span></button><button role="menuitem" data-act="sug-open">${IC_SUG}<span>Send a suggestion</span></button><a role="menuitem" href="legal/privacy.html" target="_blank" rel="noopener">${IC_PRIV}<span>Privacy policy</span></a>`:dataTools()}<div class="hsep"></div><button role="menuitemcheckbox" aria-checked="${S.skyMove}" data-act="sky-move" class="htog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Moving background</span><span class="tgl ${S.skyMove?'on':''}" aria-hidden="true"></span></button></div>`:'');
 }
 function render(){
   gateSync();
@@ -2290,20 +2318,36 @@ function playerStats(){
   Object.values(S.sessions).filter(s=>s.status==='open').forEach(s=>pEntries(s).forEach(e=>{const r=m[e.pid]||(m[e.pid]={n:0,net:0,last:0});r.open=true;r.last=Math.max(r.last,s.startedAt)}));
   return m;
 }
+/* ---------- Ultimate Texas Hold'em odds for the Edge calculator, worked out outside the app on 2027-01-01 (programs in tools/odds/).
+   UTH_P: every outcome of one player's hand and its chance. Five characters, then the chance: final hand (0 royal, 1 straight flush, 2 quads,
+   3 full house, 4 flush, 5 straight, 6 trips, 7 less), raise (0 is 4x, 1 is 2x, 2 is 1x, 3 folded), result (0 won, 1 tied, 2 lost),
+   dealer has a pair or better (1 or 0), Pairs Bonus box (a none, then b to l in PAIRS order). Royals, straight flushes and quads are counted
+   exactly; the rest are heavy samples. Players follow the published simple strategy.
+   UTH_X: how two players' results at one table move together (covariance, upper half of a 25 x 25 table), from 24 million deals: the main game
+   at standard payouts, then a win with each Blind hand, each Trips hand, and each Pairs Bonus box ---------- */
+const UTH_P='0000a2.389e-6 0000b1.957e-8 0000c1.957e-8 0000d1.922e-8 0000e1.747e-8 0000f1.223e-8 0000g3.18e-8 0000h2.397e-7 0000i3.145e-8 0000j2.318e-7 0000k2.97e-8 0000l2.085e-7 0001a1.552e-5 0001b1.769e-7 0001c1.769e-7 0001d1.773e-7 0001e1.79e-7 0001f1.842e-7 0001g3.612e-7 0001h1.299e-6 0001i3.615e-7 0001j1.307e-6 0001k3.633e-7 0001l1.331e-6 0011a3.759e-7 0011b6.407e-8 0011c4.271e-9 0011d4.271e-9 0011e4.271e-9 0011f4.271e-9 0011g8.543e-9 0011h4.271e-9 0011i8.543e-9 0011j4.271e-9 0011k8.543e-9 0011l4.271e-9 0100a3.102e-7 0101a3.679e-6 0111a2.833e-7 0200a2.269e-7 0201a1.875e-6 0211a7.517e-7 0211b8.543e-9 1000a7.432e-6 1000b5.871e-7 1000c4.893e-8 1000d2.97e-8 1000e1.223e-8 1000f1.223e-8 1000g5.289e-8 1000h1.398e-8 1000i3.611e-8 1000j8.154e-9 1000k2.097e-8 1000l4.077e-9 1001a5.592e-5 1001b6.27e-6 1001c5.277e-7 1001d3.547e-7 1001e1.8e-7 1001f1.714e-7 1001g7.074e-7 1001h1.754e-7 1001i5.32e-7 1001j1.171e-7 1001k3.549e-7 1001l5.714e-8 1011a3.763e-6 1011b4.204e-7 1011c5.714e-8 1011d6.122e-8 1011e6.53e-8 1011f6.53e-8 1011g1.224e-7 1011h4.217e-8 1011i1.265e-7 1011j4.354e-8 1011k1.306e-7 1011l4.49e-8 1021a4.433e-7 1021b8.207e-8 1021c2.658e-9 1021d2.848e-9 1021e3.037e-9 1021f1.158e-8 1021g1.424e-8 1021h4.809e-9 1021i1.443e-8 1021j4.872e-9 1021k1.462e-8 1021l4.936e-9 1100a9.881e-6 1101a7.931e-5 1101b4.007e-8 1111a3.868e-6 1111b4.898e-9 1121a5.246e-7 1121b1.16e-9 1200a1.266e-5 1200b2.97e-8 1201a8.813e-5 1201b3.057e-7 1211a3.797e-6 1211b6.041e-8 1221a7.118e-7 1221b1.08e-8 2001a.0003366 2001b.0002961 2001c3.735e-5 2001d3.752e-5 2001e3.772e-5 2001f3.796e-5 2001g1.099e-5 2001h3.664e-6 2001i1.099e-5 2001j3.664e-6 2001k1.099e-5 2001l3.664e-6 2011a1.571e-5 2011b3.298e-6 2011c3.239e-7 2011d2.778e-7 2011e2.204e-7 2011f1.503e-7 2011g4.042e-7 2011h1.347e-7 2011i4.042e-7 2011j1.347e-7 2011k4.042e-7 2011l1.347e-7 2021a8.568e-6 2021b5.521e-6 2021c4.382e-7 2021d3.191e-7 2021e1.748e-7 2021f4.401e-9 2021g4.66e-10 2021h1.726e-10 2021i3.624e-10 2021j1.381e-10 2021k2.589e-10 2021l1.035e-10 2101a.000633 2101b3.392e-5 2111a2.875e-6 2111b4.328e-7 2121a7.55e-6 2121b7.614e-7 2201a2.748e-5 2201b3.007e-6 2211a4.364e-5 2221a4.903e-5 2221b4.09e-10 2301a1.046e-7 2311a2.717e-6 2321a1.231e-5 3001a.005576 3001b.002833 3001c.0003739 3001d.0003706 3001e.0003812 3001f.0003823 3001g.00018 3001h6.01e-5 3001i.0001793 3001j6.08e-5 3001k.0001769 3001l5.984e-5 3011a.0005423 3011b3.411e-5 3011c1.885e-6 3011d1.056e-6 3011e8.071e-7 3011f9.673e-8 3011g1.587e-5 3011h5.508e-6 3011i1.737e-5 3011j5.743e-6 3011k1.676e-5 3011l5.352e-6 3021a.0002639 3021b.0002231 3021c1.415e-5 3021d1.105e-5 3021e8.364e-6 3021f5.59e-6 3021g5.013e-6 3021h1.737e-6 3021i4.731e-6 3021j1.509e-6 3021k3.866e-6 3021l1.195e-6 3101a.01026 3101b.0002701 3111a.0004047 3111b6.226e-6 3121a.0006149 3121b3.088e-5 3201a.001352 3201b7.238e-5 3211a.0007994 3211b2.87e-8 3221a.000314 3221b1.097e-5 4000a.001519 4000b9.249e-5 4000c1.114e-5 4000d1.033e-5 4000e1.082e-5 4000f1.023e-5 4000g2.322e-5 4000h3.405e-5 4000i2.351e-5 4000j3.36e-5 4000k2.227e-5 4000l3.434e-5 4001a.007104 4001b.0004312 4001c6.209e-5 4001d6.336e-5 4001e6.683e-5 4001f6.689e-5 4001g.0001347 4001h.0001533 4001i.0001369 4001j.0001491 4001k.0001362 4001l.0001533 4011a.000294 4011b3.227e-5 4011c4.392e-6 4011d3.739e-6 4011e4.73e-6 4011f3.966e-6 4011g8.259e-6 4011h4.19e-6 4011i7.64e-6 4011j3.869e-6 4011k7.572e-6 4011l3.803e-6 4021a.0006792 4021b.0001598 4021c9.664e-6 4021d7.05e-6 4021e5.378e-6 4021f2.517e-6 4021g1.244e-5 4021h5.782e-6 4021i9.792e-6 4021j5.577e-6 4021k7.272e-6 4021l5.352e-6 4100a.001357 4100b5.825e-7 4101a.005298 4101b6.208e-6 4111a.000273 4111b6.291e-7 4121a.0008798 4121b3.94e-6 4200a.00151 4200b1.033e-5 4201a.007005 4201b3.631e-5 4211a.0003927 4211b5.648e-6 4221a.001679 4221b2.539e-5 5000a.002479 5000b.000153 5000c1.708e-5 5000d1.2e-5 5000e7.462e-6 5000f7.482e-6 5000g7.408e-5 5000h2.307e-5 5000i6.377e-5 5000j1.953e-5 5000k5.344e-5 5000l1.566e-5 5001a.007499 5001b.0004112 5001c4.635e-5 5001d3.508e-5 5001e2.544e-5 5001f2.608e-5 5001g.0002267 5001h6.953e-5 5001i.0002058 5001j6.429e-5 5001k.0001858 5001l5.77e-5 5011a.001525 5011b.0001485 5011c1.664e-5 5011d1.735e-5 5011e1.674e-5 5011f1.631e-5 5011g4.273e-5 5011h1.47e-5 5011i4.315e-5 5011j1.155e-5 5011k3.879e-5 5011l1.131e-5 5021a.000808 5021b6.83e-5 5021c5.154e-6 5021d4.699e-6 5021e4.486e-6 5021f7.407e-6 5021g2.256e-5 5021h8.442e-6 5021i2.256e-5 5021j7.104e-6 5021k2.086e-5 5021l6.76e-6 5100a.001409 5101a.004112 5101b1.711e-6 5111a.00128 5111b1.307e-6 5121a.0006502 5121b5.96e-7 5200a.005092 5200b8.565e-6 5201a.01486 5201b2.016e-5 5211a.002422 5211b1.773e-5 5221a.001644 5221b8.067e-6 6000b.001599 6000c.0002001 6000d.0002056 6000e.0002055 6000f.000207 6001a.00973 6001b.002162 6001c.000272 6001d.0002771 6001e.0002743 6001f.0002767 6001g.000329 6001h.0001088 6001i.0003305 6001j.0001161 6001k.000338 6001l.0001087 6011a.0003317 6011g6.509e-6 6011h1.9e-6 6011i4.145e-6 6011j1.312e-6 6011k2.02e-6 6011l6.206e-7 6021a.002528 6021b.0004893 6021c5.61e-5 6021d5.217e-5 6021e4.612e-5 6021f4.611e-5 6021g6.809e-5 6021h2.186e-5 6021i6.498e-5 6021j2.186e-5 6021k6.322e-5 6021l1.966e-5 6100b.0001246 6101a.01487 6101b.0001628 6111a.0002561 6121a.00134 6121b3.169e-5 6200b8.244e-5 6201a.002797 6201b.0001077 6211a.000715 6221a.002983 6221b2.076e-5 6301a.0002645 6311a.0003437 6321a.003635 7000a.04139 7000b.004315 7000c.000538 7000d.0005357 7000e.000554 7000f.0005482 7000g.001462 7000h.0004497 7000i.001486 7000j.0004527 7000k.00148 7000l.0004562 7001a.08542 7001b.0109 7001c.00188 7001d.002023 7001e.002182 7001f.00234 7001g.003294 7001h.001045 7001i.003359 7001j.001085 7001k.003471 7001l.001098 7010a.000869 7010g1.52e-5 7010h4.472e-6 7010i1.578e-5 7010j4.591e-6 7010k1.57e-5 7010l4.673e-6 7011a.005473 7011b.0002034 7011c4.093e-6 7011d3.364e-6 7011e3.427e-6 7011f3.454e-6 7011g9.578e-5 7011h3.061e-5 7011i8.057e-5 7011j2.685e-5 7011k7.712e-5 7011l2.276e-5 7020a.003661 7020g2.309e-5 7020h7.027e-6 7020i1.21e-5 7020j3.73e-6 7021a.1088 7021b.01169 7021c.0009089 7021d.0008095 7021e.0007253 7021f.0006065 7021g.003057 7021h.0009738 7021i.003045 7021j.0009739 7021k.002991 7021l.000923 7100a.03915 7101a.06074 7101b.0002263 7110a3.183e-5 7111a.004475 7111b3.135e-5 7120a.000213 7121a.06264 7121b.0003428 7200a.02488 7200b.0005142 7201a.04578 7201b.0005275 7210a.0006358 7211a.01007 7211b1.617e-5 7220a.001713 7221a.08837 7221b.001575 7300a.00728 7300b2.891e-5 7301a.006373 7301b3.513e-8 7310a.002584 7311a.005555 7311b7.837e-6 7320a.0219 7321a.1435 7321b.0001814';
+const UTH_X='4.36 1.68e-5 .000226 .00145 .019 .0155 .0126 1.68e-5 .00027 .00176 .0136 .00885 -.00475 .0188 .000473 -8.52e-5 -8.48e-5 -.000103 -.00012 -.000261 1.79e-6 -.00021 -3.35e-5 -.000289 -8.05e-5 -8.85e-10 1.8e-7 -2.46e-8 -1.72e-7 4.28e-6 5.6e-7 -9.27e-10 2.21e-7 -2.93e-8 -2.51e-7 7.41e-6 1.94e-6 -6.23e-7 1.71e-8 -9.29e-8 1.16e-8 -5.1e-8 -5.08e-8 -8.23e-8 -6.41e-9 -4e-8 -6.27e-9 -1.23e-7 -4.82e-8 2.39e-6 -2.39e-7 -2.56e-6 3.73e-5 7.21e-6 1.79e-7 2.97e-6 -2.8e-7 -3.31e-6 6.01e-5 2.27e-5 -5.44e-6 -2.11e-7 -5.53e-8 -2.18e-7 1.97e-7 1.99e-7 2.6e-7 3.03e-7 4.73e-7 1.38e-7 3.05e-7 -1.77e-7 4.43e-5 .000208 -2.48e-5 -4.44e-5 -2.68e-8 -2.6e-7 8.23e-5 .000308 -2.85e-5 -5.56e-5 .000543 5.02e-6 1.07e-6 8.41e-7 2.11e-7 4.06e-7 -4.49e-7 2.06e-7 -9e-7 -3.49e-7 -4.26e-7 -1.95e-7 .0019 -.000242 -.00054 -2.04e-7 -2.87e-6 .000204 .00198 -.000308 -.000705 .00264 4.88e-5 4.32e-6 2.24e-6 2.53e-6 3.03e-6 -1.72e-6 -4.5e-7 -3.51e-6 -1.26e-6 -1.92e-6 -3.02e-7 .00358 -.000149 4.24e-6 3.69e-5 -2.88e-5 -.000329 .00402 -.000128 -.000423 -8.57e-6 3.61e-7 -1.6e-6 1.83e-7 -2.93e-6 1.83e-6 4.22e-6 7.99e-7 1.97e-6 -3.83e-6 1.59e-6 .00309 5.07e-7 6.7e-6 -5.02e-5 -.000665 -.000318 .00329 -.000767 -6.44e-5 -3.04e-6 3.26e-6 1.37e-5 1.28e-5 1.32e-5 1.48e-6 1.85e-5 7.06e-6 3.28e-5 8.64e-6 1.42e-6 2.2e-7 -3.17e-8 -2.88e-7 7.37e-6 1.88e-6 -6.92e-7 8.44e-8 -7.85e-8 2.61e-8 -5.74e-8 -5.72e-8 -7.43e-8 -1.07e-8 -5.29e-8 -1.05e-8 -1.36e-7 -3.16e-8 1.55e-5 -3.03e-7 -3.66e-6 6.02e-5 2.24e-5 -6.06e-6 -1.01e-7 -7.55e-8 -1.97e-7 1.98e-7 2.21e-7 2.19e-7 3.66e-7 5.16e-7 1.18e-7 2.65e-7 -1.35e-7 .000239 .000304 -3.32e-5 -6.28e-5 .000535 5.85e-6 1.13e-6 8.62e-7 1.47e-7 6.15e-7 -5.4e-7 2.11e-7 -8.43e-7 -3.84e-7 -5.98e-7 -3.15e-7 .00351 -.000388 -.000846 .00339 5.87e-5 4.93e-6 3.54e-6 3.32e-6 4.17e-6 -1.91e-6 -5.94e-7 -3.29e-6 -1.76e-6 -2.23e-6 -5.21e-7 .00614 -.000233 -.000525 -1.04e-5 1.8e-7 -1.19e-6 -5.54e-8 -2.97e-6 4.68e-7 4.18e-6 5.03e-7 1.55e-6 -4.7e-6 2.25e-6 .00691 -.00103 -7.9e-5 -4.17e-6 4.14e-6 1.87e-5 1.63e-5 1.62e-5 2e-6 2.55e-5 9.21e-6 4.17e-5 1.14e-5 .00758 6.06e-5 8.71e-6 6.42e-6 5.49e-6 1.32e-6 5.53e-6 -3.54e-7 -8.57e-7 -5.37e-7 -7.68e-7 8.48e-7 -2.17e-5 1.64e-5 1.79e-5 1.53e-5 1.2e-5 2.88e-5 8.72e-6 2.76e-5 1.06e-5 2.86e-5 8.03e-6 -1.66e-5 1.65e-6 1.49e-6 1.59e-7 -1.82e-5 -6.3e-6 3.7e-6 1.27e-6 2.94e-6 1.44e-6 -1.7e-5 1.07e-6 1.72e-6 2.97e-6 1.75e-6 -1.94e-5 -5.79e-6 4.71e-6 1.06e-6 -1.7e-5 2.16e-6 4.13e-6 1.42e-6 3.42e-6 5.9e-7 -1.83e-5 -6.03e-6 -1.65e-5 -1.85e-5 -6.5e-6 -1.91e-5 -6.27e-6 -1.85e-5 -5.91e-6 -3.2e-5 -1.28e-5 -1.62e-5 -4.12e-6 -1.71e-5 -4.66e-6 -1.98e-6 -3.99e-6 -2.09e-6 -4.35e-6 -1.26e-6 -2.87e-5 -1.25e-5 -1.67e-5 -5.56e-6 -1.57e-6 -5.35e-6 -2.12e-6 -2.97e-5 -1.12e-5 -2.16e-6';
 /* ---------- Edge calculator (Premium): what the house should have made on a finished night, next to what it did make.
    It looks back at one night and never predicts the next. Hosting sessions only. The bet details are saved on the session as
    s.edge = {bet, rounds, seats, hours, pct, kind}; they are optional, and the net rule (houseNet) doesn't use them.
+   With payouts saved for the game (19-payouts.js), pct is the overall edge, side bets and limit included, and there is more, all optional:
+   sides [{name, bet, pct}] and max, maxGain ($ a hand) for the breakdown, v and c (this night's swings in dollars squared) for the label, lv
+   (blackjack level), and own when the host typed the edge. They are fixed when saved, so changing payouts later never changes an old night.
    V is how much one hand swings and C is how much two players' hands move together (they face the same dealer), both in bets squared.
    Checked with simulations on 2027-01-01: blackjack 1.315 and 0.483 (6 decks, basic strategy); Ultimate Texas Hold'em, in Antes, 24.6 and
-   4.35 (edge came out at 2.25%, the published figure is 2.185%). Side bets are left out ---------- */
+   4.35 (edge came out at 2.25%, the published figure is 2.185%) ---------- */
 const EDGE={bj:{n:'Blackjack',rounds:60,pct:1,V:1.32,C:.48,hint:'First bet per hand'},uth:{n:'Ultimate Texas Hold’em',rounds:30,pct:2.185,V:24.6,C:4.35,hint:'The Ante only'},other:{n:'Something else',hint:'Per round'}};
 /* the three levels are for blackjack that pays 3:2 */
-const EDGE_MAX={bet:1e6,rounds:600,seats:50,hours:100,pct:100},EDGE_LV=[['Strong',.5],['Average',1],['Casual',2]];
-const edgeOk=e=>!!e&&typeof e==='object'&&['bj','uth','other'].includes(e.kind)&&Object.keys(EDGE_MAX).every(k=>typeof e[k]==='number'&&e[k]>0&&e[k]<=EDGE_MAX[k]);
+const EDGE_MAX={bet:1e6,rounds:600,seats:50,hours:100,pct:10000},EDGE_LV=[['Strong',.5],['Average',1],['Casual',2]];
+const edgeOk=e=>!!e&&typeof e==='object'&&['bj','uth','other'].includes(e.kind)&&Object.keys(EDGE_MAX).every(k=>typeof e[k]==='number'&&(k==='pct'?Math.abs(e[k])<=EDGE_MAX.pct:e[k]>0&&e[k]<=EDGE_MAX[k]));
 function edgeOf(s){
   const e=s.edge;if(isPlay(s)||!edgeOk(e)||!(s.entries||[]).length||s.entries.some(x=>pNet(x)===null))return null;
   const r=e.rounds*e.hours,k=EDGE[e.kind];
-  return {exp:e.bet*r*e.seats*e.pct/100,act:houseNet(s),v:k.V?e.bet*e.bet*r*(e.seats*k.V+e.seats*Math.max(0,e.seats-1)*k.C):0}}
+  return {exp:e.bet*r*e.seats*e.pct/100,act:houseNet(s),v:!k.V?0:isNum(e.v)&&e.v>0&&isNum(e.c)?Math.max(0,r*(e.seats*e.v+e.seats*Math.max(0,e.seats-1)*e.c)):e.bet*e.bet*r*(e.seats*k.V+e.seats*Math.max(0,e.seats-1)*k.C)}}
+/* where the expected result comes from, when side bets or the limit are part of it */
+const edSides=e=>(Array.isArray(e?.sides)?e.sides:[]).filter(x=>x&&typeof x.name==='string'&&isNum(x.bet)&&x.bet>0&&isNum(x.pct));
+function edParts(e,exp){if(e.own)return '';const h=e.rounds*e.hours*e.seats,L=edSides(e).map(x=>[x.name,h*x.bet*x.pct/100]);if(isNum(e.maxGain)&&e.maxGain*h>=.5)L.push([`Your ${money(num(e.max),false)} limit`,h*e.maxGain]);
+  if(!L.length)return '';return `<h4 class="po-h4">Where the ${edR(exp)} comes from</h4>${[['Main game',exp-L.reduce((a,x)=>a+x[1],0)],...L].map(([n,v])=>`<div class="po-ln"><span>${esc(n)}</span><b>${edR(v)}</b></div>`).join('')}`}
 /* the last night of the same game that has details: where the starting values and the kind of game come from */
 function edgeLast(s){const g=(s.game||'').trim().toLowerCase();
   return Object.values(S.sessions).filter(x=>x.id!==s.id&&!isPlay(x)&&edgeOk(x.edge)&&(x.game||'').trim().toLowerCase()===g).sort((a,b)=>b.startedAt-a.startedAt)[0]?.edge||null}
@@ -2325,7 +2369,7 @@ function edgeCard(s){
   const L=edgeOf(s);
   if(!L)return `<section class="edg">${edHead()}<p><b>${q}</b> ${edgeOk(s.edge)?'Fill in every cash-out to see the result again.':'Add the average bet and a few details to see what the house should have made.'}</p><div class="edg-btns"><button class="gf-go" data-act="edge-open" data-id="${s.id}">${edgeOk(s.edge)?'Edit':'Add'} bet details</button></div></section>`;
   const z=L.v?(L.act-L.exp)/Math.sqrt(L.v):0;
-  return `<section class="edg">${edHead(L.v?edLabel(z):'',edTone(z))}${edBody(L)}<div class="edg-f"><span>An estimate. Side bets aren’t included.</span><button data-act="edge-open" data-id="${s.id}">Edit details</button></div></section>`}
+  return `<section class="edg">${edHead(L.v?edLabel(z):'',edTone(z))}${edBody(L)}${edParts(s.edge,L.exp)}<div class="edg-f"><span>${isNum(s.edge.v)||edSides(s.edge).length?`An estimate over ${Math.round(s.edge.rounds*s.edge.hours*s.edge.seats).toLocaleString()} hands.`:'An estimate. Side bets aren’t included.'}</span><button data-act="edge-open" data-id="${s.id}">Edit details</button></div></section>`}
 /* the line under a hosted night in the History list */
 function edgeLine(s){
   if(isPlay(s)||!(s.entries||[]).length)return '';
@@ -2335,17 +2379,26 @@ function edgeFit(){document.querySelectorAll('.edg-two b').forEach(fitOne)}
 
 /* ---------- the bet details sheet ---------- */
 const edS=n=>String(Math.round(n*1000)/1000);
-function edgeStart(f,kind,from){const k=EDGE[kind];f.kind=kind;f.bet=from?edS(from.bet):'';f.rounds=from?edS(from.rounds):k.rounds?String(k.rounds):'';f.pct=from?edS(from.pct):k.pct?String(k.pct):''}
+function edgeStart(f,kind,from){const k=EDGE[kind];f.kind=kind;f.bet=from?edS(from.bet):'';f.rounds=from?edS(from.rounds):k.rounds?String(k.rounds):'';f.pct=from?edS(from.pct):k.pct?String(k.pct):'';f.lv=from?.lv||payRec(f.game)?.bj?.lv||1;f.sb={};edSides(from).forEach(x=>f.sb[x.name]=edS(x.bet));
+  f.mode=paySet(payRec(f.game),kind)?'auto':'std';edgeFill(f)}
+/* the edge from the saved payouts at the bets typed so far; null while a box is empty or wrong */
+function edgeCalc(f){const r=payRec(f.game),bet=readUsd(f.bet),b={};for(const x of paySides(r,f.kind)){b[x.name]=readUsd(f.sb[x.name]);if(isNaN(b[x.name]))return null}return payCalc(r,f.kind,bet,b,f.lv)}
+function edgeFill(f){if(f.mode==='auto'){const c=edgeCalc(f);f.pct=c?c.pct.toFixed(2):''}}
+function edgeSwitch(kind){const f=S.edge.f,bet=f.bet;if(kind===f.kind)return;edgeStart(f,kind);if(bet)f.bet=bet;f.was=null;edgeFill(f);S.edge.ask=false;S.edge.err=''}
+/* back from the payouts page */
+function edgeFresh(){const a=S.edge,f=a.f,k=payRec(f.game)?.kind;if(k&&k!==f.kind&&EDGE[k])edgeSwitch(k);if(paySet(payRec(f.game),f.kind)){if(f.mode==='std')f.mode=a.edit?'kept':'auto'}else f.mode='std';edgeFill(f);a.err=''}
+const edNote=f=>f.mode==='auto'?`${f.kind==='uth'?'Of the Ante, side':'Of each bet, side'} bets and max payout included. Changes with your bets.`:f.mode==='own'?'Your own number. <button class="po-lk" data-act="edge-mine">Use my payouts</button>':f.mode==='kept'?'Saved with this night. <button class="po-lk" data-act="edge-mine">Use my payouts</button>':f.kind==='uth'?'Of the Ante, if they play perfectly. Most players give up more':f.kind==='bj'?'For 3:2 blackjack. Change it if you know yours':'Percent of each bet the house keeps';
 /* a game whose whole name says what it is isn't asked about. Capitals, spaces, hyphens and apostrophes don't matter; "Free Bet Blackjack" or
    "Spanish 21" have other odds, so those are asked once. A kind the host picked before always wins (edgeLast) */
 const EDGE_NAMES={ultimatetexasholdem:'uth',ultimateholdem:'uth',uth:'uth',blackjack:'bj',bj:'bj'};
 function edgeKind(g){const k=String(g||'').toLowerCase().replace(/[\s\-\u2010-\u2015\u2212'\u2018\u2019\u02bc`\u00b4]/g,'');return Object.hasOwn(EDGE_NAMES,k)?EDGE_NAMES[k]:''}
+/* f.mode: 'std' (no payouts saved for this game), 'auto' (the edge comes from them and follows the bets), 'own' (the host typed one) or
+   'kept' (a saved night, left as it was until its bets change) */
 function openEdge(id){
   const s=S.sessions[id];if(!s||isPlay(s)||premLocked())return;
-  const own=edgeOk(s.edge)?s.edge:null,last=own||edgeLast(s),f={seats:own?edS(own.seats):String((s.entries||[]).length||''),hours:own?edS(own.hours):edS(Math.max(0,Math.round((s.endedAt-s.startedAt)/36e3)/100)||'')};
-  const named=edgeKind(s.game);
-  if(last)edgeStart(f,last.kind,last);else if(named)edgeStart(f,named);else f.kind='';
-  S.edge={id,f,ask:!last&&!named,edit:!!own,anim:!S.edge};renderEdge()}
+  const own=edgeOk(s.edge)?s.edge:null,last=own||edgeLast(s),kind=own?own.kind:kindOf(s.game,last),f={game:s.game||'',seats:own?edS(own.seats):String((s.entries||[]).length||''),hours:own?edS(own.hours):edS(Math.max(0,Math.round((s.endedAt-s.startedAt)/36e3)/100)||''),sb:{}};
+  if(kind){edgeStart(f,kind,last&&last.kind===kind?last:null);if(own&&f.mode==='auto'){f.was=own;f.mode=own.own?'own':'kept';f.pct=isNum(own.v)&&!own.own?own.pct.toFixed(2):edS(own.pct)}}else f.kind='';
+  S.edge={id,f,ask:!kind,edit:!!own,anim:!S.edge};renderEdge()}
 function edgeClose(){S.edge=null;renderEdge()}
 function renderEdge(){
   const root=topRoot('edge-root'),a=S.edge,s=a&&S.sessions[a.id];
@@ -2355,13 +2408,13 @@ function renderEdge(){
     <div class="gf-head"><button class="gf-x" data-act="edge-close" aria-label="Close">×</button><b>${name}</b><span style="min-width:44px"></span></div>${body}${foot}</div>`;
   if(a.view){root.innerHTML=sheet(dfmt(s.startedAt,{weekday:'short',month:'short',day:'numeric'}),`<div class="gf-body acct-body edg-view">${edgeCard(s)}</div>`);pageLock();edgeFit();return}
   const f=a.f,k=EDGE[f.kind];
-  const inp=(id,l,h,pre='')=>`<label class="edg-in"><span>${l}</span><div class="edg-box">${pre?`<i>${pre}</i>`:''}<input id="ed-${id}" inputmode="decimal" autocomplete="off" maxlength="9" value="${esc(f[id])}"></div><small>${h}</small></label>`;
-  const base=edS(num(f.pct));
+  const inp=(id,l,h,pre='')=>`<label class="edg-in"><span>${l}</span><div class="edg-box">${pre?`<i>${pre}</i>`:''}<input id="ed-${id}" inputmode="decimal" autocomplete="off" maxlength="9" value="${esc(f[id])}"></div>${h?`<small>${h}</small>`:''}</label>`;
+  const auto=f.mode==='auto',sides=k&&f.mode!=='std'?paySides(payRec(f.game),f.kind):[],base=auto?edS(f.lv):edS(num(f.pct)),sd=(x,i)=>`<label class="edg-in"><span>Average ${esc(x.name.replace('Ultimate ',''))}</span><div class="edg-box"><i>$</i><input id="ed-s${i}" data-n="${esc(x.name)}" inputmode="decimal" autocomplete="off" maxlength="9" value="${esc(f.sb[x.name]||'')}"></div></label>`;
   root.innerHTML=sheet('Bet details',`<div class="gf-body acct-body edg-form">
       ${a.ask?`<h3 id="ed-l1">What kind of game is “${esc(s.game||'Session')}”?</h3><div class="pills" role="radiogroup" aria-labelledby="ed-l1">${Object.keys(EDGE).map(x=>`<button class="pill ${x===f.kind?'on':''}" role="radio" aria-checked="${x===f.kind}" data-act="edge-kind" data-k="${x}">${EDGE[x].n}</button>`).join('')}</div><small class="edg-hint">Only asked once per game.</small>`:''}
-      ${k?`<div class="edg-grid">${inp('bet','Average bet',k.hint,'$')}${inp('rounds','Rounds per hour','A rough guess')}${inp('seats','Average players','In a typical round')}${inp('hours','Hours dealt','Take out any breaks')}</div>
+      ${k?`<div class="edg-grid">${sides.length?`${inp('bet',f.kind==='uth'?'Average Ante':'Average bet',f.kind==='uth'?'':k.hint,'$')}${sides.map(sd).join('')}<small class="po-avg">For side bets, average over every hand, counting 0 when a player skips it. ${f.kind==='uth'?'The Blind is always the same as the Ante.':''}</small>`:inp('bet','Average bet',k.hint,'$')}${inp('rounds','Rounds per hour','A rough guess')}${inp('seats','Average players','In a typical round')}${inp('hours','Hours dealt','Take out any breaks')}</div>
       ${f.kind==='bj'?`<h3>How well do they play?</h3><div class="edg-seg" role="radiogroup" aria-label="How well do they play?">${EDGE_LV.map(([n,v])=>`<button class="${edS(v)===base?'on':''}" role="radio" aria-checked="${edS(v)===base}" data-act="edge-lv" data-v="${v}"><b>${n}</b><small>${v}% edge</small></button>`).join('')}</div>`:''}
-      <div class="edg-pct"><label for="ed-pct">House edge<small>${f.kind==='uth'?'Of the Ante, if they play perfectly. Most players give up more':f.kind==='bj'?'For 3:2 blackjack. Change it if you know yours':'Percent of each bet the house keeps'}</small></label><div class="edg-box"><input id="ed-pct" inputmode="decimal" autocomplete="off" maxlength="6" value="${esc(f.pct)}"><i>%</i></div></div>`:''}
+      <div class="edg-pct"><div><label for="ed-pct">House edge</label><small id="ed-note">${edNote(f)}</small></div><div class="edg-box"><input id="ed-pct" inputmode="decimal" autocomplete="off" maxlength="8" value="${esc(f.pct)}"><i>%</i></div></div>${f.mode==='std'&&f.kind!=='bj'?'<button class="po-lk" data-act="pay-set">Work it out from your payouts</button>':''}`:''}
       ${a.ask?'':`<div class="edg-kind"><span>Game type: <b>${k.n}</b></span><button data-act="edge-change">Change</button></div>`}
     </div>`,`<div class="su-foot"><div class="err" id="ed-err" role="alert">${esc(a.err||'')}</div>${a.edit?'<button class="edg-txt edg-del" data-act="edge-del">Remove details</button>':''}<button class="gf-go" data-act="edge-save" ${k?'':'disabled'}>${a.edit?'Save':'See result'}</button></div>`);
   root.querySelector('.edg-form').scrollTop=a.top?0:top;a.top=false;pageLock()}
@@ -2375,22 +2428,235 @@ function edgeTap(act,b){
   if(act==='edge-close'){edgeClose();return}
   if(act==='edge-view'){const x=S.sessions[b.dataset.id];if(!x)return;if(premLocked()||edgeOk(x.edge)){S.edge={id:x.id,view:true,anim:true};renderEdge()}else openEdge(x.id);return}
   if(!s)return;const f=a.f;
-  if(act==='edge-kind'){if(b.dataset.k!==f.kind){const bet=f.bet;edgeStart(f,b.dataset.k);if(bet)f.bet=bet}a.err=''}
-  else if(act==='edge-change'){a.ask=true;a.top=true}
-  else if(act==='edge-lv'){f.pct=edS(+b.dataset.v);a.err=''}
+  if(act==='edge-kind'){if(b.dataset.k!==f.kind){edgeSwitch(b.dataset.k);a.ask=true}a.err=''}
+  else if(act==='edge-change'){openKind(f.game,f.kind,'edge');return}
+  else if(act==='edge-mine'){f.mode='auto';edgeFill(f);a.err=''}
+  else if(act==='edge-lv'){f.lv=+b.dataset.v;if(f.mode==='std')f.pct=edS(f.lv);else{f.mode='auto';edgeFill(f)}a.err=''}
   else if(act==='edge-del'){delete s.edge;save('sessions',s,0);edgeClose();render();return}
   else if(act==='edge-save'){
     const e={kind:f.kind},N={bet:'average bet',rounds:'rounds per hour',seats:'average players',hours:'hours dealt',pct:'house edge'};let bad='';
-    for(const k of Object.keys(EDGE_MAX)){const v=Math.round(edNum(k,f[k])*1000)/1000;e[k]=v;if(!bad&&!(v>0))bad=`Enter the ${N[k]}.`;else if(!bad&&v>EDGE_MAX[k])bad=`Check the ${N[k]}. That looks too high.`}
+    const sides=f.mode==='std'?[]:paySides(payRec(f.game),f.kind),calc=f.mode==='std'?null:edgeCalc(f),t=String(f.pct).trim().replace('−','-').replace(/^(-?\d+),(\d{1,3})$/,'$1.$2');
+    for(const k of Object.keys(EDGE_MAX)){if(k==='pct')continue;const v=Math.round(edNum(k,f[k])*1000)/1000;e[k]=v;if(!bad&&!(v>0))bad=`Enter the ${N[k]}.`;else if(!bad&&v>EDGE_MAX[k])bad=`Check the ${N[k]}. That looks too high.`}
+    for(const x of sides)if(!bad&&isNaN(readUsd(f.sb[x.name])))bad=`Check the average ${x.name} bet. Use a dollar amount, or leave it blank.`;
+    e.pct=f.mode==='auto'?calc?.pct:f.mode==='kept'?f.was?.pct??num(t):/^-?(\d+\.?\d*|\.\d+)$/.test(t)?+t:NaN;
+    if(!bad&&!isNum(e.pct))bad='Enter the house edge.';else if(!bad&&Math.abs(e.pct)>(f.mode==='own'||f.mode==='std'?1000:EDGE_MAX.pct))bad='Check the house edge. That looks too high.';
     if(bad){a.err=bad;renderEdge();return}
-    s.edge={bet:e.bet,rounds:e.rounds,seats:e.seats,hours:e.hours,pct:e.pct,kind:e.kind};save('sessions',s,0);edgeDone(s);return}
+    const n={bet:e.bet,rounds:e.rounds,seats:e.seats,hours:e.hours,pct:Math.round(e.pct*1e4)/1e4,kind:e.kind},dp=x=>Math.round(x*1e4)/1e4;
+    if(f.mode==='kept'){if(f.was)['sides','lv','v','c','own','max','maxGain'].forEach(k=>{if(f.was[k]!==undefined)n[k]=f.was[k]})}
+    else if(calc){const L=calc.sides.filter(x=>x.bet>0).map(x=>({name:x.name,bet:x.bet,pct:dp(x.e*100)}));if(L.length)n.sides=L;if(f.kind==='bj')n.lv=f.lv;
+      if(f.kind!=='other'){n.v=dp(calc.v);n.c=dp(calc.c)}if(f.mode==='own')n.own=true;else if(calc.max){n.max=calc.max;n.maxGain=Math.round(calc.gain*1e6)/1e6}}
+    s.edge=n;save('sessions',s,0);edgeDone(s);return}
   renderEdge()}
-function edgeInput(el){const a=S.edge;if(!a)return;a.f[el.id.slice(3)]=el.value;a.err='';const e=$('#ed-err');if(e)e.textContent='';
+function edgeInput(el){const a=S.edge;if(!a)return;const f=a.f,id=el.id.slice(3),side=/^s\d+$/.test(id);if(side)f.sb[el.dataset.n]=el.value;else f[id]=el.value;a.err='';const e=$('#ed-err');if(e)e.textContent='';
+  /* typing over the edge makes it the host's own number; changing a bet works it out again */
+  if(f.mode!=='std'){const was=f.mode;if(id==='pct')f.mode='own';else if(f.mode==='kept'&&(side||(id==='bet'&&isNum(f.was?.v))))f.mode='auto';
+    if(f.mode==='auto'&&(side||id==='bet')){edgeFill(f);const p=$('#ed-pct');if(p)p.value=f.pct}if(f.mode!==was){const n=$('#ed-note');if(n)n.innerHTML=edNote(f)}if(f.kind==='bj')return}
   if(el.id==='ed-pct'){const p=edS(edNum('pct',el.value));document.querySelectorAll('[data-act=edge-lv]').forEach(x=>{const on=edS(+x.dataset.v)===p;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})}}
 /* the details belong to one game: picking another game for the night puts them aside, and picking the first one again brings them back */
 const edgeAside={};
 function edgeGame(s,was){const k=x=>s.id+'|'+(x||'').toLowerCase();if(k(was)===k(s.game))return;
   if(s.edge)edgeAside[k(was)]=s.edge;const b=edgeAside[k(s.game)];if(b)s.edge=b;else delete s.edge}
+/* ---------- Payouts (Premium): what each of the host's games pays, and the house edge that comes from it. Opened from the menu as
+   "Edge calculator". One record per game in S.payouts, synced like players and sessions (col 'payouts'):
+   {id, game, kind, max, uth:{blind,trips,pairs}, bj:{pays,lv}, bets:[{name,rows:[{n,pay,ch}],push}], ex:[ante,trips,pairs]}
+   A payout is "to 1": 8 wins $8 on a $1 bet. null is not filled in yet and -1 doesn't pay (pairs only). ch and push are chances, 0 to 1.
+   The app keeps the payouts, never the edge. The net rule doesn't use any of this ---------- */
+const HANDS=['Royal flush','Straight flush','Four of a kind','Full house','Flush','Straight','Three of a kind'],HAND_N=[4324,37260,224848,3473184,4047644,6180020,6461620],HAND_ALL=133784560;
+const PAIRS=['Pocket 2s to 10s','JJ','QQ','KK','AA','AJo','AJs','AQo','AQs','AKo','AKs'],PAIR_N=[54,6,6,6,6,12,4,12,4,12,4],PAIR_ALL=1326;
+const UTH_STD={blind:[500,50,10,3,1.5,1],trips:[50,40,30,8,6,5,3]},UTH_EDGE=.02185,TRIPS='Trips',UPB='Ultimate Pairs Bonus';
+/* the chance a player has blackjack and the dealer doesn't (6 decks) */
+const BJ_NAT=.04532;
+const PO_MAX=1e5;
+/* ids start with g_ because older versions of the app take any record with the id "games" for the list of games */
+const payKey=g=>'g_'+String(g||'').replace(/\s+/g,' ').trim().toLowerCase().slice(0,90);
+const payRec=g=>(S.payouts||{})[payKey(g)]||null;
+const isNum=x=>typeof x==='number'&&isFinite(x);
+const goodPay=x=>isNum(x)&&x>=-1&&x<=PO_MAX;
+const payBetOk=b=>!!b&&Array.isArray(b.rows)&&b.rows.length>0&&b.rows.every(r=>r&&goodPay(r.pay)&&isNum(r.ch)&&r.ch>0)&&b.rows.reduce((a,r)=>a+r.ch,+b.push||0)<=1+1e-9;
+/* has this game payouts to work with? A record can also hold only the kind of game the host picked */
+function paySet(rec,kind){if(!rec)return false;
+  if(kind==='uth')return !!rec.uth&&['blind','trips'].every(k=>Array.isArray(rec.uth[k])&&rec.uth[k].length===UTH_STD[k].length&&rec.uth[k].every(goodPay));
+  if(kind==='bj')return !!rec.bj&&goodPay(rec.bj.pays);
+  return kind==='other'&&payBetOk((rec.bets||[])[0])}
+const pairsFull=p=>Array.isArray(p)&&p.length===PAIRS.length&&p.every(goodPay);
+function betStats(b){const win=b.rows.reduce((a,r)=>a+r.ch,0),lose=Math.max(0,1-win-(+b.push||0)),e=lose-b.rows.reduce((a,r)=>a+r.ch*r.pay,0);
+  return {e,v:lose+b.rows.reduce((a,r)=>a+r.ch*r.pay*r.pay,0)-e*e,over:(bet,L)=>L>0?b.rows.reduce((a,r)=>a+r.ch*Math.max(0,r.pay*bet-L),0):0}}
+const tripsEdge=t=>1-HAND_N.reduce((a,n,i)=>a+n*(t[i]+1),0)/HAND_ALL,pairsEdge=p=>1-PAIR_N.reduce((a,n,i)=>a+n*(p[i]+1),0)/PAIR_ALL;
+/* the side bets a game has, in order: {name, e} where e is the house edge of that bet alone */
+function paySides(rec,kind){if(!paySet(rec,kind))return [];const L=[];
+  if(kind==='uth'){L.push({name:TRIPS,e:tripsEdge(rec.uth.trips)});if(pairsFull(rec.uth.pairs))L.push({name:UPB,e:pairsEdge(rec.uth.pairs)})}
+  (rec.bets||[]).slice(kind==='other'?1:0).forEach(b=>{if(payBetOk(b))L.push({name:b.name,e:betStats(b).e,own:b})});return L}
+let uthTab=null;
+function uthData(){if(uthTab)return uthTab;const rows=UTH_P.split(' ').map(x=>[+x[0],+x[1],+x[2],+x[3],x.charCodeAt(4)-97,+x.slice(5)]),v=UTH_X.split(' ').map(Number),X=[];let n=0;
+  for(let i=0;i<25;i++)X.push([]);for(let i=0;i<25;i++)for(let j=i;j<25;j++)X[i][j]=X[j][i]=v[n++];
+  const win=UTH_STD.blind.map((_,h)=>rows.reduce((a,r)=>a+(r[0]===h&&r[1]<3&&r[2]===0?r[5]:0),0)),t={rows,X,win},z=rows.map(r=>[uthMain(r,UTH_STD.blind),r[5]]),m=z.reduce((a,[x,p])=>a+x*p,0);
+  t.v0=z.reduce((a,[x,p])=>a+x*x*p,0)-m*m;return uthTab=t}
+/* what one hand of the main game wins or loses, in Antes. Ante and Play pay 1 to 1; the Ante is returned if the dealer has less than a pair */
+function uthMain([h,r,res,q],bl){const p=[4,2,1,0][r];return r===3?-2:res===0?p+q+(h<6?bl[h]:0):res===1?0:-p-1-q}
+/* the whole game at these bets: {pct of the main bet, main, sides:[{name,bet,e}], gain (the limit, $ a hand), cut, v, c}.
+   v and c are how much a player's hand swings, and moves with another player's, in dollars squared. bets: {[side name]: dollars} */
+function payCalc(rec,kind,bet,bets={},lv){
+  if(!paySet(rec,kind)||!(bet>0))return null;
+  const L=isNum(rec.max)&&rec.max>0?rec.max:0,sides=paySides(rec,kind).map(s=>({...s,bet:Math.max(0,+bets[s.name]||0)}));
+  let main,gain=0,v=0,c=0;const cut={},own=sides.filter(s=>s.own);
+  if(kind==='uth'){
+    const D=uthData(),bl=rec.uth.blind,tr=rec.uth.trips,pb=pairsFull(rec.uth.pairs)?rec.uth.pairs:PAIRS.map(()=>-1),T=sides.find(s=>s.name===TRIPS).bet,B=sides.find(s=>s.name===UPB&&!s.own)?.bet||0;
+    main=UTH_EDGE-D.win.reduce((a,w,i)=>a+w*(bl[i]-UTH_STD.blind[i]),0);let m=0,m2=0;
+    for(const r of D.rows){const w=uthMain(r,bl)*bet,t=r[0]<7?tr[r[0]]:-1,b=r[4]?pb[r[4]-1]:-1,won=(r[1]<3&&r[2]===0?w:0)+Math.max(0,t)*T+Math.max(0,b)*B,x=L&&won>L?won-L:0;
+      if(x){gain+=r[5]*x;cut[r[0]]=Math.max(cut[r[0]]||0,won)}const y=w+t*T+b*B-x;m+=r[5]*y;m2+=r[5]*y*y}
+    v=m2-m*m+(EDGE.uth.V-D.v0)*bet*bet;
+    const a=[bet,...bl.map((x,i)=>bet*(x-UTH_STD.blind[i])),...tr.map(x=>T*(x+1)),...pb.map(x=>B*(x+1))];for(let i=0;i<25;i++)if(a[i])for(let j=0;j<25;j++)c+=a[i]*a[j]*D.X[i][j];
+    c+=(EDGE.uth.C-D.X[0][0])*bet*bet}
+  else if(kind==='bj'){const p=rec.bj.pays;main=(lv||rec.bj.lv||1)/100+BJ_NAT*(1.5-p);if(L)gain+=BJ_NAT*Math.max(0,p*bet-L);v=bet*bet*(EDGE.bj.V+BJ_NAT*(p*p-2.25));c=bet*bet*EDGE.bj.C}
+  else{const s=betStats(rec.bets[0]);main=s.e;gain+=s.over(bet,L)}
+  own.forEach(s=>{const t=betStats(s.own);gain+=t.over(s.bet,L);v+=s.bet*s.bet*t.v});
+  const house=bet*main+sides.reduce((a,s)=>a+s.bet*s.e,0)+gain;
+  return {pct:house/bet*100,house,main,sides,gain,cut,max:L,v:kind==='other'?0:v,c:kind==='other'?0:c}}
+
+/* ---------- typing payouts and chances ---------- */
+/* "8", "1.5", "1,5", "3:2", "3 to 2", "35-1" and "3/2". NaN for anything else */
+function readPay(t){t=String(t??'').trim().replace(/^(\d+),(\d{1,2})$/,'$1.$2').replace(/(\d),(?=\d{3}\b)/g,'$1');const m=t.match(/^(\d*\.?\d+)\s*(?:(?::|to|\/|-|–)\s*(\d*\.?\d+))?$/i);return m?(m[2]===undefined?+m[1]:+m[2]>0?m[1]/m[2]:NaN):NaN}
+/* "2.63%", "2.63" or "1 in 38". Blank is 0 */
+function readChance(t){t=String(t??'').trim();if(!t)return 0;const m=t.match(/^(\d*\.?\d+)\s*in\s*(\d*\.?\d+)$/i);if(m)return +m[2]>0?m[1]/m[2]:NaN;const p=t.replace(/\s*%$/,'').replace(/^(\d+),(\d+)$/,'$1.$2');return /^\d*\.?\d+$/.test(p)?p/100:NaN}
+const readUsd=t=>{t=String(t??'').replace(/[$\s]/g,'').replace(/,(?=\d{3}\b)/g,'').replace(/^(\d+),(\d{1,2})$/,'$1.$2');return t===''?0:/^(\d+\.?\d*|\.\d+)$/.test(t)?+t:NaN};
+const showPay=x=>x===null||x===undefined||x===-1?'':String(Math.round(x*1e4)/1e4);
+const showBj=x=>({1.5:'3 to 2',1.2:'6 to 5',1:'1 to 1',2:'2 to 1',1.4:'7 to 5'})[Math.round(x*1e4)/1e4]||showPay(x);
+const showCh=x=>{if(!x)return '';const n=1/x;return Math.abs(n-Math.round(n))<1e-6&&n>1.5?'1 in '+Math.round(n):Math.round(x*1e6)/1e4+'%'};
+const pcT=x=>(Math.round(x*1e4)/100).toFixed(2).replace('-','−')+'%',usT=(n,d=2)=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* ---------- the pages ---------- */
+function openPayouts(game,from){S.pay={page:'list',anim:true,from:from||null};if(game)payGame(game);else renderPay()}
+function payGame(game){
+  const r=payRec(game),kind=kindOf(game),p=S.pay,f={game,kind,max:r?.max?String(r.max):''};
+  const last=Object.values(S.sessions).filter(x=>!isPlay(x)&&edgeOk(x.edge)&&payKey(x.game)===payKey(game)).sort((a,b)=>b.startedAt-a.startedAt)[0]?.edge,side=n=>last?.sides?.find(x=>x.name===n)?.bet;
+  const ex=r?.ex||(last&&last.kind==='uth'?[last.bet,side(TRIPS)??'',side(UPB)??'']:[10,5,5]);
+  f.ex=ex.map(x=>x===''||x===null?'':String(x));
+  f.blind=(r?.uth?.blind||UTH_STD.blind).map(showPay);f.trips=(r?.uth?.trips||UTH_STD.trips).map(showPay);f.pairs=(r?.uth?.pairs||PAIRS.map(()=>null)).map(showPay);f.off=(r?.uth?.pairs||[]).map(x=>x===-1);
+  f.pays=showBj(r?.bj?.pays??1.5);f.lv=r?.bj?.lv||1;
+  f.bets=(r?.bets||[]).map(b=>({name:b.name,push:showCh(b.push),rows:b.rows.map(x=>({n:x.n||'',pay:showPay(x.pay),ch:showCh(x.ch)}))}));
+  Object.assign(p,{page:'game',f,err:'',dirty:false,leave:false,top:true});payFix();renderPay()}
+const newBet=()=>({name:'',push:'',rows:[{n:'',pay:'',ch:''}]});
+function payFix(){const f=S.pay.f;if(f.kind==='other'&&!f.bets.length)f.bets.push(newBet())}
+/* what is typed, as a record. err is the first thing wrong with it; soft leaves it out, for the numbers that change while typing */
+function payRead(){
+  const f=S.pay.f,id=payKey(f.game),r={id,game:f.game,kind:f.kind},bad=[],pay=(t,n)=>{const x=readPay(t);if(!goodPay(x)){bad.push(String(t).trim()===''?`Enter what ${n} pays.`:`Check what ${n} pays. Use 8, 1.5 or 3 to 2.`);return null}return x};
+  const m=readUsd(f.max);if(isNaN(m))bad.push('Check the max payout. Use a dollar amount, or leave it blank.');r.max=m>0?m:null;
+  if(f.kind==='uth'){r.uth={trips:f.trips.map((t,i)=>pay(t,'Trips on a '+HANDS[i].toLowerCase())),blind:f.blind.map((t,i)=>pay(t,'the Blind on a '+HANDS[i].toLowerCase())),pairs:f.pairs.map((t,i)=>f.off[i]?-1:String(t).trim()===''?null:pay(t,PAIRS[i]))};
+    const ex=f.ex.map(readUsd);if(!ex.some(isNaN)&&ex[0]>0)r.ex=ex}
+  if(f.kind==='bj')r.bj={pays:pay(f.pays,'a blackjack'),lv:f.lv};
+  const seen=f.kind==='uth'?[TRIPS,UPB].map(x=>x.toLowerCase()):[];
+  r.bets=f.bets.map((b,i)=>{const main=f.kind==='other'&&!i,name=b.name.replace(/\s+/g,' ').trim()||(main?'Main bet':''),w=name||'the side bet';
+    if(!name)bad.push('Give the side bet a name.');else if(seen.includes(name.toLowerCase()))bad.push(`There’s already a bet called ${name}.`);seen.push(name.toLowerCase());
+    const push=readChance(b.push),rows=b.rows.map(x=>{const p=pay(x.pay,w),c=readChance(x.ch);if(!(c>0))bad.push(`Enter the chance for ${w}, like 2.63% or 1 in 38.`);return {n:x.n.replace(/\s+/g,' ').trim(),pay:p,ch:c}});
+    if(isNaN(push))bad.push(`Check the chance that ${w} is returned.`);
+    const o={name,rows,push:push||0},sum=rows.reduce((a,x)=>a+x.ch,o.push);if(sum>1+1e-9)bad.push(`The chances for ${w} add up to more than 100%.`);return o});
+  return {r,err:bad[0]||''}}
+const poBox=(id,v,o={})=>`<div class="edg-box">${o.pre?`<i>${o.pre}</i>`:''}<input id="po-${id}" inputmode="${o.text?'text':'decimal'}" autocomplete="off" maxlength="${o.len||12}" value="${esc(v)}" ${o.label?`aria-label="${esc(o.label)}"`:''} ${o.ph?`placeholder="${esc(o.ph)}"`:''}>${o.suf?`<i>${o.suf}</i>`:''}</div>`;
+const poFld=(id,l,v,h,o)=>`<label class="edg-in"><span>${l}</span>${poBox(id,v,o)}${h?`<small>${h}</small>`:''}</label>`;
+const poLn=(a,b,c,neg)=>`<div class="po-ln"><span>${a}</span><span>${b}</span><b class="${neg?'neg':''}">${c}</b></div>`;
+const PO_RED='<p class="neg">Players have the advantage with these payouts.</p>';
+/* the card at the top of a game, and the line under Max payout. Both change while typing */
+function paySum(){
+  const f=S.pay.f,{r,err}=payRead();
+  if(f.kind==='uth'){
+    const [A,T,B]=f.ex.map(readUsd),miss=PAIRS.filter((n,i)=>!f.off[i]&&!f.pairs[i].trim());
+    if(!paySet(r,'uth')||r.uth.pairs.some((x,i)=>x===null&&f.pairs[i].trim()))return `<p class="neg">${esc(err)}</p>`;if(!(A>0)||isNaN(T)||isNaN(B))return '<p class="neg">Enter an Ante, and a dollar amount for each side bet.</p>';
+    const c=payCalc({...r,bets:[]},'uth',A,{[TRIPS]:T,[UPB]:B}),pb=c.sides[1],zero=[...r.uth.trips,...r.uth.blind,...r.uth.pairs].includes(0);
+    return `<div class="edg-two po-two"><div><small>Overall edge</small><b class="${c.pct<0?'neg':''}">${pcT(c.pct/100)}</b><small>of the Ante</small></div><div><small>House makes about</small><b class="${c.house<0?'neg':''}">${usT(c.house)}</b><small>per hand</small></div></div>
+      ${poLn('Main game',pcT(c.main),usT(A*c.main),c.main<0)}${poLn(TRIPS,pcT(c.sides[0].e),usT(T*c.sides[0].e),c.sides[0].e<0)}${pb?poLn(UPB,pcT(pb.e),usT(B*pb.e),pb.e<0):`<div class="po-ln"><span>${UPB}</span><span>${miss.length===11?'Not filled in':'Fill in '+(miss.length>2?miss.length+' more boxes':miss.join(' and '))}</span></div>`}${c.max?poLn(`Your ${money(c.max,false)} limit`,'',usT(c.gain)):''}
+      ${c.pct<0?PO_RED:c.main<0||c.sides.some(s=>s.e<0)?'<p class="neg">Players have the advantage on a bet shown in red.</p>':''}${zero?'<p>A payout of 0 means the bet is returned.</p>':''}<p>An estimate, if everyone plays perfectly. Real players make mistakes, so the true edge is usually higher.</p>`}
+  const ok=paySet(r,f.kind);if(!ok)return `<p>${f.kind==='bj'?`<span class="neg">${esc(err)}</span>`:'Fill in the main bet below to see your edge.'}</p>`;
+  const c=payCalc({...r,max:null},f.kind,1);return `<div class="edg-two po-two"><div><small>House edge</small><b class="${c.main<0?'neg':''}">${pcT(c.main)}</b><small>of each bet</small></div></div>${c.sides.map(s=>`<div class="po-ln"><span>${esc(s.name)}</span><b class="${s.e<0?'neg':''}">${pcT(s.e)}</b></div>`).join('')}${c.main<0?PO_RED:c.sides.some(s=>s.e<0)?'<p class="neg">Players have the advantage on a bet shown in red.</p>':''}<p>An estimate. Your limit is added with each night’s bets.</p>`}
+function payCut(){
+  const f=S.pay.f;if(!(readUsd(f.max)>0))return 'Blank means no limit.';if(f.kind!=='uth')return f.kind==='bj'?'Counted on blackjacks and on each side bet alone.':'Counted on each bet alone.';
+  const {r}=payRead(),[A,T,B]=f.ex.map(readUsd),c=paySet(r,'uth')&&payCalc({...r,bets:[]},'uth',A,{[TRIPS]:T,[UPB]:B});if(!c)return '';
+  const k=Object.keys(c.cut);return k.length?k.map(h=>`<b>${HANDS[h]||'Other hands'}:</b> would pay up to ${money(Math.round(c.cut[h]),false)}, you pay ${money(c.max,false)}.`).join('<br>')+'<br>Post the limit at the table, so players know it before they bet.':'No hand goes over the limit at these bets.'}
+function betLine(b,main){const rows=b.rows.map(x=>({pay:readPay(x.pay),ch:readChance(x.ch)})),o={rows,push:readChance(b.push)};
+  if(rows.some(x=>x.ch>=0)&&rows.reduce((a,x)=>a+(x.ch||0),o.push||0)>1+1e-9)return '<span class="neg">The chances add up to more than 100%.</span>';
+  if(isNaN(o.push)||!payBetOk(o))return 'Add what it pays and how often to see the edge.';const e=betStats(o).e;return `House edge <b class="${e<0?'neg':''}">${pcT(e)}</b>`}
+function betCard(b,i){const f=S.pay.f,main=f.kind==='other'&&!i;
+  return `<section class="po-bet"><div class="po-bh"><label class="edg-in"><span>${main?'Main bet':'Side bet'}</span>${poBox('bn'+i,b.name,{text:1,len:30,ph:main?'Main bet':'Name'})}</label>${main?'':`<button class="po-x" data-act="pay-bdel" data-i="${i}">${S.pay.del===i?'Tap again':'Remove'}</button>`}</div>
+    ${b.rows.map((x,j)=>`<div class="po-row">${poFld(`br${i}_${j}_n`,'Result',x.n,'',{text:1,len:24,ph:'Wins'})}${poFld(`br${i}_${j}_pay`,'Pays',x.pay,'',{text:1,ph:'35 to 1'})}${poFld(`br${i}_${j}_ch`,'Chance',x.ch,'',{text:1,ph:'1 in 38'})}${b.rows.length>1?`<button class="po-rx" data-act="pay-rdel" data-i="${i}" data-j="${j}" aria-label="Remove this result">×</button>`:''}</div>`).join('')}
+    <div class="po-bf"><button class="po-lk" data-act="pay-radd" data-i="${i}">+ Add a result</button></div>
+    ${poFld('bp'+i,'Chance the bet is returned',b.push,'Leave it blank if it can’t be',{text:1,ph:'0%'})}<p class="po-be" id="po-be${i}" aria-live="polite">${betLine(b)}</p></section>`}
+const pcH=x=>(x*100<.1?(x*100).toFixed(4):(x*100).toFixed(2))+'% of hands';
+function payForm(){
+  const f=S.pay.f,rows=(k,names,sub)=>names.map((n,i)=>`<div class="po-pt"><span>${n}<small>${sub(i)}</small></span>${poBox(k+i,k==='pairs'&&f.off[i]?'':f[k][i],{text:1,suf:'to 1',label:n+' pays'})}${k==='pairs'?`<button class="po-np" data-act="pay-off" data-i="${i}" aria-pressed="${!!f.off[i]}">Doesn’t pay</button>`:''}</div>`).join('');
+  if(!f.kind)return `<h3 id="po-k">What kind of game is “${esc(f.game)}”?</h3><div class="pills" role="radiogroup" aria-labelledby="po-k">${Object.keys(EDGE).map(x=>`<button class="pill" role="radio" aria-checked="false" data-act="pay-kind" data-k="${x}">${EDGE[x].n}</button>`).join('')}</div><small class="edg-hint">Only asked once per game.</small>`;
+  const max=`<h3>Max payout per hand</h3><p>The most one player can win on one hand${f.kind==='uth'?', all bets together':''}. Their own bets coming back don’t count.</p>${poBox('max',f.max,{pre:'$',label:'Max payout per hand'})}<p id="po-cut">${payCut()}</p>`;
+  const side=`${f.bets.map((b,i)=>f.kind==='other'&&!i?'':betCard(b,i)).join('')}<button class="po-lk" data-act="pay-badd">+ Add a side bet</button>`;
+  return `<div class="po-sum" id="po-sum" aria-live="polite">${paySum()}</div>
+    ${f.kind==='uth'?`<h3>Bets to work it out with</h3><p>Only for the numbers above. Each night uses its own bets.</p><div class="po-3">${poFld('ex0','Ante',f.ex[0],'',{pre:'$'})}${poFld('ex1','Trips',f.ex[1],'',{pre:'$'})}${poFld('ex2','Pairs',f.ex[2],'',{pre:'$'})}</div>${max}
+      <h3>Trips</h3><p>“8 to 1” wins $8 on a $1 bet, and the bet comes back. Trips pays even if the player folds or loses.</p>${rows('trips',HANDS,i=>pcH(HAND_N[i]/HAND_ALL))}
+      <h3>${UPB}</h3><p>The two starting cards only. It pays even if the player folds or loses. <b>o</b> is not suited, <b>s</b> is suited. Leave it all blank if you don’t offer it.</p>${rows('pairs',PAIRS,i=>pcH(PAIR_N[i]/PAIR_ALL))}<div class="po-cp"><button data-act="pay-copy" data-k="0,1,2,3,4">First pair to all pairs</button><button data-act="pay-copy" data-k="5,7,9">AJo to AQo, AKo</button><button data-act="pay-copy" data-k="6,8,10">AJs to AQs, AKs</button></div>
+      <h3>Blind</h3><p>Pays when the player wins with a straight or better. The Ante and Play bets pay 1 to 1.</p>${rows('blind',HANDS.slice(0,6),()=>'Winning hands only')}<h3>Other side bets</h3>${side}`
+    :f.kind==='bj'?`<h3>A blackjack pays</h3><p>6 to 5 adds about 1.4 points to your edge.</p>${poBox('pays',f.pays,{text:1,label:'A blackjack pays'})}<h3>How well do they play?</h3><div class="edg-seg" role="radiogroup" aria-label="How well do they play?">${EDGE_LV.map(([n,v])=>`<button class="${v===f.lv?'on':''}" role="radio" aria-checked="${v===f.lv}" data-act="pay-lv" data-v="${v}"><b>${n}</b><small>${v}% at 3 to 2</small></button>`).join('')}</div>${max}<h3>Side bets</h3><p>Add what each one pays and how often it happens.</p>${side}`
+    :`<h3>Your odds</h3><p>Lunaliti doesn’t know this game’s odds, so add each result, what it pays and how often it happens. “35 to 1” wins $35 on a $1 bet, and the bet comes back.</p>${betCard(f.bets[0],0)}${max}<h3>Side bets</h3>${side}`}
+    <div class="edg-kind"><span>Game type: <b>${EDGE[f.kind].n}</b></span><button data-act="pay-change">Change</button></div>`}
+const POG=()=>{const L=gamesList().slice(),has=new Set(L.map(payKey));Object.values(S.sessions).filter(s=>!isPlay(s)&&s.game).forEach(s=>{if(!has.has(payKey(s.game))){has.add(payKey(s.game));L.push(s.game)}});return L};
+function payList(){return `<p class="po-in">Enter what each game pays. Lunaliti works out your house edge and uses it for your nights in History.</p>${POG().map(g=>{const k=kindOf(g),r=payRec(g),on=paySet(r,k),sides=on?paySides(r,k).map(s=>s.name):[],ex=r?.ex||[10,5,5],c=on&&payCalc(k==='uth'?r:{...r,max:null},k,k==='uth'?+ex[0]:1,k==='uth'?{[TRIPS]:+ex[1],[UPB]:+ex[2]}:{});
+  return `<button class="po-g" data-act="pay-game" data-g="${esc(g)}"><span>${esc(g)}<small>${on?esc(sides.join(', ')||'Payouts saved'):'Add payouts'}</small></span>${c?`<b class="${c.pct<0?'neg':''}">${pcT(c.pct/100)}</b>`:''}${IC_CHEV}</button>`}).join('')}`}
+const payEx=()=>`<section class="edg">${edHead('Example','eg')}<div class="edg-dim"><div class="edg-two po-two"><div><small>Overall edge</small><b>4.09%</b><small>of the Ante</small></div><div><small>House makes about</small><b>$0.41</b><small>per hand</small></div></div>${poLn('Main game','2.19%','$0.22')}${poLn(TRIPS,'1.90%','$0.19')}</div><p><b>Know your edge before the first hand.</b> Enter what your table pays and Premium works out the edge on every bet.${Object.keys(S.payouts||{}).length?' Your saved payouts are kept.':''}</p><button class="ghostb" data-act="prem-open">${IC_LOCK}See Premium</button></section>`;
+function renderPay(){
+  const root=topRoot('pay-root'),p=S.pay;if(!p){root.innerHTML='';pageLock();return}
+  const an=p.anim?' anim':'',old=root.querySelector('.gf-body'),top=p.top?0:old?.scrollTop||0,lock=premLocked(),game=!lock&&p.page==='game',name=game?esc(p.f.game):'Edge calculator';p.anim=false;p.top=false;
+  root.innerHTML=`<div class="gf-scrim${an}" data-act="pay-close"></div><div class="gf-sheet acct ac-sheet po${an}" role="dialog" aria-modal="true" aria-label="${name}"><div class="gf-grab"></div>
+    <div class="gf-head">${game&&!p.from?'<button class="gf-x po-bk" data-act="pay-back" aria-label="Back">‹</button>':'<button class="gf-x" data-act="pay-close" aria-label="Close">×</button>'}<b>${name}</b><span style="min-width:44px"></span></div>
+    <div class="gf-body acct-body edg-form${lock?' edg-view':''}">${lock?payEx():game?payForm():payList()}</div>
+    ${game&&p.f.kind?`<div class="su-foot"><div class="err" id="po-err" role="alert">${esc(p.err||'')}</div><button class="gf-go" data-act="pay-save">Save</button>${p.f.kind==='other'?'':`<button class="edg-txt po-rs" data-act="pay-reset">${p.reset?'Tap again to reset':'Reset to standard'}</button>`}</div>`:''}</div>`;
+  root.querySelector('.gf-body').scrollTop=top;pageLock()}
+function payClose(){const from=S.pay?.from;S.pay=null;renderPay();if(from&&S.edge){edgeFresh();renderEdge()}}
+/* leaving with changes asks once */
+function payLeave(){const p=S.pay;if(p.page==='game'&&p.dirty&&!p.leave){p.leave=true;p.err='Your changes aren’t saved. Tap again to leave.';const e=$('#po-err');if(e)e.textContent=p.err;return false}return true}
+function payPut(r){(S.payouts=S.payouts||{})[r.id]=r;save('payouts',r,0)}
+function payTap(act,b){
+  if(act==='pay-open'){openPayouts();return}if(act==='pay-set'){const s=S.edge&&S.sessions[S.edge.id];if(s)openPayouts(s.game,true);return}
+  const p=S.pay,f=p?.f,i=+b.dataset.i;if(!p)return;
+  if(act!=='pay-reset')p.reset=false;if(act!=='pay-bdel')p.del=null;if(!['pay-close','pay-back'].includes(act)){p.leave=false;p.err=''}
+  if(act==='pay-close'){if(payLeave())payClose();return}
+  if(act==='pay-back'){if(payLeave()){Object.assign(p,{page:'list',f:null,err:'',top:true});renderPay()}return}
+  if(act==='pay-game'){payGame(b.dataset.g);return}if(!f)return;
+  if(act==='pay-change'){openKind(f.game,f.kind,'pay');return}
+  if(act==='pay-save'){const {r,err}=payRead();if(err){p.err=err;renderPay();return}const was=payRec(f.game);if(f.kind!=='uth'&&!r.bets.length)delete r.bets;
+    /* the payouts of another kind, if the host changed the kind and back */
+    if(was)['uth','bj','ex'].forEach(k=>{if(!r[k]&&was[k])r[k]=was[k]});payPut(r);if(p.from){payClose();return}Object.assign(p,{page:'list',f:null,dirty:false,top:true});renderPay();render();return}
+  if(act==='pay-reset'){if(!p.reset){p.reset=true;renderPay();return}p.reset=false;if(f.kind==='uth'){f.blind=UTH_STD.blind.map(showPay);f.trips=UTH_STD.trips.map(showPay);f.pairs=PAIRS.map(()=>'');f.off=[]}else{f.pays='3 to 2';f.lv=1}f.max='';f.bets=[];p.top=true}
+  else if(act==='pay-kind'){f.kind=b.dataset.k;p.top=true;payFix()}
+  else if(act==='pay-off')f.off[i]=!f.off[i];
+  else if(act==='pay-copy'){const [a,...to]=b.dataset.k.split(',');to.forEach(x=>{f.pairs[x]=f.pairs[a];f.off[x]=f.off[a]})}
+  else if(act==='pay-lv')f.lv=+b.dataset.v;
+  else if(act==='pay-badd')f.bets.push(newBet());
+  else if(act==='pay-bdel'){if(p.del!==i){p.del=i;renderPay();return}p.del=null;f.bets.splice(i,1)}
+  else if(act==='pay-radd')f.bets[i].rows.push({n:'',pay:'',ch:''});
+  else if(act==='pay-rdel')f.bets[i].rows.splice(+b.dataset.j,1);
+  p.dirty=true;renderPay()}
+function payInput(el){
+  const p=S.pay,f=p?.f;if(!f)return;const id=el.id.slice(3),v=el.value,m=id.match(/^(ex|blind|trips|pairs)(\d+)$/),r=id.match(/^br(\d+)_(\d+)_(n|pay|ch)$/),n=id.match(/^b([np])(\d+)$/);
+  if(m){f[m[1]][m[2]]=v;if(m[1]==='pairs'&&f.off[m[2]]){f.off[m[2]]=false;document.querySelector(`[data-act=pay-off][data-i="${m[2]}"]`)?.setAttribute('aria-pressed',false)}}
+  else if(r)f.bets[r[1]].rows[r[2]][r[3]]=v;else if(n)f.bets[n[2]][n[1]==='n'?'name':'push']=v;else if(id==='max'||id==='pays')f[id]=v;else return;
+  p.dirty=true;p.leave=false;p.err='';const set=(q,h)=>{const e=$(q);if(e)e.innerHTML=h};set('#po-err','');set('#po-sum',paySum());set('#po-cut',payCut());if(r||n){const i=r?r[1]:n[2];set('#po-be'+i,betLine(f.bets[i]))}}
+
+/* ---------- "Change" next to Game type: a popup over whichever page asked ---------- */
+/* the kind the host picked for this game, or the last night's, or what the name says, or '' */
+function kindOf(game,last){const r=payRec(game);if(r&&EDGE[r.kind])return r.kind;const l=last===undefined?edgeLast({id:'',game}):last;return l?l.kind:edgeKind(game)}
+function openKind(game,kind,from){S.gk={game,kind,from,was:document.activeElement};renderKind();$('#gk-root .on')?.focus()}
+function renderKind(){const root=topRoot('gk-root'),g=S.gk;if(!g){root.innerHTML='';pageLock();return}
+  root.innerHTML=`<div class="gk-bg" data-act="gk-close"></div><div class="gk" role="dialog" aria-modal="true" aria-labelledby="gk-t"><button class="gk-x" data-act="gk-close" aria-label="Close">×</button><h3 id="gk-t">What kind of game is “${esc(g.game||'Session')}”?</h3>
+    <div role="radiogroup" aria-labelledby="gk-t">${Object.keys(EDGE).map(k=>`<button class="gk-o ${k===g.kind?'on':''}" role="radio" aria-checked="${k===g.kind}" data-act="gk-pick" data-k="${k}"><i></i>${EDGE[k].n}</button>`).join('')}</div>
+    <button class="gf-go" data-act="gk-save">Save correct game</button></div>`;pageLock()}
+function closeKind(){S.gk=null;renderKind()}
+function kindTap(act,b){const g=S.gk;if(!g)return;
+  if(act==='gk-close'){closeKind();return}
+  if(act==='gk-pick'){g.kind=b.dataset.k;renderKind();$('#gk-root .on')?.focus();return}
+  if(act==='gk-save')kindSave(g)}
+function kindSave(g){
+  /* remembered for every night of this game */
+  const old=payRec(g.game);if(!old||old.kind!==g.kind)payPut({...(old||{id:payKey(g.game),game:g.game}),kind:g.kind});
+  closeKind();
+  if(g.from==='edge'&&S.edge){edgeSwitch(g.kind);renderEdge()}
+  if(g.from==='pay'&&S.pay?.f&&S.pay.f.kind!==g.kind){S.pay.f.kind=g.kind;S.pay.top=true;payFix();renderPay()}}
+/* the menu item */
+const IC_PAY=()=>`<button role="menuitem" data-act="pay-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8h8M8 12h3M8 16h3M14 12h2M14 16h2"/></svg><span>Edge calculator</span>${premLocked()?IC_LOCK:''}</button>`;
 /* player picker dropdown */
 function dropItems(){
   const inp=$('#add-name'),root=inp&&inp.closest('[data-sid]'); if(!inp||!root)return [];
@@ -2474,7 +2740,7 @@ function viewPremium(){
   const li=(d,t)=>`<li>${NI(d)}<span>${t}</span></li>`;
   const card=(k,l,tag,sub)=>`<button class="pm-card ${pl===k?'on':''}" data-act="prem-plan" data-k="${k}" role="radio" aria-checked="${pl===k}"><span class="pm-l">${l}${tag?`<i>${tag}</i>`:''}</span><b>${PRICE[k][0]}</b><small>${sub}</small></button>`;
   return `<div class="pm">${moonArt(true)}<h1>See the whole picture</h1><p class="pm-sub">${PREM.ended?'Your free week has ended. ':''}Premium shows what’s behind your total.</p>
-    <ul>${li('<path d="M12 4v16M5 8h14"/><path d="M5 8l-2.6 6a3 3 0 0 0 5.2 0zM19 8l-2.6 6a3 3 0 0 0 5.2 0z"/>','<b>Edge calculator.</b> Was it luck or the edge? See what the house should have made')}
+    <ul>${li('<path d="M12 4v16M5 8h14"/><path d="M5 8l-2.6 6a3 3 0 0 0 5.2 0zM19 8l-2.6 6a3 3 0 0 0 5.2 0z"/>','<b>Edge calculator.</b> Was it luck or the edge? See what the house should have made, from what your games pay')}
       ${li('<path d="M4 7h16M7 12h10M10 17h4"/>','Filter your graph by game, place or date')}
       ${li('<rect x="4" y="11" width="4" height="9" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="16" y="14" width="4" height="6" rx="1"/>','Net per hour, win rate, streaks, and your best and worst nights')}
       ${li('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>','Breakdowns by week, month and location')}
@@ -2492,7 +2758,7 @@ function lockedStats(){
       <button class="gf-go" data-act="prem-open">See Premium</button><p class="pm-fine">Your nights stay free in History.</p></section></div>`;
 }
 function premTap(act,b){
-  if(act==='prem-open'){S.premMsg='';if(S.edge)edgeClose();if(S.acct){S.acct=null;renderAcct()}S.expMenu=false;if(S.view==='premium')render();else location.hash='#premium';return}
+  if(act==='prem-open'){S.premMsg='';if(S.pay){S.pay=null;renderPay()}if(S.edge)edgeClose();if(S.acct){S.acct=null;renderAcct()}S.expMenu=false;if(S.view==='premium')render();else location.hash='#premium';return}
   if(act==='prem-show'){premPreview(b.dataset.k);S.premMsg='';if(!PREM.on&&S.view==='premium'){location.hash='#session';return}S.anim=true}
   if(act==='prem-plan'){S.plan=b.dataset.k;S.premMsg=''}
   if(act==='prem-buy'||act==='prem-manage'){premPay(act==='prem-buy'?'checkout':'portal');return}
@@ -2556,7 +2822,7 @@ function countUp(el,to,ms=900){
     el.textContent=money(k<1&&whole?Math.round(v):k<1?v:to);if(k<1)requestAnimationFrame(f)};
   requestAnimationFrame(f)}
 function topRoot(id){let r=document.getElementById(id);if(!r){r=document.createElement('div');r.id=id;document.body.appendChild(r)}return r}
-function pageLock(){document.body.classList.toggle('sheet-open',!!(S.result||S.share||S.fd||S.acct||S.roleAsk||S.edge))}
+function pageLock(){document.body.classList.toggle('sheet-open',!!(S.result||S.share||S.fd||S.acct||S.roleAsk||S.edge||S.pay||S.gk))}
 /* the moon with its ring (and the station), for the loading screen and the welcome tour. --m is the moon's width */
 const moonArt=st=>`<div class="mart" aria-hidden="true">${[0,1].map(f=>`<svg class="rings ${f?'near':'far'}" viewBox="-125 -125 250 250"><g transform="rotate(-18)"><path d="M-67 0A67 30 0 0 ${f?0:1} 67 0" opacity="${f?.65:.3}"/></g></svg>`).join('')}<div class="mart-m"></div>${st?'<i class="mart-s"></i>':''}</div>`;
 
@@ -2634,7 +2900,7 @@ async function shareGo(save){
   const r=await download(name,h.blob,'image/png');
   if(r==='failed')err('Couldn’t save it here. Open the app in a normal browser tab and try again.');else if(r==='saved'){const b=$('[data-act=sh-save]');if(b){b.textContent='Saved';setTimeout(()=>{if(b.isConnected)b.textContent='Save picture'},1800)}}
 }
-document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(S.edge)edgeClose();else if(S.share){S.share=null;renderShare()}else if(S.result){S.result=null;renderResult()}});
+document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(S.gk)closeKind();else if(S.pay){if(payLeave())payClose()}else if(S.edge)edgeClose();else if(S.share){S.share=null;renderShare()}else if(S.result){S.result=null;renderResult()}});
 
 /* ---------- loading screen: in the page from the start for someone signed in, and shown again after every sign-in or sign-up.
    Fades once the app is ready. The moon sits where Home's moon is ---------- */
@@ -2755,6 +3021,8 @@ document.addEventListener('click',ev=>{
   if(/^g-/.test(act)){gateHandle(act,b);return}
   if(/^prem-/.test(act)){premTap(act,b);return}
   if(/^edge-/.test(act)){edgeTap(act,b);return}
+  if(/^pay-/.test(act)){if(act==='pay-open')renderHeader();payTap(act,b);return}
+  if(/^gk-/.test(act)){kindTap(act,b);return}
   if(premStop(act,b)){premTap('prem-open');return}
   switch(act){
     case 'exp-menu':S.expMenu=!S.expMenu;break;
@@ -2837,7 +3105,7 @@ document.addEventListener('click',ev=>{
         if(ra.g!==g){ra.g=g;ra.del=null}
         else if(ra.del!==g){const used=Object.values(S.sessions).filter(x=>(x.game||'')===g).length;
           ra.err=L.length<=1?'You need at least one game.':used?`“${g}” has ${used} saved session${used===1?'':'s'}, so it can’t be deleted.`:'';ra.del=ra.err?null:g}
-        else{S.games={id:'games',list:L.filter(x=>x!==g)};save('config',S.games,0);ra.g=null;ra.del=null}
+        else{S.games={id:'games',list:L.filter(x=>x!==g)};save('config',S.games,0);if(payRec(g))remove('payouts',payKey(g));ra.g=null;ra.del=null}
         renderRole();return}
       /* start: both have to be picked */
       const typed=(ra.loc||'').replace(/\s+/g,' ').trim(),loc=knownPlaces().find(x=>x.toLowerCase()===typed.toLowerCase())||typed;
@@ -2943,6 +3211,7 @@ document.addEventListener('input',ev=>{
     if(a.saved){a.saved=false;const bt=document.querySelector('[data-act=ac-save]');if(bt){bt.disabled=false;bt.classList.remove('saved');bt.textContent='Save changes'}}return}
   const el=ev.target;
   if(/^ed-/.test(el.id)){edgeInput(el);return}
+  if(/^po-/.test(el.id)){payInput(el);return}
   if(el.id==='add-name'||el.id==='add-amt'){const e=$('#add-err');if(e)e.textContent='';if(el.id==='add-name'){S.dropIx=0;openDrop()}return}
   if(el.id==='h-q'){S.hq=el.value;const l=$('#hist-list');if(l)l.innerHTML=histList();return}
   if(el.id==='su-place'&&S.roleAsk){const v=el.value.trim().toLowerCase();S.roleAsk.loc=el.value;const e=$('#su-err');if(e)e.textContent='';
@@ -2963,7 +3232,7 @@ document.addEventListener('input',ev=>{
 document.addEventListener('keydown',ev=>{
   if(ev.target.id==='add-name'&&dropKey(ev))return;
   if(ev.target.id==='rn-name'){if(ev.key==='Enter'){ev.preventDefault();$('[data-act=p-rename]')?.click()}else if(ev.key==='Escape'){$('[data-act=p-cancel]')?.click()}return}
-if(ev.key==='Enter'&&/^ed-/.test(ev.target.id)){ev.preventDefault();ev.target.blur();return}
+if(ev.key==='Enter'&&/^(ed|po)-/.test(ev.target.id)){ev.preventDefault();ev.target.blur();return}
 if(ev.key==='Enter'&&ev.target.id==='su-place'){ev.preventDefault();ev.target.blur();return}
 if(ev.key==='Enter'&&ev.target.id==='ng-name'){ev.preventDefault();$('[data-act=game-save]')?.click();return}if(ev.key==='Enter'&&(ev.target.id==='add-name'||ev.target.id==='add-amt')){ev.preventDefault();$('[data-act=add]')?.click()}});
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
@@ -2971,11 +3240,11 @@ window.addEventListener('hashchange',()=>{
   if(starting){try{history.replaceState(null,'','#session')}catch(e){}return} /* back gesture while the moon lights up: stay on Home */
   /* the back gesture closes the result or share page (ending a session changes the page itself, hence the moment's grace) */
   if(S.share||(S.result&&Date.now()-S.result.at>800)){S.share=null;S.result=null;renderShare();renderResult()}
-  if(S.edge)edgeClose();
+  if(S.gk)closeKind();if(S.pay){S.pay=null;renderPay()}if(S.edge)edgeClose();
   S.premMsg='';const ix=v=>premViews().findIndex(x=>x[0]===v),was=ix(S.view),now=ix((location.hash||'#session').slice(1));S.slide=now===1||now===3?(now>was?'r':now<was?'l':''):'';
   S.confirm=null;S.roleMenu=false;S.bd=null;S.bdSheet=false;renderBdSheet();S.anim=true;render();window.scrollTo(0,0)});
 /* auto-update: on open (and when the app comes back to the screen), check for a newer published version and load it */
-const BUILD='2027-01-02b';
+const BUILD='2027-01-02c';
 async function checkUpdate(){
   if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{

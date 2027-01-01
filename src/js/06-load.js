@@ -24,6 +24,7 @@ async function init(){
   const got={players:false,sessions:false};
   const onErr=e=>{clearTimeout(t);S.mode='ready';S.msg='Data connection lost ('+(e&&e.code||'error')+'). Reload to reconnect.';render()};
   db.doc('config/games').onSnapshot(d=>{if(!pending['config/games']){S.games=d.exists?clone(d.data()):null;softRender()}},()=>{});
+  db.collection('payouts').onSnapshot(q=>{const n={};q.docs.forEach(d=>{n[d.id]=pending['payouts/'+d.id]?S.payouts[d.id]:clone(d.data())});S.payouts=n;softRender()},()=>{});
   ['players','sessions'].forEach(col=>{
     db.collection(col).onSnapshot(snap=>{
       applySnap(col,snap);
