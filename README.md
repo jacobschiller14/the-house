@@ -40,6 +40,7 @@ Order matters. JS files run top to bottom as one script, so a file can use anyth
 | 17-graphs | the Graphs page and chart drawing |
 | 18-stats | the Stats page, player cards |
 | 19-player-picker | saved-player dropdown when adding someone |
+| 19-edge | the Edge calculator under each hosted night in History (Premium): expected against actual, the luck label and the bet details sheet. The details are saved on the session as the optional `edge`; the net rule doesn't use them |
 | 19-premium | the Premium page, locked Stats, the plan screen, and `PREM`, this person's plan. It follows the switches in the admin app (`my_premium`, kept on the phone for offline); `?premium=free`, `trial`, `week`, `gift` or `member` previews a state |
 | 20-players-history | the History page |
 | 21-events | every tap, change and key handler (the big `switch(act)`) |

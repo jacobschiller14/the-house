@@ -1,0 +1,28 @@
+/* Edge calculator: the line under a night in History, its result and the bet details sheet */
+.edg{position:relative;margin-top:14px;padding:15px 16px 14px;background:rgba(16,20,27,.78);border:1px solid rgba(var(--acc-rgb),.18);border-radius:20px;text-align:left}
+.edg p{margin:12px 0 0;font-size:14.5px;line-height:1.45;color:#b9c4d3} .edg p b{color:var(--text);font-weight:600}
+.edg-h{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px} .edg-h h3{margin:0;font-family:var(--body,inherit);font-size:16px;font-weight:600;letter-spacing:0;text-transform:none}
+.edg-pill{font-size:13.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(var(--acc-rgb),.14);color:var(--accent);white-space:nowrap}
+.edg-pill.up{background:var(--posbg);color:var(--pos)} .edg-pill.dn{background:var(--negbg);color:#ff7b7b} .edg-pill.eg{background:none;border:1px dashed rgba(var(--acc-rgb),.45)}
+.edg-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px} .edg-two small{display:block;font-size:13px;color:var(--muted)} .edg-two b{display:block;font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.25;font-variant-numeric:tabular-nums}
+.edg-bar{position:relative;height:10px;margin:14px 0 0;border-radius:9px;background:rgba(var(--acc-rgb),.1)} .edg-bar i{position:absolute;display:block}
+.edg-mid{left:30%;width:40%;top:0;bottom:0;border-radius:9px;background:rgba(var(--acc-rgb),.3)} .edg-e{left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--accent)}
+.edg-dot{top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--accent);border:3px solid #10141b;box-shadow:0 0 12px rgba(var(--acc-rgb),.6)} .edg-dot.up{background:var(--pos);box-shadow:0 0 12px rgba(74,222,128,.6)} .edg-dot.dn{background:var(--neg);box-shadow:0 0 12px rgba(240,82,82,.6)}
+.edg-ax{display:flex;justify-content:space-between;margin-top:9px;font-size:12.5px;color:var(--muted)}
+.edg-f{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(var(--acc-rgb),.1);font-size:12.5px;color:var(--muted)} .edg-f button,.edg-kind button{min-height:40px;background:none;border:0;color:var(--accent);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;padding:0}
+.edg-btns{display:flex;gap:10px;margin-top:14px} .edg-btns button{flex:1;min-height:48px;font-size:15px}
+.edg-txt{display:block;margin:8px auto -4px;min-height:36px;background:none;border:0;color:var(--muted);font:inherit;font-size:13.5px}
+.edg-dim{opacity:.5} .edg>.ghostb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:14px;font-size:15px}
+#edge-root .gf-scrim{z-index:140} #edge-root .gf-sheet{z-index:141}
+.edg-form h3{margin:18px 0 9px;font-size:15.5px;font-weight:600;letter-spacing:0;text-transform:none;font-family:inherit} .edg-form h3:first-child{margin-top:0} .edg-hint{display:block;margin-top:8px;font-size:13px;color:var(--muted)}
+.edg-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin-top:16px} .edg-in>span{font-size:14px;font-weight:600;color:var(--text)} .edg-pct label{font-size:14.5px;font-weight:600;color:var(--text)} .edg-in small,.edg-pct label small{display:block;font-size:12.5px;color:var(--muted);margin-top:5px;font-weight:400}
+.edg-box{display:flex;align-items:center;gap:4px;margin-top:6px;padding:0 12px;height:46px;border:1px solid rgba(var(--acc-rgb),.2);border-radius:12px;background:rgba(8,10,14,.7)} .edg-box i{font-style:normal;color:var(--muted)} .edg-box input{flex:1;min-width:0;width:100%;height:100%;padding:0;border:0;background:none;font-size:17px;box-shadow:none;color:var(--text)!important;-webkit-text-fill-color:var(--text);font-weight:500}
+.edg-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .edg-seg button{padding:9px 6px;border-radius:13px;border:1.5px solid rgba(var(--acc-rgb),.2);background:rgba(14,15,17,.7);color:var(--text);font:inherit} .edg-seg b{display:block;font-size:14.5px;font-weight:600} .edg-seg small{font-size:12.5px;color:var(--muted)} .edg-seg .on{border-color:var(--accent);background:rgba(var(--acc2-rgb),.18)}
+.edg-pct{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:14px;font-size:14.5px;font-weight:600} .edg-pct .edg-box{width:112px;margin:0;flex:none} .edg-tog{margin-top:8px;padding:0;justify-content:space-between;font-size:14.5px;font-weight:600;color:var(--text)}
+.edg-kind{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:600;border-bottom:1px solid rgba(var(--acc-rgb),.1);padding-bottom:6px}
+.edg button{cursor:pointer} .edg-two>div{min-width:0} .edg-two b{white-space:nowrap;overflow:hidden} .edg-del{margin:0 auto 8px} .edg-seg button,.edg-kind button{cursor:pointer} .edg-tog{font-family:inherit}
+.edg-box:focus-within{border-color:var(--accent)} .edg-box input:focus{background:none}
+@media (max-width:359px){.edg-two b{font-size:24px} .edg-seg{gap:6px} .edg-pct .edg-box{width:98px}}
+.edg-view .edg{margin:0 0 10px;background:none;border:0;padding:0}
+.edg-ln{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:-6px 0 0;padding:0 0 4px 54px;background:none;border:0;color:var(--muted);font:inherit;font-size:13.5px;text-align:left;cursor:pointer} .edg-ln b{margin-left:auto;font-weight:600;color:var(--accent)} .edg-ln b.up{color:var(--pos)} .edg-ln b.dn{color:#ff7b7b} .edg-ln svg{width:15px;height:15px;flex:none} .edg-ln .chev{transform:rotate(-90deg);margin-left:auto} .edg-ln b+.chev,.edg-ln .pm-lk+.chev{margin-left:0} .edg-ln .pm-lk{margin-left:auto}
+.edg-ln+.hist{border-top:1px solid rgba(var(--acc-rgb),.1)}

@@ -1,7 +1,7 @@
 /* Lets the app open with no internet: keeps a copy of the page, pictures, fonts and the graph code on the phone.
    The page itself always comes from the internet when there is one, so updates arrive as usual; the saved copy is the fallback.
    The admin app, sign-in and syncing are never saved or touched. Raise the number in C only to throw every saved copy away. */
-const C='lunaliti-2',CORE=['./','manifest.webmanifest','eclipse-180.png','eclipse-192.png','lib/chart-4.4.1.umd.js',
+const C='lunaliti-3',CORE=['./','manifest.webmanifest','icon-chip-180.png','icon-chip-192.png','icon-chip-tab.png','lib/chart-4.4.1.umd.js',
   'fonts/orbitron-latin-wght-normal.woff2','fonts/space-grotesk-latin-wght-normal.woff2','fonts/space-grotesk-latin-ext-wght-normal.woff2','fonts/numbers-500.woff2','fonts/numbers-700.woff2',
   'img/moon.webp','img/milky-way.webp','img/station.webp'];
 const ROOT=new URL('./',self.location.href);

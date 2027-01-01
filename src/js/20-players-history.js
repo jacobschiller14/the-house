@@ -18,6 +18,6 @@ function histList(){
   const row=s=>{const n=houseNet(s),k=(s.entries||[]).length,host=isPlay(s)&&s.hostPid?S.players[s.hostPid]?.name||s.hostName||'':'';
     const who=isPlay(s)?(host?`hosted by ${host}`:'playing'):`${k} player${k===1?'':'s'}`,sub=[s.location,lasted(s),who].filter(Boolean).join(', ');
     return `<div class="hist" data-act="open" data-id="${s.id}"><div class="d"><b>${new Date(s.startedAt).getDate()}</b><small>${dfmt(s.startedAt,{weekday:'short'})}</small></div>
-      <div class="m"><div>${esc(s.game||'Session')}</div><small>${esc(sub)}</small></div><b class="v ${cls(n)}">${money(n)}</b></div>`};
+      <div class="m"><div>${esc(s.game||'Session')}</div><small>${esc(sub)}</small></div><b class="v ${cls(n)}">${money(n)}</b></div>${edgeLine(s)}`};
   return G.map((g,i)=>`<section class="hm" style="--i:${Math.min(i,6)}"><h3>${g.t}</h3><div class="hm-c">${g.L.map(row).join('')}</div></section>`).join('');
 }

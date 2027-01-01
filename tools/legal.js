@@ -21,7 +21,7 @@ function page(n){const md=fs.readFileSync(path.join(R,'src/legal',n+'.md'),'utf8
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08090a">
 <title>${title} · Lunaliti</title>
-<link rel="icon" href="../eclipse-192.png">
+<link rel="icon" href="../icon-chip-tab.png">
 <link rel="stylesheet" href="legal.css">
 </head>
 <body>

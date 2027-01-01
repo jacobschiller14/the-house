@@ -32,7 +32,7 @@ const premLeft=ms=>{const h=Math.ceil(ms/36e5);return h<=1?'within the hour':h<=
 function viewPremium(){
   if(PREM.plan){const p=PREM.plan,free=!p.renews,gift=p.plan==='gift',left=p.ends?p.ends-Date.now():0,end=p.ends||p.cancels,[amt,per]=PRICE[p.plan]||[];
     const row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
-    return `<div class="pm pm-has">${moonArt(true)}<h1>You have Premium</h1><p class="pm-sub">${p.ends?`Your free week ends ${premLeft(left)}.`:p.due?'Your last payment didn’t go through. Update your card to keep Premium.':p.cancels?'You cancelled. Everything stays unlocked until your plan ends.':'Filters, full Stats, breakdowns and exports are all unlocked.'}</p>
+    return `<div class="pm pm-has">${moonArt(true)}<h1>You have Premium</h1><p class="pm-sub">${p.ends?`Your free week ends ${premLeft(left)}.`:p.due?'Your last payment didn’t go through. Update your card to keep Premium.':p.cancels?'You cancelled. Everything stays unlocked until your plan ends.':'The Edge calculator, filters, full Stats, breakdowns and exports are all unlocked.'}</p>
       <section class="pm-plan" aria-label="Your plan">${row('Plan',gift?'Premium':free?'Free trial':p.plan==='year'?'Yearly':'Monthly')}${row('Price',free?'Free':amt+' '+per)}${row(end?'Ends':'Renews',free&&!p.ends?'':dfmt(p.ends||p.renews,{month:'long',day:'numeric',year:'numeric'}))}</section>
       ${p.ends?'<p class="pm-fine">After that you’ll be on the free plan. Your sessions stay in your account.</p>':free?'':`<button class="ghostb" data-act="prem-manage" ${S.premBusy?'disabled':''}>${S.premBusy?'Opening Stripe…':'Manage subscription'}</button>${premMsg()}
       <p class="pm-fine">${p.cancels?'You can restart your plan any time before it ends.':'Change plan, update your card or cancel. If you cancel, you keep Premium until your renewal date.'}</p>`}</div>`}
@@ -40,7 +40,8 @@ function viewPremium(){
   const li=(d,t)=>`<li>${NI(d)}<span>${t}</span></li>`;
   const card=(k,l,tag,sub)=>`<button class="pm-card ${pl===k?'on':''}" data-act="prem-plan" data-k="${k}" role="radio" aria-checked="${pl===k}"><span class="pm-l">${l}${tag?`<i>${tag}</i>`:''}</span><b>${PRICE[k][0]}</b><small>${sub}</small></button>`;
   return `<div class="pm">${moonArt(true)}<h1>See the whole picture</h1><p class="pm-sub">${PREM.ended?'Your free week has ended. ':''}Premium shows what’s behind your total.</p>
-    <ul>${li('<path d="M4 7h16M7 12h10M10 17h4"/>','Filter your graph by game, place or date')}
+    <ul>${li('<path d="M12 4v16M5 8h14"/><path d="M5 8l-2.6 6a3 3 0 0 0 5.2 0zM19 8l-2.6 6a3 3 0 0 0 5.2 0z"/>','<b>Edge calculator.</b> Was it luck or the edge? See what the house should have made')}
+      ${li('<path d="M4 7h16M7 12h10M10 17h4"/>','Filter your graph by game, place or date')}
       ${li('<rect x="4" y="11" width="4" height="9" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="16" y="14" width="4" height="6" rx="1"/>','Net per hour, win rate, streaks, and your best and worst nights')}
       ${li('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>','Breakdowns by week, month and location')}
       ${li('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>','Export everything to a spreadsheet')}</ul>
@@ -57,7 +58,7 @@ function lockedStats(){
       <button class="gf-go" data-act="prem-open">See Premium</button><p class="pm-fine">Your nights stay free in History.</p></section></div>`;
 }
 function premTap(act,b){
-  if(act==='prem-open'){S.premMsg='';if(S.acct){S.acct=null;renderAcct()}S.expMenu=false;if(S.view==='premium')render();else location.hash='#premium';return}
+  if(act==='prem-open'){S.premMsg='';if(S.edge)edgeClose();if(S.acct){S.acct=null;renderAcct()}S.expMenu=false;if(S.view==='premium')render();else location.hash='#premium';return}
   if(act==='prem-show'){premPreview(b.dataset.k);S.premMsg='';if(!PREM.on&&S.view==='premium'){location.hash='#session';return}S.anim=true}
   if(act==='prem-plan'){S.plan=b.dataset.k;S.premMsg=''}
   if(act==='prem-buy'||act==='prem-manage'){premPay(act==='prem-buy'?'checkout':'portal');return}

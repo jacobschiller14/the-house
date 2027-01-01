@@ -1,6 +1,6 @@
 /* big numbers shrink until they fit their card instead of pushing the page wider */
 function fitOne(el){if(el.dataset.fs0===undefined)el.dataset.fs0=el.style.fontSize||'';el.style.fontSize=el.dataset.fs0;let fs=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&fs>12&&n++<40){fs-=1.5;el.style.fontSize=fs+'px'}}
-function fitText(){document.querySelectorAll('.kpi b,.fr b,#g-total,.bd-lv,.rm-v,.sum b').forEach(fitOne)}
+function fitText(){document.querySelectorAll('.kpi b,.fr b,#g-total,.bd-lv,.rm-v,.sum b,.edg-two b').forEach(fitOne)}
 /* places used before, latest first */
 function knownPlaces(){const seen={},out=[];Object.values(S.sessions).filter(s=>typeof s.location==='string'&&s.location.trim()).sort((a,b)=>(b.startedAt||0)-(a.startedAt||0))
   .forEach(s=>{const l=s.location.trim(),k=l.toLowerCase();if(!seen[k]){seen[k]=1;out.push(l)}});return out}

@@ -7,7 +7,7 @@ function countUp(el,to,ms=900){
     el.textContent=money(k<1&&whole?Math.round(v):k<1?v:to);if(k<1)requestAnimationFrame(f)};
   requestAnimationFrame(f)}
 function topRoot(id){let r=document.getElementById(id);if(!r){r=document.createElement('div');r.id=id;document.body.appendChild(r)}return r}
-function pageLock(){document.body.classList.toggle('sheet-open',!!(S.result||S.share||S.fd||S.acct||S.roleAsk))}
+function pageLock(){document.body.classList.toggle('sheet-open',!!(S.result||S.share||S.fd||S.acct||S.roleAsk||S.edge))}
 /* the moon with its ring (and the station), for the loading screen and the welcome tour. --m is the moon's width */
 const moonArt=st=>`<div class="mart" aria-hidden="true">${[0,1].map(f=>`<svg class="rings ${f?'near':'far'}" viewBox="-125 -125 250 250"><g transform="rotate(-18)"><path d="M-67 0A67 30 0 0 ${f?0:1} 67 0" opacity="${f?.65:.3}"/></g></svg>`).join('')}<div class="mart-m"></div>${st?'<i class="mart-s"></i>':''}</div>`;
 
@@ -83,7 +83,7 @@ async function shareGo(save){
   const r=await download(name,h.blob,'image/png');
   if(r==='failed')err('Couldn’t save it here. Open the app in a normal browser tab and try again.');else if(r==='saved'){const b=$('[data-act=sh-save]');if(b){b.textContent='Saved';setTimeout(()=>{if(b.isConnected)b.textContent='Save picture'},1800)}}
 }
-document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(S.share){S.share=null;renderShare()}else if(S.result){S.result=null;renderResult()}});
+document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(S.edge)edgeClose();else if(S.share){S.share=null;renderShare()}else if(S.result){S.result=null;renderResult()}});
 
 /* ---------- loading screen: in the page from the start for someone signed in, and shown again after every sign-in or sign-up.
    Fades once the app is ready. The moon sits where Home's moon is ---------- */

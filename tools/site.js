@@ -4,7 +4,7 @@
    A new top-level file or folder the app needs must be added to PUBLIC; tools/links.js fails if one is missing. */
 const fs=require('fs'),path=require('path');
 const R=path.join(__dirname,'..'),OUT=path.join(R,'dist');
-const PUBLIC=['index.html','manifest.webmanifest','sw.js','eclipse-180.png','eclipse-192.png','eclipse-512.png','fonts','img','lib','legal','admin'];
+const PUBLIC=['index.html','manifest.webmanifest','sw.js','icon-chip-180.png','icon-chip-192.png','icon-chip-512.png','icon-chip-tab.png','fonts','img','lib','legal','admin'];
 /* the page and the offline helper are always checked for a newer version; nothing can put the site inside a frame; the admin page stays out of search */
 const HEADERS=`/*
   X-Content-Type-Options: nosniff
