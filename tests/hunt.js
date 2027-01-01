@@ -250,6 +250,17 @@ const SIGNED_IN=()=>{if(!localStorage.getItem('lonestar.auth')&&!localStorage.ge
     if(!/Thanks, sent!/.test(await pg.innerText('.ac-sent')))bad('no thank you');await sane(pg,w+'x'+h+' sent');await tap(pg,'.ac-more');if(await val()!=='')bad('the old text is still there');
     await tap(pg,'.gf-x');if(await has(pg,'.ac-sheet'))bad('suggestion did not close');await pg._ctx.close()}});
 
+  await scen('help',async()=>{for(const [w,h] of [[390,844],[320,568],[844,390]]){const pg=await open(seed('normal'),{w,h});await go(pg,'#session');
+    await tap(pg,'[data-act=exp-menu]');await sane(pg,w+'x'+h+' menu with Help');await tap(pg,'[data-act=help]');await pg.waitForTimeout(400);if(await has(pg,'.hmenu'))bad('menu still open behind Help');
+    const n=await pg.locator('.ac-help details').count();if(n<8)bad('only '+n+' help questions');if(await pg.locator('.ac-help details[open]').count())bad('a question starts open');
+    if(w===390)await pg.screenshot({path:'tests/out/help1.png'});
+    for(let i=0;i<n;i++){const q=pg.locator('.ac-help summary').nth(i);await q.scrollIntoViewIfNeeded();if((await q.boundingBox()).height<44)bad('question '+i+' is too small to tap');await q.click()}
+    await pg.waitForTimeout(250);if(await pg.locator('.ac-help details[open]').count()!==n)bad('not every question opened');await sane(pg,w+'x'+h+' help, all open');
+    await pg.evaluate(()=>document.querySelector('.ac-help').closest('.gf-sheet').querySelector('.gf-body').scrollTo(0,0));if(w===390)await pg.screenshot({path:'tests/out/help2.png'});
+    await pg.evaluate(()=>cloud.syncNow());await pg.waitForTimeout(300);if(await pg.locator('.ac-help details[open]').count()!==n)bad('a sync closed the open questions');
+    await pg.locator('.ac-stuck').scrollIntoViewIfNeeded();const last=await pg.locator('.ac-stuck').boundingBox();if(!last||last.y+last.height>h)bad(w+'x'+h+' the last line is cut off');
+    await tap(pg,'.gf-x');if(await has(pg,'.ac-sheet'))bad('Help did not close');await pg._ctx.close()}});
+
   await scen('import-export',async()=>{const pg=await open(seed('normal'));await go(pg,'#session');
     const fp=path.join(OUT,'bad.json');fs.writeFileSync(fp,'{not json');
     const acct=async p=>{if(!await has(p,'#ac-datamsg')){await tap(p,'[data-act=exp-menu]');await tap(p,'[data-act=acct-page]');await p.waitForTimeout(200)}};

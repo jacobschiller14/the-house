@@ -20,6 +20,7 @@ document.addEventListener('click',ev=>{
   switch(act){
     case 'exp-menu':S.expMenu=!S.expMenu;break;
     case 'bk-import':$('#bk-file').click();renderHeader();return;
+    case 'help':S.acct={step:'help',anim:true};S.expMenu=false;renderHeader();renderAcct();return;
     case 'sug-open':S.acct={step:'suggest',anim:true};renderHeader();renderAcct();return;
     case 'sug-send':sugSend();return;
     case 'role-menu':S.roleMenu=!S.roleMenu;break;

@@ -83,3 +83,13 @@ button.pf-pic{background:none;border:0;padding:0;border-radius:50%}
 .ac-sugnote{text-align:center}
 .ac-sent{padding:22px 0 20px;text-align:center} .ac-sent b{font-size:22px} .ac-sent p{margin:6px 0 0;color:var(--muted)}
 .ac-more{display:block;margin:10px auto 0}
+/* Help: one question opens at a time of your choosing */
+.ac-help details{border-bottom:1px solid var(--line)}
+.ac-help summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:54px;font-size:16px;font-weight:600;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.ac-help summary::-webkit-details-marker{display:none}
+.ac-help summary::after{content:"";width:8px;height:8px;flex:none;margin:-4px 6px 0 0;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.ac-help details[open] summary::after{transform:rotate(225deg);margin-top:5px}
+.ac-help details>div{padding:0 0 16px;font-size:15px;line-height:1.55;color:var(--muted)}
+.ac-help p{margin:0 0 10px} .ac-help details p:last-child{margin-bottom:0} .ac-help b{color:var(--text);font-weight:600}
+.ac-help ol{margin:0 0 10px;padding-left:20px} .ac-help li{margin-bottom:4px}
+.ac-help .ac-stuck{margin:20px 0 4px;text-align:center;font-size:14px;color:var(--muted)} .ac-stuck a{color:var(--accent)}

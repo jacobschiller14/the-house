@@ -155,6 +155,7 @@ function acctMenu(){
 /* backup, spreadsheet and import: on the Account page, or in the ⋯ menu where there are no accounts */
 const IC_FILE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v5M9.5 14.5 12 17l2.5-2.5"/></svg>';
 const IC_SHEET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg>';
+const IC_HELP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8"/><path d="M12 16.8v.1"/></svg>';
 const IC_PRIV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 7.9-7.5 9.5-4.4-1.6-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg>';
 const IC_SUG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-4.5 4V16H4z"/><path d="M8 9h8M8 12h5"/></svg>';
 const dataTools=()=>`<button data-act="bk-json">${IC_FILE}<span>Download a backup</span></button><button data-act="bk-csv">${IC_SHEET}<span>Download a spreadsheet</span>${premLocked()?IC_LOCK:''}</button>${S.canWrite?`<button data-act="bk-import">${IC_DN}<span>Import a backup</span></button>`:''}`;
@@ -171,12 +172,29 @@ async function sugSend(){
   catch(e){a.err=navigator.onLine===false?'You’re offline. Connect to the internet and try again.':/too_many/.test(e.message)?'That’s 10 suggestions today. Please send more tomorrow.':'Couldn’t send it. Please try again.'}
   a.busy=false;if(S.acct===a)renderAcct();
 }
+/* the Help page: [question, answer]. Everything it says must match what the app does, so update it when a feature changes */
+const HELP=[
+  ['Hosting or playing?','<p><b>Hosting</b> means you’re the house: people play against your bank. <b>Playing</b> means you’re at someone else’s table.</p><p>You pick one each time you start a session. Tap the logo at the top left to switch Graphs, Stats and History between the two.</p>'],
+  ['How is net worked out?','<p><b>Hosting:</b> what players buy in for, minus what they cash out. If a player buys in for $200 and cashes out $150, you’re up $50.</p><p><b>Playing:</b> what you cash out, minus what you bought in for.</p><p>Green is up and red is down. While you’re hosting, a player counts once their cash-out is in.</p>'],
+  ['How do I run a session?','<ol><li>On Home, tap Start session.</li><li>Choose Hosting or Playing, then the location and the game.</li><li>If you’re hosting, add your players and their buy-ins.</li><li>Put in cash-outs, then tap End session. Every player needs one before you can close it.</li></ol><p>Forgot to track a night? Tap Log a past night on Home.</p>'],
+  ['How do I fix a mistake?','<p>Open History and tap the session. You can change its details, players, buy-ins and cash-outs there. Your graph and stats update by themselves.</p>'],
+  ['Put Lunaliti on your Home Screen','<p><b>iPhone:</b> open Lunaliti in Safari, tap Share, then Add to Home Screen.</p><p><b>Android:</b> open it in Chrome, tap the menu, then Add to Home screen.</p><p>You may need to sign in once more the first time you open it from there.</p>'],
+  ['Will I lose my data?','<p>Your sessions are saved to your account. Sign in on another phone or computer and they’ll be there.</p><p>With no internet, changes stay on your device and sync when you’re back online. Your Account page shows whether everything has synced.</p><p>You can also save your own copy: open your Account page and tap Download a backup. Import a backup puts it back.</p>'],
+  ['I forgot my password, or no code came','<p>On the sign-in page, tap Forgot password and we’ll email you a code. If it doesn’t come within a few minutes, check your spam folder.</p>'],
+  ['I deleted my account by mistake','<p>Sign in within 14 days and tap Recover my account. After 14 days it’s gone for good.</p>']];
 function renderAcct(){
   let root=$('#acct-root');
   if(!root){root=document.createElement('div');root.id='acct-root';document.body.appendChild(root)}
   const a=S.acct;
   if(!a){root.innerHTML='';if(!S.fd)document.body.classList.remove('sheet-open');return}
   const an=a.anim?' anim':'';a.anim=false;
+  if(a.step==='help'){
+    root.innerHTML=`<div class="gf-scrim${an}" data-act="acct-close"></div>
+    <div class="gf-sheet acct ac-sheet${an}" role="dialog" aria-modal="true" aria-label="Help"><div class="gf-grab"></div>
+      <div class="gf-head"><button class="gf-x" data-act="acct-close" aria-label="Close">×</button><b>Help</b><span style="min-width:44px"></span></div>
+      <div class="gf-body acct-body ac-help">${HELP.map(([q,t])=>`<details><summary>${q}</summary><div>${t}</div></details>`).join('')}
+        <p class="ac-stuck">Still stuck? Email <a href="mailto:lunalitiapp@gmail.com">lunalitiapp@gmail.com</a>.</p></div></div>`;
+    document.body.classList.add('sheet-open');return}
   if(a.step==='suggest'){
     root.innerHTML=`<div class="gf-scrim${an}" data-act="acct-close"></div>
     <div class="gf-sheet acct ac-sheet${an}" role="dialog" aria-modal="true" aria-label="Send a suggestion"><div class="gf-grab"></div>
