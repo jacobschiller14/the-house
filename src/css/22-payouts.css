@@ -27,3 +27,5 @@
 .gk-o{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin-bottom:8px;padding:0 14px;border:1.5px solid rgba(var(--acc-rgb),.2);border-radius:14px;background:rgba(14,15,17,.7);color:var(--text);font:inherit;font-size:15.5px;font-weight:500;text-align:left;cursor:pointer} .gk-o i{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--muted)} .gk-o.on{border-color:var(--accent);background:rgba(var(--acc2-rgb),.18)} .gk-o.on i{border:5.5px solid var(--accent)} .gk .gf-go{margin-top:8px}
 @media (max-width:359px){.po-pt{gap:7px} .po-pt .edg-box{width:94px;padding:0 9px} .po-np{width:48px} .po-3{gap:7px} .po-3 .edg-box{padding:0 9px}}
 .po h3+.edg-seg{margin-top:8px}
+/* a long second part ("2.19% of Ante") wraps before it squeezes the name */
+.po-ln span:first-child{min-width:76px} .po-ln span+span{white-space:normal;text-align:right}

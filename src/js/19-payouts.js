@@ -35,7 +35,7 @@ function uthData(){if(uthTab)return uthTab;const rows=UTH_P.split(' ').map(x=>[+
   t.v0=z.reduce((a,[x,p])=>a+x*x*p,0)-m*m;return uthTab=t}
 /* what one hand of the main game wins or loses, in Antes. Ante and Play pay 1 to 1; the Ante is returned if the dealer has less than a pair */
 function uthMain([h,r,res,q],bl){const p=[4,2,1,0][r];return r===3?-2:res===0?p+q+(h<6?bl[h]:0):res===1?0:-p-1-q}
-/* the whole game at these bets: {pct of the main bet, main, sides:[{name,bet,e}], gain (the limit, $ a hand), cut, v, c}.
+/* the whole game at these bets: {pct of the main bet, all (pct of everything bet before the cards: Ante, Blind and side bets), put (those dollars), main, sides:[{name,bet,e}], gain (the limit, $ a hand), cut, v, c}.
    v and c are how much a player's hand swings, and moves with another player's, in dollars squared. bets: {[side name]: dollars} */
 function payCalc(rec,kind,bet,bets={},lv){
   if(!paySet(rec,kind)||!(bet>0))return null;
@@ -52,8 +52,8 @@ function payCalc(rec,kind,bet,bets={},lv){
   else if(kind==='bj'){const p=rec.bj.pays;main=(lv||rec.bj.lv||1)/100+BJ_NAT*(1.5-p);if(L)gain+=BJ_NAT*Math.max(0,p*bet-L);v=bet*bet*(EDGE.bj.V+BJ_NAT*(p*p-2.25));c=bet*bet*EDGE.bj.C}
   else{const s=betStats(rec.bets[0]);main=s.e;gain+=s.over(bet,L)}
   own.forEach(s=>{const t=betStats(s.own);gain+=t.over(s.bet,L);v+=s.bet*s.bet*t.v});
-  const house=bet*main+sides.reduce((a,s)=>a+s.bet*s.e,0)+gain;
-  return {pct:house/bet*100,house,main,sides,gain,cut,max:L,v:kind==='other'?0:v,c:kind==='other'?0:c}}
+  const house=bet*main+sides.reduce((a,s)=>a+s.bet*s.e,0)+gain,put=bet*(kind==='uth'?2:1)+sides.reduce((a,s)=>a+s.bet,0);
+  return {pct:house/bet*100,all:house/put*100,put,house,main,sides,gain,cut,max:L,v:kind==='other'?0:v,c:kind==='other'?0:c}}
 
 /* ---------- typing payouts and chances ---------- */
 /* "8", "1.5", "1,5", "3:2", "3 to 2", "35-1" and "3/2". NaN for anything else */
@@ -104,9 +104,9 @@ function paySum(){
     const [A,T,B]=f.ex.map(readUsd),miss=PAIRS.filter((n,i)=>!f.off[i]&&!f.pairs[i].trim());
     if(!paySet(r,'uth')||r.uth.pairs.some((x,i)=>x===null&&f.pairs[i].trim()))return `<p class="neg">${esc(err)}</p>`;if(!(A>0)||isNaN(T)||isNaN(B))return '<p class="neg">Enter an Ante, and a dollar amount for each side bet.</p>';
     const c=payCalc({...r,bets:[]},'uth',A,{[TRIPS]:T,[UPB]:B}),pb=c.sides[1],zero=[...r.uth.trips,...r.uth.blind,...r.uth.pairs].includes(0);
-    return `<div class="edg-two po-two"><div><small>Overall edge</small><b class="${c.pct<0?'neg':''}">${pcT(c.pct/100)}</b><small>of the Ante</small></div><div><small>House makes about</small><b class="${c.house<0?'neg':''}">${usT(c.house)}</b><small>per hand</small></div></div>
-      ${poLn('Main game',pcT(c.main),usT(A*c.main),c.main<0)}${poLn(TRIPS,pcT(c.sides[0].e),usT(T*c.sides[0].e),c.sides[0].e<0)}${pb?poLn(UPB,pcT(pb.e),usT(B*pb.e),pb.e<0):`<div class="po-ln"><span>${UPB}</span><span>${miss.length===11?'Not filled in':'Fill in '+(miss.length>2?miss.length+' more boxes':miss.join(' and '))}</span></div>`}${c.max?poLn(`Your ${money(c.max,false)} limit`,'',usT(c.gain)):''}
-      ${c.pct<0?PO_RED:c.main<0||c.sides.some(s=>s.e<0)?'<p class="neg">Players have the advantage on a bet shown in red.</p>':''}${zero?'<p>A payout of 0 means the bet is returned.</p>':''}<p>An estimate, if everyone plays perfectly. Real players make mistakes, so the true edge is usually higher.</p>`}
+    return `<div class="edg-two po-two"><div><small>Overall edge</small><b class="${c.pct<0?'neg':''}">${pcT(c.all/100)}</b><small>of all starting bets</small></div><div><small>House makes about</small><b class="${c.house<0?'neg':''}">${usT(c.house)}</b><small>per hand</small></div></div>
+      ${poLn('Main game',pcT(c.main)+' of&nbsp;Ante',usT(A*c.main),c.main<0)}${poLn(TRIPS,pcT(c.sides[0].e),usT(T*c.sides[0].e),c.sides[0].e<0)}${pb?poLn(UPB,pcT(pb.e),usT(B*pb.e),pb.e<0):`<div class="po-ln"><span>${UPB}</span><span>${miss.length===11?'Not filled in':'Fill in '+(miss.length>2?miss.length+' more boxes':miss.join(' and '))}</span></div>`}${c.max?poLn(`Your ${money(c.max,false)} limit`,'',usT(c.gain)):''}
+      ${c.pct<0?PO_RED:c.main<0||c.sides.some(s=>s.e<0)?'<p class="neg">Players have the advantage on a bet shown in red.</p>':''}${zero?'<p>A payout of 0 means the bet is returned.</p>':''}<p>Starting bets are the Ante, the Blind${pb?' and both side bets':' and Trips'}: ${usT(c.put,c.put%1?2:0)} a hand here. Play bets aren’t counted.</p><p>An estimate, if everyone plays perfectly. Real players make mistakes, so the true edge is usually higher.</p>`}
   const ok=paySet(r,f.kind);if(!ok)return `<p>${f.kind==='bj'?`<span class="neg">${esc(err)}</span>`:'Fill in the main bet below to see your edge.'}</p>`;
   const c=payCalc({...r,max:null},f.kind,1);return `<div class="edg-two po-two"><div><small>House edge</small><b class="${c.main<0?'neg':''}">${pcT(c.main)}</b><small>of each bet</small></div></div>${c.sides.map(s=>`<div class="po-ln"><span>${esc(s.name)}</span><b class="${s.e<0?'neg':''}">${pcT(s.e)}</b></div>`).join('')}${c.main<0?PO_RED:c.sides.some(s=>s.e<0)?'<p class="neg">Players have the advantage on a bet shown in red.</p>':''}<p>An estimate. Your limit is added with each night’s bets.</p>`}
 function payCut(){
@@ -137,8 +137,8 @@ function payForm(){
     <div class="edg-kind"><span>Game type: <b>${EDGE[f.kind].n}</b></span><button data-act="pay-change">Change</button></div>`}
 const POG=()=>{const L=gamesList().slice(),has=new Set(L.map(payKey));Object.values(S.sessions).filter(s=>!isPlay(s)&&s.game).forEach(s=>{if(!has.has(payKey(s.game))){has.add(payKey(s.game));L.push(s.game)}});return L};
 function payList(){return `<p class="po-in">Enter what each game pays. Lunaliti works out your house edge and uses it for your nights in History.</p>${POG().map(g=>{const k=kindOf(g),r=payRec(g),on=paySet(r,k),sides=on?paySides(r,k).map(s=>s.name):[],ex=r?.ex||[10,5,5],c=on&&payCalc(k==='uth'?r:{...r,max:null},k,k==='uth'?+ex[0]:1,k==='uth'?{[TRIPS]:+ex[1],[UPB]:+ex[2]}:{});
-  return `<button class="po-g" data-act="pay-game" data-g="${esc(g)}"><span>${esc(g)}<small>${on?esc(sides.join(', ')||'Payouts saved'):'Add payouts'}</small></span>${c?`<b class="${c.pct<0?'neg':''}">${pcT(c.pct/100)}</b>`:''}${IC_CHEV}</button>`}).join('')}`}
-const payEx=()=>`<section class="edg">${edHead('Example','eg')}<div class="edg-dim"><div class="edg-two po-two"><div><small>Overall edge</small><b>4.09%</b><small>of the Ante</small></div><div><small>House makes about</small><b>$0.41</b><small>per hand</small></div></div>${poLn('Main game','2.19%','$0.22')}${poLn(TRIPS,'1.90%','$0.19')}</div><p><b>Know your edge before the first hand.</b> Enter what your table pays and Premium works out the edge on every bet.${Object.keys(S.payouts||{}).length?' Your saved payouts are kept.':''}</p><button class="ghostb" data-act="prem-open">${IC_LOCK}See Premium</button></section>`;
+  return `<button class="po-g" data-act="pay-game" data-g="${esc(g)}"><span>${esc(g)}<small>${on?esc(sides.join(', ')||'Payouts saved'):'Add payouts'}</small></span>${c?`<b class="${c.pct<0?'neg':''}">${pcT(c.all/100)}</b>`:''}${IC_CHEV}</button>`}).join('')}`}
+const payEx=()=>`<section class="edg">${edHead('Example','eg')}<div class="edg-dim"><div class="edg-two po-two"><div><small>Overall edge</small><b>1.36%</b><small>of all starting bets</small></div><div><small>House makes about</small><b>$0.41</b><small>per hand</small></div></div>${poLn('Main game','2.19% of&nbsp;Ante','$0.22')}${poLn(TRIPS,'1.90%','$0.19')}</div><p><b>Know your edge before the first hand.</b> Enter what your table pays and Premium works out the edge on every bet.${Object.keys(S.payouts||{}).length?' Your saved payouts are kept.':''}</p><button class="ghostb" data-act="prem-open">${IC_LOCK}See Premium</button></section>`;
 function renderPay(){
   const root=topRoot('pay-root'),p=S.pay;if(!p){root.innerHTML='';pageLock();return}
   const an=p.anim?' anim':'',old=root.querySelector('.gf-body'),top=p.top?0:old?.scrollTop||0,lock=premLocked(),game=!lock&&p.page==='game',name=game?esc(p.f.game):'Edge calculator';p.anim=false;p.top=false;
